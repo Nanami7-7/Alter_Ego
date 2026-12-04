@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import JsonFormatter from "@/components/pages/JsonFormatter.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 
 type Tool = {
@@ -21,18 +22,16 @@ const thirdPartyTools: Tool[] = [];
 
 const toolSections = [
 	{
-		title: "本人项目",
-		description: "我自己整理和制作的跨境电商效率工具。",
+		title: "本站工具",
+		description: "可直接使用的小工具。",
 		tools: myTools,
 	},
 	{
-		title: "非本人项目",
-		description: "收藏备用的第三方工具。",
+		title: "工具收藏",
+		description: "实用的第三方工具链接。",
 		tools: thirdPartyTools,
 	},
 ];
-
-const tools = [...myTools, ...thirdPartyTools];
 
 const getPlatformIcon = (platform: string) => {
 	const lower = platform.toLowerCase();
@@ -47,38 +46,23 @@ const getPlatformIcon = (platform: string) => {
 };
 ---
 
-<MainGridLayout title="工具" description="小众神器库">
+<MainGridLayout title="工具" description="可直接使用的小工具与收藏">
 	<section class="tools-page card-base">
 		<header class="tools-hero">
 			<div>
 				<div class="tools-kicker">
 					<Icon is:inline name="material-symbols:construction-rounded" />
-					<span>which awesome</span>
+					<span>工具箱</span>
 				</div>
-				<h1>小众神器库</h1>
-				<p>
-					免费、极简、无广告、高效率，只保留真正值得放进日常工作流的工具。
-				</p>
-			</div>
-			<div class="tools-stats" aria-label="工具统计">
-				<div>
-					<strong>{tools.length}</strong>
-					<span>工具</span>
-				</div>
-				<div>
-					<strong>{myTools.length}</strong>
-					<span>本人项目</span>
-				</div>
-				<div>
-					<strong>{thirdPartyTools.length}</strong>
-					<span>非本人</span>
-				</div>
+				<h1>实用工具</h1>
+				<p>在浏览器里即可使用的小工具。</p>
 			</div>
 		</header>
 
 		<div class="tools-sections">
+			<JsonFormatter />
 			{
-				toolSections.map((section) => (
+				toolSections.filter((section) => section.tools.length > 0).map((section) => (
 					<section class="tools-section" aria-labelledby={`${section.title}-heading`}>
 						<div class="tools-section-heading">
 							<div>

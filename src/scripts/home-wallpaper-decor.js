@@ -421,54 +421,7 @@ export {};
 		});
 	};
 
-	const bindHomeWallpaperCopyLinks = () => {
-		const decor = document.querySelector(".home-wallpaper-decor");
-		if (!(decor instanceof HTMLElement) || decor.dataset.copyBound === "true") {
-			return;
-		}
-
-		const copyLinks = decor.querySelectorAll("[data-home-wallpaper-copy]");
-		const toast = decor.querySelector("[data-home-wallpaper-copy-toast]");
-		if (!(toast instanceof HTMLElement) || copyLinks.length === 0) return;
-
-		decor.dataset.copyBound = "true";
-		let toastTimer = 0;
-
-		const showToast = (message, isError = false) => {
-			toast.textContent = message;
-			toast.classList.toggle("is-error", isError);
-			toast.classList.add("is-visible");
-			window.clearTimeout(toastTimer);
-			toastTimer = window.setTimeout(() => {
-				toast.classList.remove("is-visible");
-			}, 1800);
-		};
-
-		copyLinks.forEach((copyLink) => {
-			copyLink.addEventListener("click", async (event) => {
-				event.preventDefault();
-				const value = copyLink.getAttribute("data-home-wallpaper-copy")?.trim();
-				if (!value) {
-					showToast("复制失败，请手动复制", true);
-					return;
-				}
-
-				let copied = false;
-				try {
-					await navigator.clipboard.writeText(value);
-					copied = true;
-				} catch {
-					// Clipboard access can be denied or unavailable outside a secure context.
-				}
-				showToast(copied ? "已复制" : "复制失败，请手动复制", !copied);
-			});
-		});
-	};
-
 	bindHomeWallpaperStickers();
-	bindHomeWallpaperCopyLinks();
 	document.addEventListener("astro:page-load", bindHomeWallpaperStickers);
-	document.addEventListener("astro:page-load", bindHomeWallpaperCopyLinks);
 	document.addEventListener("swup:page:view", bindHomeWallpaperStickers);
-	document.addEventListener("swup:page:view", bindHomeWallpaperCopyLinks);
 })();

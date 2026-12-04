@@ -8,7 +8,7 @@ const walineServerUrl =
 		: "";
 ---
 
-<section
+{walineServerUrl.trim() && <section
 	class="pure-recent-comments"
 	aria-labelledby="pure-recent-comments-title"
 	data-pure-recent-comments
@@ -35,7 +35,7 @@ const walineServerUrl =
 		))}
 	</ul>
 	<p class="pure-recent-comments__status" data-pure-comments-status role="status" aria-live="polite">正在读取最近评论…</p>
-</section>
+</section>}
 
 <script>
 	const activePureCommentRequests = new Map<HTMLElement, AbortController>();

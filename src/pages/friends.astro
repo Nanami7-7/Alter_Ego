@@ -101,12 +101,12 @@ const description =
             <div
               class="h-8 w-8 shrink-0 flex items-center justify-center text-neutral-900 dark:text-neutral-100"
             >
-              <Icon is:inline name="material-symbols:group" class="text-[1.5rem]" />
+              <Icon is:inline name="material-symbols:link-rounded" class="text-[1.5rem]" aria-hidden="true" />
             </div>
             <h1 class="friends-title shrink-0 whitespace-nowrap text-3xl font-bold text-neutral-900 dark:text-neutral-100">
               {title}
             </h1>
-            <span class="friends-count" aria-label={`当前共收录 ${items.length} 个友链`}>
+            <span class="friends-count" aria-label={`当前共收录 ${items.length} 个实用链接`}>
               <strong>{items.length}</strong>
               <span>个</span>
             </span>
@@ -121,8 +121,8 @@ const description =
         </div>
 
         <div class="friends-heading-actions">
-          <FriendRecommendationGuide friends={recommendedFriends} />
-          <a
+          {recommendedFriends.length > 0 && <FriendRecommendationGuide friends={recommendedFriends} />}
+          {isCommentEnabled && friendsPageConfig.showCustomContent !== false && <a
             href="#post-comments"
             class="friends-apply-button"
             data-friends-application
@@ -130,8 +130,8 @@ const description =
           >
             <Icon is:inline name="material-symbols:link-rounded" aria-hidden="true" />
             <span>申请友链</span>
-          </a>
-          <FriendsMagicLink />
+          </a>}
+          {items.length > 0 && <FriendsMagicLink />}
         </div>
       </div>
 
@@ -149,7 +149,7 @@ const description =
               <input
                 type="text"
                 data-search
-                placeholder={i18n(I18nKey.searchFriends) || "搜索友链..."}
+                placeholder="搜索实用链接…"
                 class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-400 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
               />
             </div>
@@ -162,7 +162,7 @@ const description =
                   id="friend-tags-list"
                   class="friend-filter-tags"
                   data-tags-list
-                  aria-label="友链标签"
+                  aria-label="链接标签"
                 >
                   <button
                     type="button"
@@ -204,8 +204,8 @@ const description =
         {
           items.length === 0 && (
             <div class="col-span-full flex flex-col items-center justify-center py-12 text-neutral-400 dark:text-neutral-400">
-              <Icon is:inline name="material-symbols:group-off-outline" class="text-4xl mb-3" />
-              <div class="text-sm">{i18n(I18nKey.friendsEmpty)}</div>
+              <Icon is:inline name="material-symbols:link-rounded" class="text-4xl mb-3" aria-hidden="true" />
+              <div class="text-sm">暂未收录实用链接。</div>
             </div>
           )
         }
@@ -526,7 +526,7 @@ const description =
     </div>
   </div>
 
-  {friendsPageConfig.showCustomContent !== false && (
+  {isCommentEnabled && friendsPageConfig.showCustomContent !== false && (
     <div class="mt-4 card-base z-10 px-9 py-6 relative w-full">
       <Markdown class="">
         <Content />

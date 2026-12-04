@@ -37,6 +37,7 @@ import {
 } from "@/constants/constants";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
+import { getCategoryList, getTagList } from "@/utils/content-utils";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { getImageQuality } from "@/utils/image-utils";
 import { getBackgroundImages, isHomePage } from "@/utils/layout-utils";
@@ -177,12 +178,19 @@ const isHomePageCheck = isHomePage(Astro.url.pathname);
 
 // 检查是否在文章详情页
 const isPostPage = !!postSlug;
+const [categories, tags] = await Promise.all([getCategoryList(), getTagList()]);
+const hasPosts = categories.length > 0;
+const hasTags = tags.length > 0;
 const shouldRenderCategoryBar =
-	!!siteConfig.categoryBar && (isHomePageCheck || isPostPage);
+	!!siteConfig.categoryBar && hasPosts && (isHomePageCheck || isPostPage);
+const hiddenWidgetTypes = [
+	...(hasPosts ? [] : ["categories", "stats", "calendar"]),
+	...(hasTags ? [] : ["tags"]),
+];
+const widgetEnabled = (component: { enable: boolean; type: string }) =>
+	component.enable && !hiddenWidgetTypes.includes(component.type);
 const enabledMobileBottomComponents =
-	sidebarLayoutConfig.mobileBottomComponents?.filter(
-		(component) => component.enable,
-	) ?? [];
+	sidebarLayoutConfig.mobileBottomComponents?.filter(widgetEnabled) ?? [];
 const hideMobileBottomOnPostPage =
 	enabledMobileBottomComponents.length > 0 &&
 	enabledMobileBottomComponents.every(
@@ -242,7 +250,7 @@ const initialMainPanelTop =
 	isHomePageCheck && isFullscreenMode ? "0" : finalMainPanelTop;
 
 // 获取响应式侧边栏配置
-const sidebarConfig = getResponsiveSidebarConfig();
+const sidebarConfig = getResponsiveSidebarConfig(widgetEnabled);
 
 // 侧边栏是否在文章详情页显示（默认 true）
 const hideSidebarOnPostPage =
@@ -267,11 +275,11 @@ const effectiveIsBothSidebars: boolean =
 const effectiveHasRightComponents: boolean =
 	sidebarConfig.hasRightComponents ||
 	(shouldAddRightSidebar &&
-		sidebarLayoutConfig.rightComponents.some((comp) => comp.enable));
+		sidebarLayoutConfig.rightComponents.some(widgetEnabled));
 const effectiveHasLeftComponents: boolean =
 	sidebarConfig.hasLeftComponents ||
 	(shouldAddLeftSidebar &&
-		sidebarLayoutConfig.leftComponents.some((comp) => comp.enable));
+		sidebarLayoutConfig.leftComponents.some(widgetEnabled));
 
 // 使用effective值重新生成网格类
 // 当position为right且文章页临时显示左侧栏时，tabletSidebar应为right（保持显示主侧栏）
@@ -430,7 +438,7 @@ const hasMultipleImages =
             stickyNavbar ? "" : "sticky top-0",
         ]}
     >
-        <Navbar></Navbar>
+        <Navbar hasPosts={hasPosts} />
     </div>
 </div>
 
@@ -784,6 +792,7 @@ const hasMultipleImages =
                         <div id="left-sidebar-wrapper" class="contents" data-hide-sidebar-on-post={hideSidebarOnPostPage ? "true" : "false"} style="contain: layout style paint;">
                             {effectiveHasLeftComponents && (
                                 <SideBar
+                                    hiddenWidgetTypes={hiddenWidgetTypes}
                                     side={effectiveIsBothSidebars ? "left" : undefined}
                                     class={sidebarClass}
                                     headings={headings}
@@ -798,7 +807,7 @@ const hasMultipleImages =
             ) : (
                 <div id="left-sidebar-dynamic" class="contents transition-swup-fade">
                     {effectiveIsBothSidebars && effectiveHasLeftComponents && (
-						<SideBar side="left" class={sidebarClass} headings={headings}></SideBar>
+						<SideBar hiddenWidgetTypes={hiddenWidgetTypes} side="left" class={sidebarClass} headings={headings}></SideBar>
                     )}
                 </div>
             )}
@@ -855,7 +864,7 @@ const hasMultipleImages =
                     {sidebarLayoutConfig.enable ? (
                         <div id="right-sidebar-static" class="contents" data-hide-sidebar-on-post={hideSidebarOnPostPage ? "true" : "false"}>
                             {(effectiveIsBothSidebars || sidebarLayoutConfig.position === "right") && effectiveHasRightComponents && (
-								<SideBar side="right" class={rightSidebarClass} headings={headings}></SideBar>
+								<SideBar hiddenWidgetTypes={hiddenWidgetTypes} side="right" class={rightSidebarClass} headings={headings}></SideBar>
                             )}
                         </div>
                     ) : (
@@ -866,7 +875,7 @@ const hasMultipleImages =
             ) : (
                 <div id="right-sidebar-dynamic" class="contents transition-swup-fade">
                     {effectiveIsBothSidebars && effectiveHasRightComponents && (
-						<SideBar side="right" class={rightSidebarClass} headings={headings}></SideBar>
+						<SideBar hiddenWidgetTypes={hiddenWidgetTypes} side="right" class={rightSidebarClass} headings={headings}></SideBar>
                     )}
                 </div>
             )}
@@ -883,7 +892,7 @@ const hasMultipleImages =
                     ]}
                     data-hide-mobile-bottom-on-post={hideMobileBottomOnPostPage ? "true" : "false"}
                 >
-					<SideBar side="bottom" headings={headings}></SideBar>
+					<SideBar hiddenWidgetTypes={hiddenWidgetTypes} side="bottom" headings={headings}></SideBar>
                 </div>
             )}
 
@@ -898,7 +907,7 @@ const hasMultipleImages =
 </div>
 
 </div>
-<PureShell title={title} postSlug={postSlug} postAiPolished={postAiPolished} postImageColor={postImageColor} headings={headings} />
+<PureShell hasPosts={hasPosts} title={title} postSlug={postSlug} postAiPolished={postAiPolished} postImageColor={postImageColor} headings={headings} />
 <FloatingControls headings={headings} />
 <CodeInteractionManager />
 

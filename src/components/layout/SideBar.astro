@@ -23,6 +23,7 @@ interface Props {
 	class?: string;
 	headings?: MarkdownHeading[];
 	side?: "left" | "right" | "bottom";
+	hiddenWidgetTypes?: string[];
 }
 
 // 侧边栏位置常量
@@ -84,7 +85,9 @@ const getComponents = (): (
 const filterAndSortComponents = (
 	components: (WidgetComponentConfig | MobileBottomComponentConfig)[],
 ) => {
-	return components.filter((comp) => comp.enable);
+	return components.filter(
+		(comp) => comp.enable && !Astro.props.hiddenWidgetTypes?.includes(comp.type),
+	);
 };
 
 // 分离 top 和 sticky 位置的组件（保持原始数组顺序）

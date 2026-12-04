@@ -6,6 +6,7 @@ import { Icon } from "astro-icon/components";
 import PostAiNotice from "@/components/common/PostAiNotice.astro";
 import ThemeSwitch from "@/components/themes/ThemeSwitch.astro";
 import { navBarConfig, footerConfig, profileConfig, siteConfig } from "@/config";
+import { showUmamiSiteStats } from "@/config/analyticsConfig";
 import type { NavBarLink } from "@/types/navBarConfig";
 import { buildPureToc } from "@/utils/pure-toc-utils";
 import { url } from "@/utils/url-utils";
@@ -13,6 +14,7 @@ import PureLoadingSkeleton from "./PureLoadingSkeleton.astro";
 import PureToc from "./PureToc.astro";
 
 interface Props {
+	hasPosts: boolean;
 	title?: string;
 	postSlug?: string;
 	postAiPolished?: boolean;
@@ -20,6 +22,7 @@ interface Props {
 	headings: MarkdownHeading[];
 }
 const {
+	hasPosts,
 	title,
 	postSlug,
 	postAiPolished = false,
@@ -27,18 +30,16 @@ const {
 	headings,
 } = Astro.props;
 const pages = siteConfig.pages;
-const enabled = (link: NavBarLink) =>
-	!link.pageKey || pages[link.pageKey as keyof typeof pages] !== false;
-const configuredLinks = navBarConfig.links
+const enabled = (link: NavBarLink) => {
+	return !link.pageKey || pages[link.pageKey as keyof typeof pages] !== false;
+};
+const links: NavBarLink[] = navBarConfig.links
 	.filter(enabled)
 	.map((link) => ({
 		...link,
 		children: link.children?.filter(enabled),
 	}))
 	.filter((link) => !link.children || link.children.length > 0);
-const links: NavBarLink[] = configuredLinks.map((link) =>
-	link.children?.length === 1 ? link.children[0] : link,
-);
 const toc = buildPureToc(headings);
 const currentPath = Astro.url.pathname;
 const isPostList = currentPath === url("/") || /^\/\d+\/?$/.test(currentPath);
@@ -68,17 +69,17 @@ const footerSeconds = footerElapsedSeconds % 60;
 		<a class="pure-brand" href={url("/")}>{siteConfig.navbar.title || siteConfig.title}</a>
 		<div class="pure-header__actions">
 			<ThemeSwitch id="pure-theme-switch" showFonts />
-			<a class="pure-icon-button pure-search-button" href={url("/search/")} aria-label="搜索" title="搜索"><Icon is:inline name="material-symbols:search-rounded" /></a>
+			{hasPosts && <a class="pure-icon-button pure-search-button" href={url("/search/")} aria-label="搜索" title="搜索"><Icon is:inline name="material-symbols:search-rounded" /></a>}
 			<button type="button" class="pure-icon-button" id="pure-scheme-switch" aria-label="切换浅色与深色模式" title="切换浅色与深色模式"><Icon is:inline name="material-symbols:wb-sunny-outline-rounded" class="pure-scheme-light" /><Icon is:inline name="material-symbols:dark-mode-outline-rounded" class="pure-scheme-dark" /></button>
-			<button type="button" class="pure-icon-button pure-menu-button" id="pure-menu-switch" aria-controls="pure-navigation" aria-expanded="false" aria-label="展开导航"><Icon is:inline name="material-symbols:menu-rounded" /></button>
+			<button type="button" class="pure-icon-button pure-menu-button" id="pure-menu-switch" aria-controls="pure-navigation" aria-expanded="false" aria-label="站点导航"><Icon is:inline name="material-symbols:menu-rounded" /></button>
 		</div>
 		<nav id="pure-navigation" aria-label="主导航">
 			{links.map((link) => link.children ? (
 				<details class="pure-nav-group" name="pure-navigation-menu">
-					<summary class:list={[active(link) && "is-current"]}><span>{link.name}</span><svg class="pure-nav-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
-					<div class="pure-nav-group__links">{link.children.map((child) => <a href={href(child)} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener noreferrer" : undefined} aria-current={active(child) ? "page" : undefined}>{child.name}</a>)}</div>
+					<summary class:list={[active(link) && "is-current"]}>{link.icon && <Icon is:inline name={link.icon} class="pure-nav-icon" aria-hidden="true" />}<span>{link.name}</span><svg class="pure-nav-chevron" aria-hidden="true" viewBox="0 0 24 24" fill="none"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+					<div class="pure-nav-group__links">{link.children.map((child) => <a href={href(child)} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener noreferrer" : undefined} aria-current={active(child) ? "page" : undefined}>{child.icon && <Icon is:inline name={child.icon} class="pure-nav-icon" aria-hidden="true" />}<span>{child.name}</span></a>)}</div>
 				</details>
-			) : <a href={href(link)} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined} aria-current={active(link) ? "page" : undefined}>{link.name}</a>)}
+			) : <a href={href(link)} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener noreferrer" : undefined} aria-current={active(link) ? "page" : undefined}>{link.icon && <Icon is:inline name={link.icon} class="pure-nav-icon" aria-hidden="true" />}<span>{link.name}</span></a>)}
 		</nav>
 	</header>
 	<PureLoadingSkeleton />
@@ -103,23 +104,23 @@ const footerSeconds = footerElapsedSeconds % 60;
 				<span class="pure-footer__separator" aria-hidden="true">·</span>
 				<span>Aemeath {siteConfig.themeVersion || "V1.1.1"}</span>
 			</p>
-			<time class="pure-footer__runtime" data-runtime datetime={siteConfig.siteStartDate}>
+			{footerConfig.showRuntime && <time class="pure-footer__runtime" data-runtime datetime={siteConfig.siteStartDate}>
 				本站已萌萌哒 <strong>{footerDays}</strong> 天 <strong>{footerHours}</strong> 小时 <strong>{footerMinutes}</strong> 分 <strong>{footerSeconds}</strong> 秒
-			</time>
+			</time>}
 		</div>
 		<div class="pure-footer__bottom">
-			<div class="pure-footer__stats" aria-label="网站访问统计">
+			{showUmamiSiteStats && <div class="pure-footer__stats" aria-label="网站访问统计">
 				<span>今日访客 <strong data-umami-stat="todayVisitors" aria-live="polite">加载中</strong></span>
 				<span>今日访问 <strong data-umami-stat="todayPageviews" aria-live="polite">加载中</strong></span>
 				<span>累计访客 <strong data-umami-stat="visitors" aria-live="polite">加载中</strong></span>
 				<span>累计访问 <strong data-umami-stat="pageviews" aria-live="polite">加载中</strong></span>
-			</div>
+			</div>}
 			<nav class="pure-footer__links" aria-label="站点信息">
 				<a href={url("rss.xml")}><Icon is:inline name="material-symbols:rss-feed-rounded" size="1em" aria-hidden="true" /><span>RSS</span></a>
 				<a href={url("sitemap-index.xml")}>站点地图</a>
 			</nav>
 		</div>
-		<div class="pure-footer__record" aria-label="网站备案信息">{(footerConfig.records ?? []).map((record) => <a href={record.url} target="_blank" rel="noopener noreferrer"><span>{record.label}</span></a>)}</div>
+		{!!footerConfig.records?.length && <div class="pure-footer__record" aria-label="网站备案信息">{(footerConfig.records ?? []).map((record) => <a href={record.url} target="_blank" rel="noopener noreferrer"><span>{record.label}</span></a>)}</div>}
 	</footer>
 </div>
 

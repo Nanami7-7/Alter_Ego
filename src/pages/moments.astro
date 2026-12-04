@@ -66,12 +66,12 @@ const randomArticleItems = JSON.stringify(
 				<strong>{feed.items.length}</strong>
 				<span>篇更新</span>
 			</div>
-			<div class="moments-note">
+			{feed.checkedCount > 0 && <div class="moments-note">
 				<Icon is:inline name="material-symbols:auto-awesome-rounded" aria-hidden="true" />
 				<span>
 					显示 {feed.sources.length}/{feed.checkedCount} 个友链来源（最新 {feed.freshSources} 个，沿用快照 {feed.staleSources} 个）。
 				</span>
-			</div>
+			</div>}
 			{unsubscribedFriends.length > 0 && (
 				<p class="moments-unsubscribed" role="status">
 					<Icon is:inline name="material-symbols:info-outline-rounded" aria-hidden="true" />
@@ -80,7 +80,7 @@ const randomArticleItems = JSON.stringify(
 					</span>
 				</p>
 			)}
-			<article
+			{feed.items.length > 0 && <article
 				class="moments-random-article"
 				data-random-article
 				data-items={randomArticleItems}
@@ -152,7 +152,7 @@ const randomArticleItems = JSON.stringify(
 					<Icon is:inline name="material-symbols:refresh-rounded" aria-hidden="true" />
 					<span>换一篇</span>
 				</button>
-			</article>
+			</article>}
 		</header>
 
 		{feed.items.length > 0 ? (
@@ -247,7 +247,7 @@ const randomArticleItems = JSON.stringify(
 			<div class="moments-empty card-base">
 				<Icon is:inline name="material-symbols:rss-feed-rounded" aria-hidden="true" />
 				<h2>暂时还没有读到更新</h2>
-				<p>友链站点可能暂未提供 RSS / Atom，下一次构建时会再次尝试探测。</p>
+				<p>{friends.length === 0 ? "添加友链后，这里会收录朋友们发布的文章。" : "友链站点的订阅暂时没有更新。"}</p>
 			</div>
 		)}
 	</section>

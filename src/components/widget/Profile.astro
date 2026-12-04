@@ -1,7 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
-import { analyticsConfig } from "@/config/analyticsConfig";
+import { showUmamiSiteStats } from "@/config/analyticsConfig";
 import { profileConfig } from "@/config/profileConfig";
 import { url } from "@/utils/url-utils";
 
@@ -12,13 +12,6 @@ interface Props {
 
 const { style } = Astro.props;
 const className = Astro.props.class;
-const umamiAnalytics = analyticsConfig.umamiAnalytics;
-const showUmamiStats = Boolean(
-	umamiAnalytics?.websiteId &&
-		umamiAnalytics.shareId &&
-		umamiAnalytics.shareApiBase &&
-		umamiAnalytics.showSiteStats !== false,
-);
 const socialLinks = [
 	...profileConfig.links,
 	{
@@ -72,7 +65,7 @@ const socialLinks = [
 			)}
 			<span class="profile-copy-toast" role="status" aria-live="polite"></span>
 		</nav>
-		{showUmamiStats && (
+		{showUmamiSiteStats && (
 			<div class="profile-stats" aria-label="站点访问统计">
 				<div class="profile-stat">
 					<span class="profile-stat-label"><Icon is:inline name="material-symbols:group-outline" aria-hidden="true" />累计访客</span>

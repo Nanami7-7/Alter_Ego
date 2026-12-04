@@ -102,17 +102,13 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 			// 是否允许用户通过控制面板切换横幅标题显示
 			switchable: true,
 			// 主页横幅主标题
-			title: "物物而不物于物，念念而不念于念；",
+			title: "Nanami",
 			// 主页横幅主标题字体大小
 			titleSize: "3.8rem",
 			// 主页横幅副标题
 			subtitle: [
-				"把重复交给脚本，把思考留给自己。",
-				"工具负责提速，判断与创造仍然属于人。",
-				"在每一次调试里，把复杂留给代码，把从容还给生活。",
-				"记录解决问题的过程，也收藏一路生长的痕迹。",
-				"自动化不是替代双手，而是为真正重要的事腾出时间。",
-				"让 AI 参与工作，把真实的感受留在文字里。",
+				"把踩过的坑记下来，把做成的事写清楚。",
+				"记录技术笔记、动手做的项目，以及一点日常。",
 			],
 			// 主页横幅副标题字体大小
 			subtitleSize: "1.5rem",
@@ -164,8 +160,8 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 		},
 		// 壁纸轮播配置，横幅壁纸和全屏壁纸共享，仅在配置多张图片时生效
 		carousel: {
-			// 普通模式默认自动轮播；国庆模式由主题状态覆盖为关闭
-			enable: true,
+			// 默认只显示一张壁纸，访客仍可在设置中开启轮播
+			enable: false,
 			// 轮播切换间隔（毫秒）
 			interval: 5000,
 			// 过渡效果: 'fade' 渐变 | 'zoom' 缩放 | 'slide' 滑动 | 'kenburns' 旋转木马

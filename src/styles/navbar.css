@@ -386,7 +386,7 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
     gap: clamp(0.5rem, 1vw, 1rem);
 }
 
-@media (min-width: 1441px) {
+@media (min-width: 1200px) {
     #navbar.firefly-navbar:not(.scrolled) .nav-container {
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     }
@@ -437,6 +437,8 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
 }
 
 #navbar.firefly-navbar .nav-links {
+    --navbar-module-bg: color-mix(in oklab, var(--card-bg) 80%, transparent);
+    --nav-active-bg: color-mix(in oklab, var(--primary) 17%, var(--card-bg));
     display: flex;
     align-items: center;
     justify-self: center;
@@ -632,6 +634,27 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
         color 180ms ease,
         background-color 180ms ease,
         border-color 180ms ease;
+}
+
+#navbar.firefly-navbar .nav-actions > #aemeath-theme-switch > summary {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--navbar-module-border);
+    border-radius: 50%;
+    color: var(--nav-fg-1);
+    background: var(--navbar-module-bg);
+    box-shadow: var(--navbar-module-shadow);
+}
+
+#navbar.firefly-navbar .nav-actions > #aemeath-theme-switch .site-theme-switch__label {
+    display: none;
+}
+
+@media (max-width: 1199px) {
+    #navbar.firefly-navbar .nav-actions > #aemeath-theme-switch {
+        display: none;
+    }
 }
 
 #navbar.firefly-navbar .nav-actions > button > svg,
@@ -946,15 +969,16 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
     opacity: 1;
 }
 
-/*
- * 紧凑笔记本导航
- *
- * 1920px 的笔记本在 Windows 缩放或浏览器缩放后，实际 CSS 视口常常只有
- * 1100～1400px。此时完整菜单、搜索框和六个工具按钮同时出现会挤占同一行，
- * 最终看起来像是文字被工具区遮住。菜单在真正放不下之前切换为抽屉入口，
- * 保留所有功能，同时让搜索改为图标触发的面板。
- */
-@media (max-width: 1440px) {
+/* 在中等宽度的桌面上先缩紧八个入口的间距，保留图标和文案。 */
+@media (min-width: 1200px) and (max-width: 1399px) {
+    #navbar.firefly-navbar .nav-link {
+        padding-inline: 0.38rem;
+        font-size: 0.95rem;
+    }
+}
+
+/* 更窄时收进抽屉；搜索框提前收为图标，给横排导航留出空间。 */
+@media (max-width: 1199px) {
     #navbar.firefly-navbar .nav-container {
         grid-template-columns: minmax(0, 1fr) auto;
         padding-inline: 0;
@@ -985,7 +1009,9 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
         text-overflow: ellipsis;
         white-space: nowrap;
     }
+}
 
+@media (max-width: 1440px) {
     #navbar.firefly-navbar #search-bar {
         display: none !important;
     }

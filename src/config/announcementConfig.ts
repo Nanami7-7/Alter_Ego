@@ -1,8 +1,8 @@
 import type { AnnouncementConfig } from "../types/announcementConfig";
 
 export const announcementConfig: AnnouncementConfig = {
-	title: "欢迎使用 Aemeath",
-	content: "请先填写 src/config 中的站点配置，再添加自己的文章和数据。",
+	title: "欢迎来到 Nanami 的博客",
+	content: "这里用来记录学到的东西、做过的项目，以及解决问题时走过的弯路。",
 	closable: true,
-	links: [{ enable: true, text: "配置说明", url: "https://github.com/Jarvis0227/Aemeath#内容与配置", external: true }],
+	links: [{ enable: true, text: "关于我", url: "/about/", external: false }],
 };

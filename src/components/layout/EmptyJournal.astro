@@ -1,0 +1,63 @@
+---
+import { Icon } from "astro-icon/components";
+import { profileConfig } from "@/config";
+import { url } from "@/utils/url-utils";
+
+interface Props {
+	archive?: boolean;
+}
+const { archive = false } = Astro.props;
+---
+
+<section class="journal-card card-base" aria-labelledby="journal-title">
+	<div class="journal-mark" aria-hidden="true">
+		<Icon name="material-symbols:menu-book-rounded" />
+	</div>
+	<div>
+		<p class="journal-label">{archive ? "文章归档" : "个人博客"}</p>
+		<h2 id="journal-title">{archive ? "还没有公开文章" : `你好，我是 ${profileConfig.name}`}</h2>
+		<p class="journal-copy">
+			{archive ? "文章发布后，可以在这里按时间浏览。" : "这里是我的技术笔记和日常记录。文章还没发布，欢迎先了解这个小站。"}
+		</p>
+		<a class="journal-link" href={url("/about/")}>
+			关于我 <Icon name="material-symbols:arrow-right-alt-rounded" aria-hidden="true" />
+		</a>
+	</div>
+</section>
+
+<style>
+	.journal-card {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		align-items: start;
+		gap: 1rem;
+		padding: clamp(1.25rem, 4vw, 2.75rem);
+		color: var(--text-color);
+	}
+	.journal-mark {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		aspect-ratio: 1;
+		border-radius: 0.75rem;
+		background: color-mix(in oklab, var(--primary) 14%, var(--card-bg));
+		color: var(--primary);
+		font-size: 1.35rem;
+	}
+	.journal-label { margin: 0 0 0.3rem; font-size: 0.875rem; color: var(--content-meta); }
+	h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.25rem); line-height: 1.25; font-weight: 750; }
+	.journal-copy { margin: 0.7rem 0 0.45rem; line-height: 1.7; color: var(--text-color-secondary); }
+	.journal-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-height: 2.75rem;
+		font-weight: 650;
+		color: var(--text-color);
+		text-decoration: underline;
+		text-underline-offset: 0.24em;
+	}
+	.journal-link:hover { text-decoration-thickness: 2px; }
+	.journal-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 0.2rem; border-radius: 0.2rem; }
+	@media (max-width: 480px) { .journal-card { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; } }
+</style>

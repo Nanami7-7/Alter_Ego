@@ -1,0 +1,94 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<json-formatter class="block">
+	<section class="rounded-xl border border-(--line-divider) p-4 sm:p-6" aria-labelledby="json-formatter-title">
+		<h2 id="json-formatter-title" class="flex items-center gap-2 text-xl font-bold">
+			<Icon is:inline name="material-symbols:code-rounded" class="text-(--primary)" aria-hidden="true" />
+			JSON 格式化
+		</h2>
+		<p id="json-formatter-help" class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">检查、缩进或压缩 JSON。内容只在当前浏览器中处理，不会上传。</p>
+		<label for="json-formatter-input" class="block mt-4 mb-2 font-medium">JSON 输入 / 结果</label>
+		<textarea id="json-formatter-input" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="json-formatter-help" class="block w-full rounded-lg border border-(--line-divider) bg-(--card-bg) p-3 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary)" placeholder={'{"name":"Nanami"}'}></textarea>
+		<div class="mt-3 flex flex-wrap gap-2">
+			<button type="button" data-json-action="format" class="btn-regular px-4 min-h-11 rounded-lg">格式化</button>
+			<button type="button" data-json-action="minify" class="btn-regular px-4 min-h-11 rounded-lg">压缩</button>
+			<button type="button" data-json-action="copy" class="btn-regular px-4 min-h-11 rounded-lg">复制</button>
+		</div>
+		<p data-json-status role="status" aria-atomic="true" class="mt-2 min-h-5 text-sm text-neutral-700 dark:text-neutral-300"></p>
+	</section>
+</json-formatter>
+
+<script>
+	class JsonFormatter extends HTMLElement {
+		connectedCallback() {
+			this.addEventListener("click", this.handleClick);
+		}
+
+		disconnectedCallback() {
+			this.removeEventListener("click", this.handleClick);
+		}
+
+		private handleClick = async (event: MouseEvent) => {
+			const button = event.target instanceof Element
+				? event.target.closest<HTMLButtonElement>("button[data-json-action]")
+				: null;
+			const input = this.querySelector("textarea");
+			const status = this.querySelector("[data-json-status]");
+			if (!button || !input || !status) return;
+			if (!input.value.trim()) {
+				status.textContent = "请先输入 JSON。";
+				input.focus();
+				return;
+			}
+			const action = button.dataset.jsonAction;
+			if (action === "copy") {
+				try {
+					await navigator.clipboard.writeText(input.value);
+					status.textContent = "已复制。";
+				} catch {
+					input.focus();
+					input.select();
+					status.textContent = "无法自动复制，已选中文字，可手动复制。";
+				}
+				return;
+			}
+			try {
+				// Validate first, then change only whitespace outside strings. Parsing and
+				// reserializing would round large numbers or drop duplicate keys.
+				JSON.parse(input.value);
+				const tokens: string[] = input.value.match(/"(?:[^"\\]|\\[\s\S])*"|[^\s{}\[\],:"]+|[{}\[\],:]/gu) ?? [];
+				if (action === "minify") {
+					input.value = tokens.join("");
+					status.textContent = "JSON 已压缩。";
+					return;
+				}
+				let depth = 0;
+				const line = () => `\n${"  ".repeat(depth)}`;
+				input.value = tokens.map((token, index) => {
+					const previous = tokens[index - 1];
+					const next = tokens[index + 1];
+					if (token === "{" || token === "[") {
+						depth++;
+						return token + (next === "}" || next === "]" ? "" : line());
+					}
+					if (token === "}" || token === "]") {
+						depth--;
+						return (previous === "{" || previous === "[" ? "" : line()) + token;
+					}
+					if (token === ",") return token + line();
+					if (token === ":") return ": ";
+					return token;
+				}).join("");
+				status.textContent = "JSON 已格式化。";
+			} catch {
+				status.textContent = "无法处理输入，请检查 JSON 语法及内容长度。";
+			}
+		};
+	}
+
+	if (!customElements.get("json-formatter")) {
+		customElements.define("json-formatter", JsonFormatter);
+	}
+</script>

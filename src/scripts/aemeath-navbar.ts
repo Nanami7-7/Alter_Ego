@@ -188,7 +188,7 @@ function transitionCompactNavbarModules(
 		!navLinks.classList.contains("is-layout-ready") ||
 		!active ||
 		activeIndex < 0 ||
-		window.innerWidth <= 1440 ||
+		window.innerWidth < 1200 ||
 		window.matchMedia("(prefers-reduced-motion: reduce)").matches
 	) {
 		cancelCompactNavbarModuleMotion();

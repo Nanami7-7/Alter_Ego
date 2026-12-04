@@ -36,3 +36,7 @@ export const analyticsConfig: AnalyticsConfig = {
 		screenRecord: false,
 	},
 };
+const umami = analyticsConfig.umamiAnalytics;
+export const showUmamiSiteStats: boolean = Boolean(
+	umami?.websiteId && umami.shareId && umami.shareApiBase && umami.showSiteStats !== false,
+);

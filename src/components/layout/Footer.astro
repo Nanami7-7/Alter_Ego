@@ -1,15 +1,14 @@
 ---
 import { Icon } from "astro-icon/components";
 import animalsImage from "@/assets/images/footer-animals.webp";
-import baishanCloudIcon from "@/assets/images/baishan-cloud.svg";
-import { footerConfig, analyticsConfig, profileConfig, siteConfig } from "@/config";
+import { commentConfig, footerConfig, profileConfig, siteConfig } from "@/config";
+import { showUmamiSiteStats } from "@/config/analyticsConfig";
 import { url } from "@/utils/url-utils";
 
 import FooterOrbit from "./FooterOrbit.astro";
 
 import "@/styles/footer.css";
 
-const statsReady = Boolean(analyticsConfig.umamiAnalytics?.websiteId && analyticsConfig.umamiAnalytics.shareId && analyticsConfig.umamiAnalytics.shareApiBase);
 const currentYear = new Date().getFullYear();
 const startAt = new Date(`${siteConfig.siteStartDate}T00:00:00+08:00`);
 const elapsedSeconds = Math.max(
@@ -23,27 +22,13 @@ const initialSeconds = elapsedSeconds % 60;
 
 const socials = [{ name: "博客", icon: "material-symbols:home-outline", url: "/", external: false }, ...profileConfig.links.filter((item) => /^https?:/u.test(item.url)).map((item) => ({ name: item.name, icon: item.icon, url: item.url, external: true }))];
 
-const techStack: {
-	label: string;
-	tone: string;
-	icon?: string;
-	image?: string;
-	href?: string;
-}[] = [
+const techStack = [
 	{ label: "Astro", tone: "violet", icon: "simple-icons:astro" },
 	{ label: "Tailwind CSS", tone: "cyan", icon: "simple-icons:tailwindcss" },
-	{
-		label: "Waline",
-		tone: "orange",
-		icon: "material-symbols:forum-outline-rounded",
-	},
-	{
-		label: "白山云",
-		tone: "blue",
-		image: baishanCloudIcon.src,
-		href: "https://home.console.baishan.com/#/dashboard",
-	},
-	{ label: "Umami", tone: "green", icon: "simple-icons:umami" },
+	...(commentConfig.type === "waline" && commentConfig.waline?.serverURL?.trim()
+		? [{ label: "Waline", tone: "orange", icon: "material-symbols:forum-outline-rounded" }]
+		: []),
+	...(showUmamiSiteStats ? [{ label: "Umami", tone: "green", icon: "simple-icons:umami" }] : []),
 ];
 ---
 
@@ -54,22 +39,12 @@ const techStack: {
 		</div>
 
 		<div class="site-footer-stack" aria-label="本站使用的技术">
-			{techStack.map((item) => {
-				const Tag = item.href ? "a" : "span";
-				return (
-					<Tag
-						class={`site-footer-stack__badge site-footer-stack__badge--${item.tone}`}
-						href={item.href}
-						target={item.href ? "_blank" : undefined}
-						rel={item.href ? "noopener noreferrer" : undefined}
-					>
-						{item.image ? (
-							<img src={item.image} alt="" width="14" height="14" loading="lazy" />
-						) : item.icon && <Icon name={item.icon} aria-hidden="true" />}
-						<span>{item.label}</span>
-					</Tag>
-				);
-			})}
+			{techStack.map((item) => (
+				<span class={`site-footer-stack__badge site-footer-stack__badge--${item.tone}`}>
+					<Icon name={item.icon} aria-hidden="true" />
+					<span>{item.label}</span>
+				</span>
+			))}
 			<span class="site-footer-stack__badge site-footer-stack__badge--quiet">© {currentYear} / BY-NC-SA</span>
 		</div>
 
@@ -114,35 +89,35 @@ const techStack: {
 				))}
 			</nav>
 
-			<div class="site-footer__runtime" aria-label="网站运行时间">
+			{footerConfig.showRuntime && <div class="site-footer__runtime" aria-label="网站运行时间">
 				<FooterOrbit />
 				<time data-runtime datetime={siteConfig.siteStartDate}>
 					本站已萌萌哒 <strong>{initialDays}</strong> 天 <strong>{initialHours}</strong> 小时 <strong>{initialMinutes}</strong> 分 <strong>{initialSeconds}</strong> 秒
 				</time>
 				<span class="site-footer__runtime-sparkle" aria-hidden="true">✦</span>
-			</div>
+			</div>}
 
-			<div class="site-footer__traffic" aria-label="网站访问统计">
+			{showUmamiSiteStats && <div class="site-footer__traffic" aria-label="网站访问统计">
 				<span class="site-footer__traffic-item">
 					<span>今日访客：</span>
-					<strong data-umami-stat="todayVisitors" aria-live="polite">{statsReady ? "加载中" : "未配置"}</strong>
+					<strong data-umami-stat="todayVisitors" aria-live="polite">加载中</strong>
 				</span>
 				<i aria-hidden="true">|</i>
 				<span class="site-footer__traffic-item">
 					<span>今日访问：</span>
-					<strong data-umami-stat="todayPageviews" aria-live="polite">{statsReady ? "加载中" : "未配置"}</strong>
+					<strong data-umami-stat="todayPageviews" aria-live="polite">加载中</strong>
 				</span>
 				<i aria-hidden="true">|</i>
 				<span class="site-footer__traffic-item">
 					<span>本站访客：</span>
-					<strong data-umami-stat="visitors" aria-live="polite">{statsReady ? "加载中" : "未配置"}</strong>
+					<strong data-umami-stat="visitors" aria-live="polite">加载中</strong>
 				</span>
 				<i aria-hidden="true">|</i>
 				<span class="site-footer__traffic-item">
 					<span>本站访问：</span>
-					<strong data-umami-stat="pageviews" aria-live="polite">{statsReady ? "加载中" : "未配置"}</strong>
+					<strong data-umami-stat="pageviews" aria-live="polite">加载中</strong>
 				</span>
-			</div>
+			</div>}
 
 			<div class="site-footer__divider" aria-hidden="true">
 				<span></span>
@@ -177,7 +152,7 @@ const techStack: {
 				<span class="site-footer__powered-name">Aemeath {siteConfig.themeVersion || "V1.1.1"}</span>
 			</div>
 
-			<div class="site-footer__records" aria-label="网站备案信息">{(footerConfig.records ?? []).map((record) => <a href={record.url} target="_blank" rel="noopener noreferrer"><span>{record.label}</span></a>)}</div>
+			{!!footerConfig.records?.length && <div class="site-footer__records" aria-label="网站备案信息">{(footerConfig.records ?? []).map((record) => <a href={record.url} target="_blank" rel="noopener noreferrer"><span>{record.label}</span></a>)}</div>}
 		</div>
 	</footer>
 </div>
@@ -200,5 +175,7 @@ const techStack: {
 
 	if (window.__siteFooterRuntimeInterval) window.clearInterval(window.__siteFooterRuntimeInterval);
 	renderFooterRuntime();
-	window.__siteFooterRuntimeInterval = window.setInterval(renderFooterRuntime, 1000);
+	if (document.querySelector("[data-runtime]")) {
+		window.__siteFooterRuntimeInterval = window.setInterval(renderFooterRuntime, 1000);
+	}
 </script>

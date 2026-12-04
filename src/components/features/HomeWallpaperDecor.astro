@@ -3,12 +3,12 @@ import { Icon } from "astro-icon/components";
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
-import { profileConfig, siteConfig } from "@/config";
+import { backgroundWallpaper, profileConfig, siteConfig } from "@/config";
 import { url } from "@/utils/url-utils";
 
 const quickLinks = [
 	{ label: "文章", href: url("/archive/") },
-	{ label: "友链", href: url("/friends/") },
+	{ label: "实用链接", href: url("/friends/") },
 	{ label: "朋友圈", href: url("/moments/") },
 	{ label: "留言板", href: url("/guestbook/") },
 	{ label: "关于", href: url("/about/") },
@@ -35,15 +35,15 @@ const cardOrnaments = [
 	},
 ];
 
-const socialLinks = [
-	...profileConfig.links,
-	{
-		name: "RSS",
-		icon: "material-symbols:rss-feed-rounded",
-		url: url("/rss.xml"),
-		showName: false,
-	},
+const bookmarkLinks = [
+	{ name: "GitHub", icon: "simple-icons:github", url: "https://github.com/" },
+	{ name: "B站", icon: "simple-icons:bilibili", url: "https://www.bilibili.com/" },
+	{ name: "相册", icon: "material-symbols:photo-library", url: url("/gallery/") },
+	{ name: "工具", icon: "material-symbols:construction-rounded", url: url("/tools/") },
+	{ name: "RSS 订阅", icon: "material-symbols:rss-feed-rounded", url: url("/rss/") },
 ];
+
+const heroTitle = backgroundWallpaper.common?.homeText?.title || siteConfig.title;
 
 const stickerImages = [
 	{
@@ -56,12 +56,6 @@ const stickerImages = [
 		initialStyle: "inset: 23.4649% auto auto 29.8958%;",
 		nationalDayStyle: "inset: 23.4649% auto auto 29.8958%;",
 		mobileAnchor: "home-wallpaper-card",
-	},
-	{
-		key: "coder",
-		src: url("/monthly-2026-08/loading-girl.webp"),
-		initialStyle: "inset: 83.320066% auto auto 18.718750%;",
-		mobileStyle: "inset: auto auto 3% 29.5%;",
 	},
 	{
 		key: "blonde",
@@ -125,7 +119,6 @@ const stickerImages = [
 const stickerModules = import.meta.glob<ImageMetadata>(
 	[
 		"../../../public/images/home-stickers/*.webp",
-		"../../../public/monthly-2026-08/loading-girl.webp",
 	],
 	{ import: "default" },
 );
@@ -153,7 +146,6 @@ const floatingStickerImages = optimizedStickers.filter(
 	(sticker) => sticker.key !== "quote",
 );
 const mobileStickerKeys = [
-	"coder",
 	"blonde",
 	"brown-lightning",
 	"blue-witch",
@@ -256,7 +248,7 @@ const mobileStickerKeys = [
 				<span class="home-wallpaper-card__identity-mark" aria-hidden="true"></span>
 				<span class="home-wallpaper-card__motion-text">{profileConfig.name}</span>
 			</p>
-			<h1><span class="home-wallpaper-card__motion-text">{siteConfig.title}</span></h1>
+			<h1><span class="home-wallpaper-card__motion-text">{heroTitle}</span></h1>
 			<p class="home-wallpaper-card__celebration">
 				<span class="home-wallpaper-card__motion-text">盛世华诞 与你同庆</span>
 			</p>
@@ -268,50 +260,26 @@ const mobileStickerKeys = [
 			</p>
 			<nav class="home-wallpaper-card__nav" aria-label="首页快捷导航">
 				{quickLinks.map((link) => (
-					<a href={link.href}>
+					<a href={link.href} style={`--quick-link-label-width: ${link.label.length}em`}>
 						<span class="home-wallpaper-card__motion-text">{link.label}</span>
 					</a>
 				))}
 			</nav>
 
-			{socialLinks.length > 0 && (
-				<div class="home-wallpaper-card__socials" aria-label="社交链接">
-					{socialLinks.map((link) =>
-						link.url.startsWith("copy:") ? (
-							<button
-								type="button"
-								class="home-wallpaper-card__social-link"
-								aria-label={`${link.name}，点击复制`}
-								data-home-wallpaper-copy={link.url.slice("copy:".length)}
-							>
-								<span class="home-wallpaper-card__social-icon" aria-hidden="true">
-									<Icon is:inline name={link.icon} aria-hidden="true" />
-								</span>
-							</button>
-						) : (
-							<a
-								class="home-wallpaper-card__social-link"
-								rel="me noopener noreferrer"
-								aria-label={link.name}
-								href={link.url}
-								target="_blank"
-							>
-								<span class="home-wallpaper-card__social-icon" aria-hidden="true">
-									<Icon is:inline name={link.icon} aria-hidden="true" />
-								</span>
-							</a>
-						),
-					)}
-				</div>
-			)}
-
-			<div
-				class="home-wallpaper-copy-toast"
-				data-home-wallpaper-copy-toast
-				role="status"
-				aria-live="polite"
-				aria-atomic="true"
-			></div>
+			<nav class="home-wallpaper-card__bookmarks" aria-label="首页书签">
+				{bookmarkLinks.map((link) => (
+					<a
+						class="home-wallpaper-card__bookmark-link"
+						aria-label={link.name}
+						title={link.name}
+						href={link.url}
+					>
+						<span class="home-wallpaper-card__bookmark-icon" aria-hidden="true">
+							<Icon is:inline name={link.icon} />
+						</span>
+					</a>
+				))}
+			</nav>
 		</div>
 	</article>
 </div>

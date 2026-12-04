@@ -1,9 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
 import AnalyticsSnapshot from "@/components/widget/AnalyticsSnapshot.astro";
-import { analyticsConfig, commentConfig } from "@/config";
+import { analyticsConfig, commentConfig, galleryConfig, siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { COMMENT_AVATAR_PROVIDERS, DEFAULT_COMMENT_AVATAR } from "@/utils/comment-avatars";
+import { getCategoryList, getSortedPostsList, getTagList } from "@/utils/content-utils";
 
 const umamiAnalytics = analyticsConfig.umamiAnalytics;
 const shareId = umamiAnalytics?.shareId ?? "";
@@ -20,13 +21,42 @@ const hasPublicStats = Boolean(
 const sourceLabel = shareApiBase.includes("cloud.umami.is")
 	? "Umami Cloud"
 	: "Umami";
+const [posts, categories, tags] = await Promise.all([
+	getSortedPostsList(),
+	getCategoryList(),
+	getTagList(),
+]);
+const contentStats = [
+	{ label: "文章", value: posts.length, icon: "material-symbols:article-outline" },
+	{ label: "分类", value: categories.length, icon: "material-symbols:folder-outline" },
+	{ label: "标签", value: tags.length, icon: "material-symbols:label-outline" },
+	{ label: "相册", value: galleryConfig.albums.length, icon: "material-symbols:photo-library" },
+];
+// The bundled Git history describes the upstream project, not this site's deployments.
+const showPushRhythm = false;
 const walineServerUrl =
 	commentConfig.type === "waline"
 		? (commentConfig.waline?.serverURL ?? "")
 		: "";
 ---
 
-<MainGridLayout title="站点统计" description="基于 Umami 的公开站点访问统计">
+<MainGridLayout title="站点统计" description="本站的内容概况与公开访问数据">
+	<section class="card-base p-5 sm:p-8 mb-4" aria-labelledby="content-stats-title" data-content-stats>
+		<h2 id="content-stats-title" class="text-2xl font-bold">内容统计</h2>
+		<p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">按本站已发布的内容统计，随每次构建更新。</p>
+		<dl class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+			{contentStats.map(({ label, value, icon }) => (
+				<div class="rounded-xl border border-(--line-divider) px-4 py-3">
+					<dt class="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
+						<Icon is:inline name={icon} class="text-lg shrink-0 text-(--primary)" aria-hidden="true" />
+						{label}
+					</dt>
+					<dd class="mt-2 text-2xl font-bold tabular-nums">{value.toLocaleString("zh-CN")}</dd>
+				</div>
+			))}
+		</dl>
+	</section>
+	{hasPublicStats ? <>
 	<section
 		class="analytics-page"
 		data-umami-dashboard
@@ -68,7 +98,7 @@ const walineServerUrl =
 			</div>
 
 			<div class="analytics-hero__rail" aria-hidden="true">
-				<span>RZ / 2026</span>
+				<span>{siteConfig.title}</span>
 				<span></span>
 				<span>MEASURE WHAT MATTERS</span>
 			</div>
@@ -242,7 +272,7 @@ const walineServerUrl =
 					</div>
 				</section>
 
-				<section class="analytics-panel analytics-deployment card-base" aria-labelledby="analytics-push-title" data-push-rhythm>
+				{showPushRhythm && <section class="analytics-panel analytics-deployment card-base" aria-labelledby="analytics-push-title" data-push-rhythm>
 				<header class="analytics-panel__header analytics-panel__header--compact analytics-deployment__header">
 					<div class="analytics-deployment__heading">
 						<p class="analytics-section-kicker">OPERATIONS / RELEASES</p>
@@ -338,7 +368,7 @@ const walineServerUrl =
 							<Icon class="analytics-deployment__message-plane" is:inline name="material-symbols:send-rounded" aria-hidden="true" />
 						</div>
 					</div>
-				</section>
+				</section>}
 
 				<section
 					class="analytics-panel analytics-activity card-base"
@@ -3110,7 +3140,15 @@ const walineServerUrl =
 		setup();
 	})();
 </script>
-
+	</> : (
+		<section class="card-base flex items-start gap-4 p-5 sm:p-8" aria-labelledby="visitor-stats-title" data-visitor-stats-unavailable>
+			<Icon is:inline name="material-symbols:monitoring-rounded" class="mt-1 shrink-0 text-2xl text-(--primary)" aria-hidden="true" />
+			<div>
+				<h2 id="visitor-stats-title" class="text-xl font-bold">访问统计</h2>
+				<p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">本站尚未启用访问统计，暂无访客数或浏览量可显示。</p>
+			</div>
+		</section>
+	)}
 </MainGridLayout>
 
 <style is:global>

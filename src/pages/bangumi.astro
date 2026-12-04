@@ -219,7 +219,7 @@ const activeTab = tabs[0]?.id || "anime";
                 <p class="text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
                     {i18n(I18nKey.bangumiSubtitle)}
                 </p>
-                {!isDynamic && (
+                {isUserIdConfigured && !isDynamic && (
                 <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-2">
                     {i18n(I18nKey.bangumiLastUpdated)} {buildTime}
                 </p>
@@ -232,13 +232,13 @@ const activeTab = tabs[0]?.id || "anime";
           {!isUserIdConfigured ? (
             <div class="text-center py-16">
               <div class="inline-flex items-center justify-center w-16 h-16 bg-(--btn-regular-bg) rounded-full mb-6 border border-(--line-divider)">
-                <Icon is:inline name="material-symbols:settings" class="text-[2rem] text-(--btn-content)" />
+                <Icon is:inline name="material-symbols:movie" aria-hidden="true" class="text-[2rem] text-(--btn-content)" />
               </div>
               <h2 class="text-xl font-semibold text-black/80 dark:text-white/80 mb-3">
-                未配置 Bangumi 用户ID
+                暂无番组计划
               </h2>
               <p class="text-black/60 dark:text-white/60 mb-4 max-w-md mx-auto">
-                请在 src/config/siteConfig.ts 中配置你的 Bangumi 用户ID
+                想看、在看和看过的番组收藏会显示在这里。
               </p>
             </div>
           ) : (
@@ -277,13 +277,13 @@ const activeTab = tabs[0]?.id || "anime";
       ) : (
         <div class="text-center py-16">
           <div class="inline-flex items-center justify-center w-16 h-16 bg-(--btn-regular-bg) rounded-full mb-6 border border-(--line-divider)">
-            <Icon is:inline name="material-symbols:settings" class="text-[2rem] text-(--btn-content)" />
+            <Icon is:inline name="material-symbols:movie" aria-hidden="true" class="text-[2rem] text-(--btn-content)" />
           </div>
           <h2 class="text-xl font-semibold text-black/80 dark:text-white/80 mb-3">
-            {isUserIdConfigured ? i18n(I18nKey.bangumiEmpty) : "未配置 Bangumi 用户ID"}
+            {isUserIdConfigured ? i18n(I18nKey.bangumiEmpty) : "暂无番组计划"}
           </h2>
           <p class="text-black/60 dark:text-white/60 mb-4 max-w-md mx-auto">
-            {isUserIdConfigured ? i18n(I18nKey.bangumiEmptyReason) : "请在 src/config/siteConfig.ts 中配置你的 Bangumi 用户ID"}
+            {isUserIdConfigured ? i18n(I18nKey.bangumiEmptyReason) : "想看、在看和看过的番组收藏会显示在这里。"}
           </p>
         </div>
       )}

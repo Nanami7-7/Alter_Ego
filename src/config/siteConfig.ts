@@ -6,20 +6,20 @@ const SITE_LANG = "zh_CN";
 
 export const siteConfig: SiteConfig = {
 	// 站点标题
-	title: "Aemeath",
+	title: "Nanami",
 
 	// 站点副标题
-	subtitle: "请填写自己的站点副标题",
+	subtitle: "零落成泥碾作尘，只有香如故",
 
 	// Aemeath 主题版本
 	themeVersion: "V4.3.0",
 
 	// 站点 URL
-	site_url: "https://example.com",
+	site_url: "https://nanami7-7.cn",
 
 	// 站点描述
 	description:
-		"基于 Astro 与 Svelte 的个人博客，请填写自己的站点介绍。",
+		"Nanami 的个人博客，记录学习笔记、动手做过的项目和日常。",
 
 	// 站点关键词
 	keywords: [
@@ -88,7 +88,7 @@ export const siteConfig: SiteConfig = {
 			alt: "Aemeath",
 		},
 		// 导航栏标题
-		title: "Aemeath",
+		title: "Nanami",
 		// 全宽导航栏，导航栏是否占满屏幕宽度
 		widthFull: false,
 		// 导航菜单对齐方式，left：左对齐，center：居中
@@ -100,7 +100,7 @@ export const siteConfig: SiteConfig = {
 	},
 
 	// 站点开始日期，用于统计运行天数
-	siteStartDate: "2026-01-01",
+	siteStartDate: "2026-12-04",
 
 	// 站点时区（IANA 时区字符串），用于格式化bangumi、rss里的构建日期时间等等..
 	// 示例："Asia/Shanghai", "UTC", 如果为空，则按照构建服务器的时区进行时区转换
@@ -196,7 +196,7 @@ export const siteConfig: SiteConfig = {
 		// Bilibili 配置
 		bilibili: {
 			// 你的 Bilibili 用户 UID
-			uid: "",
+			uid: "1316347624",
 		},
 		// TMDB 配置（可选，需要翻墙）
 		// tmdb: {
