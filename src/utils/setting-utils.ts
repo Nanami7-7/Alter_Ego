@@ -19,6 +19,7 @@ import {
 import {
 	alternateHomepageWallpaper,
 	homepageWallpaper,
+	illustrationWallpaperPath,
 	mobileHomepageWallpaper,
 } from "../config/backgroundWallpaper";
 import { nationalDayTheme } from "../config/nationalDayTheme";
@@ -1140,7 +1141,21 @@ export function getStoredSelectedWallpaperIndex(): number | null {
 	const sourceKey = getSelectedWallpaperSourceKey(getNationalDayThemeEnabled());
 	const storedSource = localStorage.getItem(sourceKey);
 	if (storedSource === null) return null;
-	const index = getBackgroundImages().desktop.indexOf(storedSource);
+	const desktopImages = getBackgroundImages().desktop;
+	let index = desktopImages.indexOf(storedSource);
+	const oldIllustrationPath = "/assets/images/wallpaper/illustrations/";
+	if (
+		index < 0 &&
+		storedSource.startsWith(oldIllustrationPath) &&
+		storedSource.endsWith(".webp")
+	) {
+		const stem = storedSource.slice(oldIllustrationPath.length, -".webp".length);
+		const newIllustrationStem = `${illustrationWallpaperPath}${stem}`;
+		index = desktopImages.findIndex(
+			(source) => source.slice(0, source.lastIndexOf(".")) === newIllustrationStem,
+		);
+		if (index >= 0) localStorage.setItem(sourceKey, desktopImages[index]);
+	}
 	if (index < 0 || !isWallpaperIndexAllowedForCurrentTheme(index)) {
 		localStorage.removeItem(sourceKey);
 		return null;

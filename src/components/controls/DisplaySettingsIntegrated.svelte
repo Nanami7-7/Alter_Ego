@@ -55,6 +55,7 @@ import { backgroundWallpaper, sakuraConfig, siteConfig } from "@/config";
 import {
 	alternateHomepageWallpaper,
 	homepageWallpaper,
+	illustrationWallpaperPath,
 	mobileHomepageWallpaper,
 } from "@/config/backgroundWallpaper";
 import { homePortfolioIntroSettings } from "@/config/homePortfolioIntro";
@@ -100,6 +101,13 @@ function getWallpaperPreview(src: string): string {
 	if (nationalDayWallpaperPreviews[src]) {
 		return nationalDayWallpaperPreviews[src];
 	}
+	if (src.startsWith(illustrationWallpaperPath)) {
+		const stem = src.slice(
+			illustrationWallpaperPath.length,
+			src.lastIndexOf("."),
+		);
+		return `/assets/images/wallpaper/thumbs/illustrations/${stem}.webp`;
+	}
 	if (
 		src.startsWith("/assets/images/wallpaper/wallpaper-") &&
 		src.endsWith(".webp")
@@ -119,13 +127,12 @@ const nationalDayWallpaperSources = new Set([
 	alternateHomepageWallpaper,
 	mobileHomepageWallpaper,
 ]);
-const allBuiltInWallpapers: WallpaperOption[] = configuredWallpapers.desktop.map(
-	(src, index) => ({
-		index,
-		src,
-		preview: getWallpaperPreview(src),
-		label: `${i18n(I18nKey.builtinWallpaper)} ${index + 1}`,
-	}),
+const allBuiltInWallpapers = configuredWallpapers.desktop.map((src, index) => ({
+	index,
+	src,
+}));
+const normalMobileWallpapers = configuredWallpapers.mobile.filter(
+	(src) => !nationalDayWallpaperSources.has(src),
 );
 
 let hue = $state(getHue());
@@ -133,15 +140,13 @@ let nationalDayThemeEnabled = $state(getNationalDayThemeEnabled());
 let isDesktopWallpaperViewport = $state(
 	typeof window === "undefined" || window.innerWidth >= 1024,
 );
-let builtInWallpapers = $derived.by(() => {
+let builtInWallpapers: WallpaperOption[] = $derived.by(() => {
 	const availableWallpapers =
 		nationalDayThemeEnabled && !isDesktopWallpaperViewport
 			? [
 					{
 						index: 0,
 						src: mobileHomepageWallpaper,
-						preview: getWallpaperPreview(mobileHomepageWallpaper),
-						label: `${i18n(I18nKey.builtinWallpaper)} 1`,
 					},
 				]
 			: allBuiltInWallpapers.filter((wallpaper) =>
@@ -150,10 +155,20 @@ let builtInWallpapers = $derived.by(() => {
 						: !nationalDayWallpaperSources.has(wallpaper.src),
 				);
 
-	return availableWallpapers.map((wallpaper, index) => ({
-		...wallpaper,
-		label: `${i18n(I18nKey.builtinWallpaper)} ${index + 1}`,
-	}));
+	const mobile = !nationalDayThemeEnabled && !isDesktopWallpaperViewport;
+	const visibleWallpapers = mobile
+		? availableWallpapers.slice(0, normalMobileWallpapers.length)
+		: availableWallpapers;
+
+	return visibleWallpapers.map((wallpaper, index) => {
+		const src = mobile ? normalMobileWallpapers[index] : wallpaper.src;
+		return {
+			index: wallpaper.index,
+			src,
+			preview: getWallpaperPreview(src),
+			label: `${i18n(I18nKey.builtinWallpaper)} ${index + 1}`,
+		};
+	});
 });
 let cardDecorationMode = $state(getStoredCardDecorationMode());
 let navbarBehavior = $state(getStoredNavbarBehavior());
@@ -1005,6 +1020,7 @@ $effect(() => {
             role="switch"
             aria-checked={nationalDayThemeEnabled}
             aria-label="中国红-国庆专属主题"
+            disabled
             onclick={toggleNationalDayTheme}
         >
             <span class="national-day-theme-toggle__copy">

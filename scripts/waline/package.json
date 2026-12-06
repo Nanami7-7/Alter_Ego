@@ -1,0 +1,9 @@
+{
+  "name": "nanami-waline",
+  "private": true,
+  "packageManager": "pnpm@9.14.4",
+  "dependencies": {
+    "@waline/admin": "0.36.2",
+    "@waline/vercel": "1.43.9"
+  }
+}

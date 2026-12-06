@@ -1,10 +1,10 @@
 /** Optional service endpoints. Leave empty for a standalone static site. */
 export const serviceConfig = {
-	serverStatusUrl: "",
+	serverStatusUrl: "/api/server-status",
 	friendVisibilityUrl: "",
 	commentLabelsUrl: "",
 	commentAdminUrl: "",
-	visitorLocationUrl: "",
-	ownerWalineUserIds: [] as number[],
+	visitorLocationUrl: "https://v2.xxapi.cn/api/ip",
+	ownerWalineUserIds: [1] as number[],
 	aiWalineUserIds: [] as number[],
 };

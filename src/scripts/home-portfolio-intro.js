@@ -1,4 +1,4 @@
-export {};
+import { playPetalAnimation } from "./home-petal-animation.js";
 
 (() => {
 	const introWindow = window;
@@ -10,6 +10,8 @@ export {};
 	let activeTimer = 0;
 	let playbackToken = 0;
 	let navbarRevealAnimation = null;
+	let doorPlayback;
+	let petalPlayback;
 	const introSessionKey = "rainzt.home-portfolio-intro-seen.v1";
 	const intro = document.getElementById("home-portfolio-intro");
 	const introEnabledStorageKey =
@@ -178,6 +180,15 @@ export {};
 		return pathname === "/";
 	};
 
+	const getIntroVariant = () =>
+		new URLSearchParams(window.location.search).get("intro");
+
+	const isIntroPreview = () => ["night-door", "petals"].includes(getIntroVariant());
+
+	const shouldSkipPreview = () =>
+		document.documentElement.classList.contains("home-intro-preview-expired") ||
+		window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 	const clearTimers = () => {
 		if (activeTimer) window.clearTimeout(activeTimer);
 		if (finishTimer) window.clearTimeout(finishTimer);
@@ -228,7 +239,7 @@ export {};
 		animation.oncancel = cleanup;
 	};
 
-	const setDocumentLock = (locked) => {
+	const setDocumentLock = (locked, animateNavbar = true) => {
 		const navbar = document.getElementById("top-row");
 		if (locked) {
 			cancelNavbarReveal(navbar);
@@ -248,7 +259,7 @@ export {};
 		navbar?.classList.remove("home-intro-navbar-boot");
 		if (!navbar) return;
 
-		if (wasLocked) {
+		if (wasLocked && animateNavbar) {
 			revealNavbar(navbar);
 			return;
 		}
@@ -291,15 +302,24 @@ export {};
 	const resetIntro = (intro) => {
 		playbackToken += 1;
 		clearTimers();
+		doorPlayback?.abort();
+		doorPlayback = undefined;
+		const wasPetalPreview = Boolean(petalPlayback);
+		petalPlayback?.abort();
+		petalPlayback = undefined;
+		document.documentElement.classList.remove("home-intro-petals-active");
 		intro.classList.remove(
 			"home-portfolio-intro--boot",
 			"is-preparing",
 			"is-playing",
 			"is-finishing",
+			"is-door-preview",
+			"is-door-playing",
+			"is-petals-preview",
 		);
 		intro.classList.add("is-complete");
 		intro.setAttribute("aria-hidden", "true");
-		setDocumentLock(false);
+		setDocumentLock(false, !wasPetalPreview);
 	};
 
 	const finishIntro = (intro, token) => {
@@ -320,14 +340,143 @@ export {};
 		}, 1150);
 	};
 
-	const playIntro = async (intro, { force = false, markSeen = true } = {}) => {
-		clearTimers();
-		if (!isIntroEnabled() || (!force && hasSeenIntro())) {
+	const playDoorPreview = (intro) => {
+		const video = intro.querySelector("video[data-door-src]");
+		if (!video || shouldSkipPreview()) {
 			resetIntro(intro);
 			notifyIntroComplete(intro);
 			return;
 		}
 
+		doorPlayback = new AbortController();
+		const { signal } = doorPlayback;
+		const playButton = intro.querySelector("[data-play-door]");
+		const finish = () => {
+			if (signal.aborted || intro.classList.contains("is-finishing")) return;
+			clearTimers();
+			if (playButton) playButton.hidden = true;
+			video.pause();
+			intro.classList.add("is-finishing");
+			finishTimer = window.setTimeout(() => {
+				resetIntro(intro);
+				notifyIntroComplete(intro);
+			}, 280);
+		};
+
+		intro.classList.remove("home-portfolio-intro--boot", "is-complete");
+		intro.classList.add("is-door-preview", "is-preparing");
+		intro.setAttribute("aria-hidden", "false");
+		setDocumentLock(true);
+		intro.querySelector("[data-skip-door]")?.addEventListener("click", finish, { signal });
+		window.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") finish();
+		}, { signal });
+		video.addEventListener("ended", finish, { signal });
+		video.addEventListener("error", finish, { signal });
+		signal.addEventListener("abort", () => {
+			if (playButton) playButton.hidden = true;
+			video.pause();
+			video.removeAttribute("src");
+			video.load();
+		}, { once: true });
+
+		const wallpaper = [...document.querySelectorAll(
+			"#banner-images-container .slide-item.active img, #banner-images-container [class*='banner-image-slot-'] img",
+		)].find((image) => image.offsetWidth > 0);
+		const videoReady = new Promise((resolve) => {
+			video.addEventListener("canplaythrough", resolve, { once: true, signal });
+		});
+		video.preload = "auto";
+		video.src = video.dataset.doorSrc;
+		activeTimer = window.setTimeout(finish, 1500);
+		const playWithSound = async (allowPrompt) => {
+			if (signal.aborted || intro.classList.contains("is-finishing")) return;
+			try {
+				await video.play();
+			} catch (error) {
+				if (signal.aborted || intro.classList.contains("is-finishing")) return;
+				if (error.name === "NotAllowedError" && allowPrompt && playButton) {
+					clearTimers();
+					playButton.hidden = false;
+				} else {
+					finish();
+				}
+				return;
+			}
+			if (signal.aborted || intro.classList.contains("is-finishing")) return;
+			clearTimers();
+			intro.classList.replace("is-preparing", "is-playing");
+			intro.classList.add("is-door-playing");
+			activeTimer = window.setTimeout(finish, video.duration * 1000 + 750);
+		};
+
+		playButton?.addEventListener("click", () => {
+			playButton.hidden = true;
+			activeTimer = window.setTimeout(finish, 1500);
+			void playWithSound(false);
+		}, { once: true, signal });
+		void Promise.all([videoReady, wallpaper ? waitForImage(wallpaper) : undefined]).then(() => playWithSound(true));
+	};
+
+	const playPetalsPreview = (intro) => {
+		const video = intro.querySelector("[data-floral-video]");
+		const skip = intro.querySelector("[data-skip-petals]");
+		if (!video || !skip || shouldSkipPreview()) {
+			resetIntro(intro);
+			notifyIntroComplete(intro);
+			return;
+		}
+
+		petalPlayback = new AbortController();
+		const { signal } = petalPlayback;
+		const finish = () => {
+			if (signal.aborted) return;
+			const restoreFocus = intro.contains(document.activeElement);
+			resetIntro(intro);
+			if (restoreFocus) {
+				document.querySelector("#top-row a[href]")?.focus({ preventScroll: true });
+			}
+			notifyIntroComplete(intro);
+		};
+		intro.classList.remove("home-portfolio-intro--boot", "is-complete");
+		intro.removeAttribute("style");
+		intro.classList.add("is-petals-preview", "is-playing");
+		intro.setAttribute("aria-hidden", "false");
+		setDocumentLock(true);
+		document.documentElement.classList.add("home-intro-petals-active");
+		skip.addEventListener("click", finish, { signal });
+		window.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") finish();
+			if (event.key === "Tab") {
+				const buttons = [...intro.querySelectorAll(".home-portfolio-intro__petals :is(button,input)")].filter(button => !button.hidden);
+				const current = buttons.indexOf(document.activeElement);
+				const next = current < 0 ? (event.shiftKey ? buttons.length - 1 : 0) : (current + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+				event.preventDefault();
+				buttons[next]?.focus();
+			}
+		}, { signal });
+		window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (event) => {
+			if (event.matches) finish();
+		}, { signal });
+		playPetalAnimation(video, { signal, onComplete: finish });
+	};
+
+	const playIntro = async (intro, { force = false, markSeen = true } = {}) => {
+		clearTimers();
+		if (!isIntroEnabled() || (!force && !isIntroPreview() && hasSeenIntro())) {
+			resetIntro(intro);
+			notifyIntroComplete(intro);
+			return;
+		}
+
+		if (!force && getIntroVariant() === "petals") {
+			playPetalsPreview(intro);
+			return;
+		}
+		if (!force && getIntroVariant() === "night-door") {
+			playDoorPreview(intro);
+			return;
+		}
 		syncCharacter(intro);
 		syncBanners(intro);
 
@@ -370,6 +519,8 @@ export {};
 		const onHome = isHomePath();
 		if (
 			onHome &&
+			!doorPlayback &&
+			!petalPlayback &&
 			(intro.classList.contains("is-preparing") ||
 				intro.classList.contains("is-playing"))
 		) {
@@ -383,7 +534,7 @@ export {};
 			return;
 		}
 		if (onHome && !wasHome) {
-			if (hasSeenIntro()) {
+			if (!isIntroPreview() && hasSeenIntro()) {
 				resetIntro(intro);
 				notifyIntroComplete(intro);
 			} else {
@@ -408,6 +559,8 @@ export {};
 		if (!intro) return;
 		if (
 			isHomePath() &&
+			!doorPlayback &&
+			!petalPlayback &&
 			(intro.classList.contains("is-preparing") ||
 				intro.classList.contains("is-playing"))
 		) {

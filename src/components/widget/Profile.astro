@@ -40,12 +40,23 @@ const socialLinks = [
 		{profileConfig.bio && <p class="profile-bio">{profileConfig.bio}</p>}
 		<nav class="profile-socials" aria-label="个人社交链接">
 			{socialLinks.map((item) =>
-				item.url.startsWith("copy:") ? (
+				!item.url ? (
+					<button
+						class="profile-social social-unavailable"
+						type="button"
+						aria-disabled="true"
+						aria-label={`${item.name}：暂未开放`}
+						title={`${item.name}：暂未开放`}
+					>
+						<Icon is:inline name={item.icon} aria-hidden="true" />
+						<span class="social-unavailable-label" aria-hidden="true">暂未开放</span>
+					</button>
+				) : item.url.startsWith("copy:") ? (
 					<button
 						class="profile-social profile-copy-button"
 						type="button"
-						aria-label={item.name}
-						title={item.name}
+						aria-label={`${item.name}，点击复制`}
+						title={`${item.name}，点击复制`}
 						data-copy-value={item.url.slice(5)}
 					>
 						<Icon is:inline name={item.icon} aria-hidden="true" />
@@ -301,6 +312,7 @@ const socialLinks = [
 </style>
 
 <script>
+	import { copyContact } from "@/utils/contact-clipboard";
 	const profileCoverImages = [
 		"/assets/images/profile-covers/profile-cover-01.webp",
 		"/assets/images/profile-covers/profile-cover-02.webp",
@@ -357,17 +369,11 @@ const socialLinks = [
 		const value = button.dataset.copyValue;
 		if (!value) return;
 
-		let copied = false;
-		try {
-			await navigator.clipboard.writeText(value);
-			copied = true;
-		} catch {
-			// Clipboard access can be denied or unavailable outside a secure context.
-		}
+		const copied = await copyContact(value);
 
 		const toast = button.closest(".profile-socials")?.querySelector<HTMLElement>(".profile-copy-toast");
 		if (!toast) return;
-		toast.textContent = copied ? `${button.getAttribute("aria-label")}已复制` : "复制失败，请重试";
+		toast.textContent = copied ? `${button.getAttribute("aria-label")?.split("，")[0]}已复制` : "复制失败，请重试";
 		toast.style.left = `${button.offsetLeft + button.offsetWidth / 2}px`;
 		toast.classList.add("is-visible");
 		const previousTimer = toastTimers.get(toast);

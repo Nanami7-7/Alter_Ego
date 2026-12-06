@@ -55,7 +55,8 @@ const avatarTagStyle = (source: string) => {
 const recommendedSweepEnabled = true;
 const recommendedStarsEnabled = true;
 const recommendedTitleGlowEnabled = false;
-const allTags = [...new Set(items.flatMap((item) => item.tags || []))].sort();
+const categories =
+	friendsPageConfig.categories ?? [...new Set(items.flatMap((item) => item.tags || []))].sort();
 const normalizeFriendUrl = (url: string) =>
 	url
 		.trim()
@@ -137,78 +138,67 @@ const description =
 
       {items.length > 0 && <FriendAvatarMarquee friends={items} ownSiteUrl={ownSiteUrl} />}
 
-      <!-- 搜索框 -->
-      {
-        items.length > 0 && (
-          <friend-filter class="mb-6">
-            <div class="relative mb-3">
-              <Icon is:inline
-                name="material-symbols:search"
-                class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-400 text-lg pointer-events-none"
-              />
-              <input
-                type="text"
-                data-search
-                placeholder="搜索实用链接…"
-                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-400 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
-              />
-            </div>
-            <div class="friend-filter-tags-shell" data-tags-shell>
-              <div
-                class="friend-filter-tags-viewport"
-                data-tags-viewport
-              >
-                <div
-                  id="friend-tags-list"
-                  class="friend-filter-tags"
-                  data-tags-list
-                  aria-label="链接标签"
-                >
-                  <button
-                    type="button"
-                    data-tag="all"
-                    aria-pressed="true"
-                    class="friend-filter-tag is-active"
-                  >
-                    {i18n(I18nKey.all)}
-                  </button>
-                  {allTags.map((tag) => (
-                    <button
-                      type="button"
-                      data-tag={tag}
-                      aria-pressed="false"
-                      class="friend-filter-tag"
-                    >
-                      {tag}
-                    </button>
-                  ))}
-                </div>
-              </div>
+      <friend-filter class="block mb-6">
+        {items.length > 0 && <div class="relative mb-3">
+          <Icon is:inline
+            name="material-symbols:search"
+            class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 dark:text-neutral-400 text-lg pointer-events-none"
+          />
+          <input
+            type="text"
+            data-search
+            aria-label="搜索实用链接"
+            placeholder="搜索实用链接…"
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 dark:placeholder-neutral-400 focus:border-(--primary) focus:ring-1 focus:ring-(--primary) outline-none transition-all duration-200 text-sm"
+          />
+        </div>}
+        <div class="friend-filter-tags-shell" data-tags-shell>
+          <div
+            class="friend-filter-tags-viewport"
+            data-tags-viewport
+          >
+            <div
+              id="friend-tags-list"
+              class="friend-filter-tags"
+              data-tags-list
+              role="group"
+              aria-label="链接分类"
+            >
               <button
                 type="button"
-                data-tags-toggle
-                data-expanded="false"
-                aria-controls="friend-tags-list"
-                aria-expanded="false"
-                class="friend-filter-tags-toggle hidden"
+                data-tag="all"
+                aria-pressed="true"
+                class="friend-filter-tag is-active"
               >
-                <span data-tags-toggle-label>展开标签</span>
-                <Icon is:inline name="material-symbols:expand-more-rounded" class="transition-transform duration-200" />
+                {i18n(I18nKey.all)}
               </button>
+              {categories.map((tag) => (
+                <button
+                  type="button"
+                  data-tag={tag}
+                  aria-pressed="false"
+                  class="friend-filter-tag"
+                >
+                  {tag}
+                </button>
+              ))}
             </div>
-          </friend-filter>
-        )
-      }
+          </div>
+          <button
+            type="button"
+            data-tags-toggle
+            data-expanded="false"
+            aria-controls="friend-tags-list"
+            aria-expanded="false"
+            class="friend-filter-tags-toggle hidden"
+          >
+            <span data-tags-toggle-label>展开分类</span>
+            <Icon is:inline name="material-symbols:expand-more-rounded" class="transition-transform duration-200" />
+          </button>
+        </div>
+      </friend-filter>
 
       <div class="friends-grid my-4">
-        {
-          items.length === 0 && (
-            <div class="col-span-full flex flex-col items-center justify-center py-12 text-neutral-400 dark:text-neutral-400">
-              <Icon is:inline name="material-symbols:link-rounded" class="text-4xl mb-3" aria-hidden="true" />
-              <div class="text-sm">暂未收录实用链接。</div>
-            </div>
-          )
-        }
         {
 		items.map((item) => {
 			const isOwnSite = normalizeFriendUrl(item.siteurl) === ownSiteUrl;
@@ -414,10 +404,14 @@ const description =
         }
       </div>
 
-      {/* 搜索无结果提示 */}
-      <div class="friends-empty hidden flex-col items-center justify-center py-12 text-neutral-400 dark:text-neutral-400">
-        <Icon is:inline name="material-symbols:search-off-rounded" class="text-4xl mb-3" />
-        <div class="text-sm">{i18n(I18nKey.searchNoResults)}</div>
+      <div
+        class:list={["friends-empty flex-col items-center justify-center py-12 text-neutral-400 dark:text-neutral-400", items.length ? "hidden" : "flex"]}
+        data-search-empty={i18n(I18nKey.searchNoResults)}
+        data-list-empty="暂未收录实用链接。"
+        role="status"
+      >
+        <Icon is:inline name="material-symbols:link-rounded" class="text-4xl mb-3" aria-hidden="true" />
+        <div class="text-sm" data-empty-message>{items.length === 0 ? "暂未收录实用链接。" : ""}</div>
       </div>
 
       {projects.length > 0 && (

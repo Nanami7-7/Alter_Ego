@@ -3,13 +3,17 @@ import type { SiteConfig } from "@/types/siteConfig";
 // 定义站点语言
 // 语言代码，例如：'zh_CN', 'zh_TW', 'en', 'ja', 'ru'。
 const SITE_LANG = "zh_CN";
+const SITE_TITLE = "世说新语";
 
 export const siteConfig: SiteConfig = {
 	// 站点标题
-	title: "Nanami",
+	title: SITE_TITLE,
 
 	// 站点副标题
 	subtitle: "零落成泥碾作尘，只有香如故",
+
+	// 博客版本
+	blogVersion: "Nanami v1.0",
 
 	// Aemeath 主题版本
 	themeVersion: "V4.3.0",
@@ -18,11 +22,11 @@ export const siteConfig: SiteConfig = {
 	site_url: "https://nanami7-7.cn",
 
 	// 站点描述
-	description:
-		"Nanami 的个人博客，记录学习笔记、动手做过的项目和日常。",
+	description: `${SITE_TITLE}是 Nanami 的个人博客，记录学习笔记、动手做过的项目和日常。`,
 
 	// 站点关键词
 	keywords: [
+		SITE_TITLE,
 		"Aemeath",
 		"Astro",
 		"ACGN",
@@ -84,11 +88,8 @@ export const siteConfig: SiteConfig = {
 		// 4. 网络图片: { type: "url", value: "https://example.com/logo.png", alt: "Logo" }
 		logo: {
 			type: "image",
-			value: "/assets/ai-xiaoai-avatar.png?v=20261028",
-			alt: "Aemeath",
+			value: "/assets/chengshan-avatar.png?v=20261028",
 		},
-		// 导航栏标题
-		title: "Nanami",
 		// 全宽导航栏，导航栏是否占满屏幕宽度
 		widthFull: false,
 		// 导航菜单对齐方式，left：左对齐，center：居中

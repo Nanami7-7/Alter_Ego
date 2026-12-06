@@ -28,6 +28,8 @@ export type Favicon = {
 export type SiteConfig = {
 	title: string;
 	subtitle: string;
+	/** 博客版本的完整显示文本 */
+	blogVersion?: string;
 	/** 自定义主题版本，用于页脚及站点信息展示 */
 	themeVersion?: string;
 	site_url: string;

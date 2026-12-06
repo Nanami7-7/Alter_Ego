@@ -12,7 +12,7 @@ interface Props {
 }
 
 const processedLinks = Astro.props.links;
-const mobileProfileName = siteConfig.title;
+const mobileProfileName = profileConfig.name;
 
 const normalizePath = (path: string) => {
 	let pathname = path.split(/[?#]/)[0] || "/";
@@ -95,7 +95,18 @@ const getLinkIcon = (item: NavBarLink, fallback: string) =>
 					<Icon is:inline name="material-symbols:rss-feed-rounded" aria-hidden="true" />
 				</a>
 				{profileConfig.links.map((link) =>
-					link.url.startsWith("copy:") ? (
+					!link.url ? (
+						<button
+							type="button"
+							class="mobile-profile-social social-unavailable"
+							aria-disabled="true"
+							aria-label={`${link.name}：暂未开放`}
+							title={`${link.name}：暂未开放`}
+						>
+							<Icon is:inline name={link.icon} aria-hidden="true" />
+							<span class="social-unavailable-label" aria-hidden="true">暂未开放</span>
+						</button>
+					) : link.url.startsWith("copy:") ? (
 						<button
 							type="button"
 							class="mobile-profile-social"
@@ -207,6 +218,7 @@ const getLinkIcon = (item: NavBarLink, fallback: string) =>
 </div>
 
 <script>
+	import { copyContact } from "@/utils/contact-clipboard";
 	// Swup reruns this script after navigation; replace the previous listeners.
 	const menuWindow = window as Window & {
 		__fireflyMobileMenuEvents?: AbortController;
@@ -263,13 +275,7 @@ const getLinkIcon = (item: NavBarLink, fallback: string) =>
 		if (!value) return;
 
 		const copy = async () => {
-			let copied = false;
-			try {
-				await navigator.clipboard.writeText(value);
-				copied = true;
-			} catch {
-				// Clipboard access can be denied or unavailable outside a secure context.
-			}
+			const copied = await copyContact(value);
 
 			const label = copyButton.getAttribute("title") || copyButton.getAttribute("aria-label") || "链接";
 			if (copied) copyButton.dataset.copied = "true";

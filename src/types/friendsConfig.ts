@@ -23,5 +23,6 @@ export type FriendsPageConfig = {
 	description?: string; // 页面描述，留空则使用 i18n 中的翻译
 	showCustomContent?: boolean; // 是否显示自定义内容（friends.mdx）
 	showComment?: boolean; // 是否显示评论区，默认 true
+	categories?: readonly string[]; // 按此顺序显示分类，链接通过 tags 归类
 	randomizeSort?: boolean; // 是否打乱排序，如果为 true，将忽略 weight，随机排序
 };

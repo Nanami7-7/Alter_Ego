@@ -36,11 +36,8 @@ const cardOrnaments = [
 ];
 
 const bookmarkLinks = [
-	{ name: "GitHub", icon: "simple-icons:github", url: "https://github.com/" },
-	{ name: "B站", icon: "simple-icons:bilibili", url: "https://www.bilibili.com/" },
-	{ name: "相册", icon: "material-symbols:photo-library", url: url("/gallery/") },
-	{ name: "工具", icon: "material-symbols:construction-rounded", url: url("/tools/") },
-	{ name: "RSS 订阅", icon: "material-symbols:rss-feed-rounded", url: url("/rss/") },
+	...profileConfig.links,
+	{ name: "RSS", icon: "material-symbols:rss-feed-rounded", url: url("/rss.xml") },
 ];
 
 const heroTitle = backgroundWallpaper.common?.homeText?.title || siteConfig.title;
@@ -260,31 +257,37 @@ const mobileStickerKeys = [
 			</p>
 			<nav class="home-wallpaper-card__nav" aria-label="首页快捷导航">
 				{quickLinks.map((link) => (
-					<a href={link.href} style={`--quick-link-label-width: ${link.label.length}em`}>
+					<a href={link.href}>
 						<span class="home-wallpaper-card__motion-text">{link.label}</span>
 					</a>
 				))}
 			</nav>
 
-			<nav class="home-wallpaper-card__bookmarks" aria-label="首页书签">
-				{bookmarkLinks.map((link) => (
-					<a
-						class="home-wallpaper-card__bookmark-link"
-						aria-label={link.name}
-						title={link.name}
-						href={link.url}
-					>
-						<span class="home-wallpaper-card__bookmark-icon" aria-hidden="true">
-							<Icon is:inline name={link.icon} />
-						</span>
+			<nav class="home-wallpaper-card__bookmarks" aria-label="社交链接" data-contact-group>
+				{bookmarkLinks.map((link) => link.url.startsWith("copy:") ? (
+					<button class="home-wallpaper-card__bookmark-link" type="button"
+						aria-label={`${link.name}，点击复制`} title={`${link.name}，点击复制`}
+						data-contact-copy={link.url.slice(5)} data-contact-label={link.name}>
+						<span class="home-wallpaper-card__bookmark-icon" aria-hidden="true"><Icon is:inline name={link.icon} /></span>
+					</button>
+				) : link.url ? (
+					<a class="home-wallpaper-card__bookmark-link" aria-label={link.name} title={link.name}
+						href={link.url} target="_blank" rel="me noopener noreferrer">
+						<span class="home-wallpaper-card__bookmark-icon" aria-hidden="true"><Icon is:inline name={link.icon} /></span>
 					</a>
+				) : (
+					<button class="home-wallpaper-card__bookmark-link" type="button" aria-disabled="true" title={`${link.name}：暂未开放`} aria-label={`${link.name}：暂未开放`}>
+						<span class="home-wallpaper-card__bookmark-icon" aria-hidden="true"><Icon is:inline name={link.icon} /></span>
+					</button>
 				))}
+				<span class="contact-copy-toast" role="status" aria-live="polite"></span>
 			</nav>
 		</div>
 	</article>
 </div>
 
 <script>
+	import "@/scripts/contact-copy";
 	if (document.documentElement.dataset.siteTheme === "aemeath") {
 		void import("@/scripts/home-wallpaper-decor");
 	}

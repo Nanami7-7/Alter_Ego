@@ -50,8 +50,10 @@ const {
 		let summaryCounterObserver;
 		const isLocalHost = localPreviewHosts.has(window.location.hostname.toLowerCase()) || window.location.protocol === "file:";
 		const isLocalAnalytics = localPreview || isLocalHost;
-		const isAnalyticsPage = () => window.location.pathname.replace(/\/+$/u, "") === "/analytics";
-		const shouldBlockLocalStats = () => isLocalAnalytics && !isAnalyticsPage();
+		if (window[namespace]) {
+			window[namespace]();
+			return;
+		}
 		const getAnimationClock = () => {
 			const root = document.querySelector("[data-umami-dashboard]");
 			const current = window[animationClockKey];
@@ -74,20 +76,18 @@ const {
 		};
 
 		const markLocalPreview = () => {
-			if (!shouldBlockLocalStats()) return;
+			if (!isLocalAnalytics) return;
+			// 本地只展示线上已有的数据；访问上报仍由 UmamiAnalytics 禁用。
 			document.documentElement.dataset.analyticsMode = "local";
-			document.querySelectorAll("[data-umami-pageviews], [data-umami-stat]").forEach((element) => {
-				element.textContent = "不统计";
-			});
 			document.querySelectorAll(".waline-pageview-count").forEach((element) => {
 				element.parentElement?.setAttribute("hidden", "true");
 			});
 		};
 
-		if (shouldBlockLocalStats()) {
+		if (isLocalAnalytics) {
 			markLocalPreview();
 			const localPreviewObserver = new MutationObserver(() => {
-				if (!document.querySelector("[data-umami-pageviews], [data-umami-stat], [data-friend-clicks-value], .waline-pageview-count")) return;
+				if (!document.querySelector(".waline-pageview-count")) return;
 				markLocalPreview();
 				localPreviewObserver.disconnect();
 			});
@@ -212,6 +212,7 @@ const {
 		function renderStatValue(element, value, force = false) {
 			const target = Math.max(0, Math.round(Number(value) || 0));
 			element.dataset.analyticsTarget = String(target);
+			element.dataset.umamiLoaded = "true";
 			const summary = element.closest(".analytics-summary");
 			if (summary && !force) {
 				const rect = summary.getBoundingClientRect();
@@ -413,6 +414,7 @@ const {
 
 			document.querySelectorAll("[data-umami-pageviews]").forEach((element) => {
 				const value = viewsByPath.get(normalizePath(element.getAttribute("data-umami-pageviews"))) || 0;
+				element.dataset.umamiLoaded = "true";
 				element.textContent = formatNumber(value);
 			});
 		}
@@ -455,6 +457,7 @@ const {
 			if (!stats) return;
 			const count = (Number(stats.pageviews) || 0) + historicalPageviewCount;
 			document.querySelectorAll("[data-friend-site-pageviews]").forEach((element) => {
+				element.dataset.umamiLoaded = "true";
 				element.textContent = formatFriendCount(count);
 				const badge = element.closest(".friend-click-count");
 				const label = `本站总访问 ${formatNumber(count)} 次`;
@@ -469,7 +472,10 @@ const {
 				const site = normalizeSiteUrl(element.getAttribute("data-friend-clicks-for"));
 				const count = (friendClickCountsBySite.get(site) || 0) + (localCounts.get(site) || 0);
 				const valueElement = element.querySelector("[data-friend-clicks-value]");
-				if (valueElement) valueElement.textContent = formatFriendCount(count);
+				if (valueElement) {
+					valueElement.dataset.umamiLoaded = "true";
+					valueElement.textContent = formatFriendCount(count);
+				}
 				element.setAttribute("title", `从本站点击 ${formatNumber(count)} 次`);
 				element.setAttribute("aria-label", `从本站点击 ${formatNumber(count)} 次`);
 			});
@@ -502,28 +508,16 @@ const {
 			renderFriendClickBadges();
 		}
 
-		function markUnavailable() {
-			document.querySelectorAll("[data-umami-pageviews]").forEach((element) => {
-				element.textContent = "加载中";
-			});
-			document.querySelectorAll('[data-umami-stat="visitors"]').forEach((element) => {
-				element.textContent = "加载中";
-			});
-			document.querySelectorAll('[data-umami-stat="pageviews"]').forEach((element) => {
-				element.textContent = "加载中";
-			});
-			document.querySelectorAll('[data-umami-stat="todayVisitors"], [data-umami-stat="todayPageviews"]').forEach((element) => {
-				element.textContent = "加载中";
-			});
-			document.querySelectorAll("[data-friend-clicks-value], [data-friend-site-pageviews]").forEach((element) => {
-				element.textContent = "加载中";
+		function markUnavailable(selector = "[data-umami-pageviews], [data-umami-stat], [data-friend-clicks-value], [data-friend-site-pageviews]") {
+			document.querySelectorAll(selector).forEach((element) => {
+				// 接口暂时不可用时保留已显示的数据，包括有效的 0。
+				if (element.dataset.umamiLoaded !== "true") element.textContent = "暂不可用";
 			});
 		}
 
 		async function refresh(forceRefresh = false) {
-			const blockLocalStats = shouldBlockLocalStats();
-			const needsViews = !blockLocalStats && Boolean(document.querySelector("[data-umami-pageviews]"));
-			const statElements = blockLocalStats ? [] : [...document.querySelectorAll("[data-umami-stat]")];
+			const needsViews = Boolean(document.querySelector("[data-umami-pageviews]"));
+			const statElements = [...document.querySelectorAll("[data-umami-stat]")];
 			const needsSitePageviews = Boolean(document.querySelector("[data-friend-site-pageviews]"));
 			const needsStats = statElements.length > 0 || needsSitePageviews;
 			const needsTodayStats = statElements.some((element) =>
@@ -531,6 +525,18 @@ const {
 			);
 			const needsFriendClickCounts = Boolean(document.querySelector("[data-friend-clicks-for]"));
 			if (!needsViews && !needsStats && !needsFriendClickCounts) return;
+
+			// 切换页面时先恢复上次成功的累计值，再按原有缓存时效更新。
+			const cachedShare = readCache(shareCacheKey, shareId, Number.POSITIVE_INFINITY);
+			if (cachedShare && statElements.length > 0) {
+				const dayStart = getBeijingDayStart();
+				renderSiteStats(
+					readCache(`${statsCacheKey}:all`, cachedShare.websiteId, Number.POSITIVE_INFINITY),
+					needsTodayStats
+						? readCache(`${statsCacheKey}:today:${dayStart}`, cachedShare.websiteId, Number.POSITIVE_INFINITY)
+						: null,
+				);
+			}
 
 			try {
 				const share = await getShare();
@@ -551,30 +557,24 @@ const {
 				const todayStats = tasks[2].status === "fulfilled" ? tasks[2].value : null;
 				const friendClickCounts = tasks[3].status === "fulfilled" ? tasks[3].value : null;
 				if (metrics) renderPageViews(metrics);
-				if (statElements.length > 0) renderSiteStats(stats, todayStats);
+				if (statElements.length > 0) {
+					renderSiteStats(stats, todayStats);
+					markUnavailable("[data-umami-stat]");
+				}
 				if (needsSitePageviews) {
 					if (stats) renderFriendSitePageviews(stats);
-					else document.querySelectorAll("[data-friend-site-pageviews]").forEach((element) => { element.textContent = "加载中"; });
+					else markUnavailable("[data-friend-site-pageviews]");
 				}
 				if (friendClickCounts) renderFriendClickCounts(friendClickCounts);
 				if (!friendClickCounts && needsFriendClickCounts) {
-					document.querySelectorAll("[data-friend-clicks-value]").forEach((element) => {
-						element.textContent = "加载中";
-					});
+					markUnavailable("[data-friend-clicks-value]");
 				}
 				if (!metrics && needsViews) {
-					document.querySelectorAll("[data-umami-pageviews]").forEach((element) => {
-						element.textContent = "加载中";
-					});
+					markUnavailable("[data-umami-pageviews]");
 				}
 			} catch {
 				markUnavailable();
 			}
-		}
-
-		if (window[namespace]) {
-			window[namespace]();
-			return;
 		}
 
 		if (isLocalAnalytics) {

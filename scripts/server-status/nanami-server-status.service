@@ -1,0 +1,29 @@
+[Unit]
+Description=Nanami anonymous server resource snapshots
+After=local-fs.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+RuntimeDirectory=nanami-server-status
+RuntimeDirectoryMode=0755
+ExecStart=/usr/bin/python3 /usr/local/lib/nanami-server-status/collect.py --interval 5
+Restart=on-failure
+RestartSec=5
+UMask=0022
+Nice=10
+MemoryMax=48M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

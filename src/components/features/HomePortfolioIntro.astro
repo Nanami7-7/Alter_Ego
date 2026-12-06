@@ -53,7 +53,7 @@ const initialStyle = initialHome
 	data-default-mobile-bottom-banner={homePortfolioIntroSettings.defaultMobileBottomBannerId}
 	data-character-options={JSON.stringify(homePortfolioIntroSettings.characters)}
 	data-banner-options={JSON.stringify(homePortfolioIntroSettings.banners)}
-	aria-hidden="true"
+	aria-hidden={initialHome ? undefined : "true"}
 >
 	<div class="home-portfolio-intro__backdrop"></div>
 	<div class="home-portfolio-intro__scenes">
@@ -98,6 +98,31 @@ const initialStyle = initialHome
 		fetchpriority="high"
 	/>
 	<div class="home-portfolio-intro__vignette"></div>
+	<div class="home-portfolio-intro__door">
+		<video
+			data-door-src="/assets/images/home-truncated/night-door.mp4?v=3"
+			preload="none"
+			playsinline
+			aria-hidden="true"
+		></video>
+		<button class="home-portfolio-intro__door-play" type="button" data-play-door hidden>
+			<span>点击画面，带声播放</span>
+		</button>
+		<div class="home-portfolio-intro__door-controls">
+			<button type="button" data-skip-door>跳过动画</button>
+		</div>
+	</div>
+	<div class="home-portfolio-intro__petals">
+		<video data-floral-video playsinline disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true"></video>
+		<button class="floral-enter" data-floral-enter type="button" aria-label="开启声音并继续播放">
+			<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9c-8 4-11 11 0 19 11-8 8-15 0-19Z M23 30C13 31 9 24 9 18c8 0 14 4 14 12Zm2 0c10 1 14-6 14-12-8 0-14 4-14 12Z M24 28v10"/></svg>
+		</button>
+		<div class="floral-controls">
+			<button data-floral-volume type="button" aria-label="静音" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="sound-on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m16 9 5 6m0-6-5 6"/></svg></button>
+			<input data-floral-level type="range" min="0" max="100" value="100" aria-label="开屏音量" />
+			<button type="button" data-skip-petals aria-label="跳过动画"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 10 7-10 7Zm13 0v14"/></svg></button>
+		</div>
+	</div>
 </section>
 
 <script>
@@ -162,6 +187,183 @@ const initialStyle = initialHome
 		pointer-events: none;
 		animation: home-portfolio-intro-lift 1.1s cubic-bezier(0.7, 0, 0.17, 1) both;
 		transition: none;
+	}
+
+	.home-portfolio-intro__door {
+		display: none;
+	}
+
+	.home-portfolio-intro.is-door-preview .home-portfolio-intro__door,
+	html.home-intro-door-preview .home-portfolio-intro--boot .home-portfolio-intro__door {
+		position: absolute;
+		z-index: 10;
+		inset: 0;
+		display: block;
+		background: #0b2045 url("/assets/images/home-truncated/night-door.webp?v=3") center / contain no-repeat;
+	}
+
+	.home-portfolio-intro__door video {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		visibility: hidden;
+	}
+
+	.home-portfolio-intro.is-door-playing video {
+		visibility: visible;
+	}
+
+	.home-portfolio-intro__door-play:not([hidden]) {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: end center;
+		padding: 1rem 1rem max(4.75rem, calc(env(safe-area-inset-bottom) + 4rem));
+		cursor: pointer;
+		color: white;
+	}
+
+	.home-portfolio-intro__door-play span {
+		padding: 0.5rem 0.9rem;
+		border-radius: 999px;
+		background: #09172be6;
+	}
+
+	.home-portfolio-intro__door-play:focus-visible {
+		outline: 2px solid white;
+		outline-offset: -4px;
+	}
+
+	.home-portfolio-intro__door-controls {
+		position: absolute;
+		right: max(1.25rem, env(safe-area-inset-right));
+		bottom: max(1.25rem, env(safe-area-inset-bottom));
+		display: flex;
+		gap: 0.5rem;
+		visibility: hidden;
+	}
+
+	.home-portfolio-intro__door-controls button {
+		min-height: 44px;
+		padding: 0.5rem 0.9rem;
+		border: 1px solid #ffffff70;
+		border-radius: 999px;
+		background: #09172be6;
+		color: white;
+		font-size: 0.875rem;
+		cursor: pointer;
+	}
+
+	.home-portfolio-intro__door-controls button:focus-visible {
+		outline: 2px solid white;
+		outline-offset: 3px;
+	}
+
+	.home-portfolio-intro.is-door-preview:not(.is-finishing) .home-portfolio-intro__door-controls {
+		visibility: visible;
+	}
+
+	.home-portfolio-intro.is-door-preview.is-finishing {
+		opacity: 0;
+		animation: none;
+		transition: opacity 280ms ease-out;
+	}
+
+	.home-portfolio-intro__petals {
+		display: none;
+	}
+
+	html.home-intro-petals-preview .home-portfolio-intro--boot {
+		background: #092426 !important;
+	}
+
+	.home-portfolio-intro.is-petals-preview {
+		z-index: 1000;
+		background: transparent;
+	}
+
+	.home-portfolio-intro.is-petals-preview > :not(.home-portfolio-intro__petals) {
+		display: none;
+	}
+
+	html.home-intro-petals-preview .home-portfolio-intro--boot > :not(.home-portfolio-intro__petals) {
+		display: none;
+	}
+
+	html.home-intro-petals-preview .home-portfolio-intro--boot .home-portfolio-intro__petals,
+	.home-portfolio-intro.is-petals-preview .home-portfolio-intro__petals {
+		position: absolute;
+		inset: 0;
+		display: block;
+	}
+
+	.home-portfolio-intro__petals {
+		background-color: #103839;
+		color: #fff5c7;
+	}
+	.home-portfolio-intro__petals::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: #103839 url("/assets/images/home-truncated/floral-gate.webp") center / cover no-repeat;
+	}
+	.home-portfolio-intro__petals[data-playing]::before { display: none; }
+	.home-portfolio-intro__petals[data-reveal] { background-color: transparent; }
+	.home-portfolio-intro__petals video {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		visibility: hidden;
+		pointer-events: none;
+	}
+	.home-portfolio-intro__petals[data-playing] video { visibility: visible; }
+	.home-portfolio-intro__petals button {
+		display: grid;
+		place-items: center;
+		width: 46px;
+		height: 46px;
+		border: 1px solid #f5eab3a6;
+		border-radius: 50%;
+		background: #123d38d9;
+		color: #fff5c7;
+		cursor: pointer;
+	}
+	.home-portfolio-intro__petals button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+	.home-portfolio-intro__petals button:hover { background-color: #276156; }
+	.home-portfolio-intro__petals svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+	.floral-controls input { width: clamp(4rem, 12vw, 7rem); min-height: 44px; accent-color: #e3e9a2; cursor: pointer; }
+	.floral-controls { align-items: center; position: absolute; top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); display: flex; gap: .6rem; }
+	.home-portfolio-intro__petals .floral-enter {
+		position: absolute; top: 76%; left: 50%; transform: translate(-50%, -50%);
+		width: 60px; height: 60px; background: radial-gradient(circle at 50% 25%, #497e60, #173e39);
+		box-shadow: 0 0 0 4px #fcf6c32c, 0 0 24px #fff5a680;
+	}
+	.floral-enter svg { width: 40px; }
+	.floral-enter::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid #fff4b8; animation: floral-ripple 2.2s ease-out infinite; }
+	@keyframes floral-ripple { from { transform: scale(.94); opacity: .8; } to { transform: scale(1.35); opacity: 0; } }
+	@media (prefers-reduced-motion: reduce) { .floral-enter::before { animation: none; } }
+	.home-portfolio-intro__petals [hidden], .sound-off, [data-floral-volume][aria-pressed="true"] .sound-on { display: none; }
+	[data-floral-volume][aria-pressed="true"] .sound-off { display: block; }
+
+	html.home-portfolio-intro-active.home-intro-petals-active #top-row {
+		opacity: 1 !important;
+		transform: none !important;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html.home-intro-petals-preview .home-portfolio-intro--boot,
+		html.home-intro-door-preview .home-portfolio-intro--boot {
+			visibility: hidden;
+		}
+
+		html.home-intro-petals-preview #top-row.home-intro-navbar-boot,
+		html.home-intro-door-preview #top-row.home-intro-navbar-boot {
+			opacity: 1 !important;
+			pointer-events: auto !important;
+			transform: none !important;
+		}
 	}
 
 	.home-portfolio-intro.is-complete {

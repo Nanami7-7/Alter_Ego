@@ -6,9 +6,11 @@ export const friendsPageConfig: FriendsPageConfig = {
 	showCustomContent: false,
 	showComment: true,
 	randomizeSort: false,
+	categories: ["硬件", "软件", "学业", "ACG", "杂项"],
 };
 
 export const friendsProjects: FriendLink[] = [];
+// 在每条链接的 tags 中填写一个或多个上面的分类，例如 tags: ["硬件", "学业"]。
 export const friendsConfig: FriendLink[] = [];
 
 export const getEnabledFriends = (): FriendLink[] => {

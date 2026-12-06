@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import JsonFormatter from "@/components/pages/JsonFormatter.astro";
+import UrlCodec from "@/components/pages/UrlCodec.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 
 type Tool = {
@@ -16,7 +17,28 @@ type Tool = {
 	isRecommended?: boolean;
 };
 
-const myTools: Tool[] = [];
+const jsonFormatterId = "json-formatter";
+const urlCodecId = "url-codec";
+const myTools: Tool[] = [
+	{
+		name: "JSON 格式化",
+		description: "检查、缩进或压缩 JSON。",
+		icon: "material-symbols:code-rounded",
+		platforms: ["Web"],
+		url: `#${jsonFormatterId}`,
+		isFree: true,
+		accent: "#4f9ef0",
+	},
+	{
+		name: "URL 编解码",
+		description: "转换查询参数中的中文、空格和特殊字符。",
+		icon: "material-symbols:link-rounded",
+		platforms: ["Web"],
+		url: `#${urlCodecId}`,
+		isFree: true,
+		accent: "#7c70d9",
+	},
+];
 
 const thirdPartyTools: Tool[] = [];
 
@@ -60,7 +82,6 @@ const getPlatformIcon = (platform: string) => {
 		</header>
 
 		<div class="tools-sections">
-			<JsonFormatter />
 			{
 				toolSections.filter((section) => section.tools.length > 0).map((section) => (
 					<section class="tools-section" aria-labelledby={`${section.title}-heading`}>
@@ -71,18 +92,21 @@ const getPlatformIcon = (platform: string) => {
 							</div>
 							<span>{section.tools.length} 个</span>
 						</div>
-						<div class="tools-grid">
-							{section.tools.map((tool) => (
+						<div class:list={["tools-grid", section.tools === myTools && "tools-grid-local"]}>
+							{section.tools.map((tool) => {
+								const isLocal = tool.url.startsWith("#");
+								return (
 								<a
 									class:list={[
 										"tool-card",
 										{ "tool-card-mine": tool.isMine, "tool-card-recommended": tool.isRecommended },
 									]}
 									href={tool.url}
-									target="_blank"
-									rel="noopener noreferrer"
+									target={isLocal ? undefined : "_blank"}
+									rel={isLocal ? undefined : "noopener noreferrer"}
+									data-no-swup={isLocal ? "" : undefined}
 									style={`--tool-accent: ${tool.accent}`}
-									aria-label={tool.isRecommended ? `${tool.name}，推荐工具` : `访问 ${tool.name}`}
+									aria-label={tool.isRecommended ? `${tool.name}，推荐工具` : `打开 ${tool.name}`}
 								>
 									<div class="tool-card-surface" aria-hidden="true">
 										<div class="tool-card-surface-hover" />
@@ -100,9 +124,9 @@ const getPlatformIcon = (platform: string) => {
 											<span>推荐工具</span>
 						</span>
 					)}
-					<span class="tool-card-badge">
+					{!isLocal && <span class="tool-card-badge">
 						{tool.isMine ? "本人项目" : tool.isFree ? "免费开源" : "付费软件"}
-					</span>
+					</span>}
 					<div class="tool-card-avatar" aria-hidden="true">
 						{tool.image ? (
 							<img
@@ -130,11 +154,18 @@ const getPlatformIcon = (platform: string) => {
 										))}
 									</div>
 								</a>
-							))}
+								);
+							})}
 						</div>
 					</section>
 				))
 			}
+			<div class="tools-workspace" id={jsonFormatterId} tabindex="-1">
+				<JsonFormatter />
+			</div>
+			<div class="tools-workspace" id={urlCodecId} tabindex="-1">
+				<UrlCodec />
+			</div>
 		</div>
 	</section>
 </MainGridLayout>
@@ -1003,6 +1034,23 @@ const getPlatformIcon = (platform: string) => {
 </style>
 
 <style>
+	.tools-workspace {
+		min-width: 0;
+		scroll-margin-top: 6rem;
+	}
+
+	.tools-workspace:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 3px;
+		border-radius: 0.75rem;
+	}
+
+	@media (min-width: 768px) {
+		.tools-grid.tools-grid-local {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
 	/* 工具卡沿用友链卡的透明材质、异形圆角和交互；推荐卡不包含扫光层。 */
 	.tools-grid {
 		grid-template-columns: repeat(3, minmax(0, 1fr));

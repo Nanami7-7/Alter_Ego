@@ -209,7 +209,7 @@ const walineServerUrl =
 			const controller = new AbortController();
 			activePureCommentRequests.set(panel, controller);
 			const timeout = window.setTimeout(() => controller.abort("timeout"), 8000);
-			const endpoint = new URL(`${serverURL}/api/comment`);
+			const endpoint = new URL(`${serverURL}/api/comment`, window.location.origin);
 			endpoint.searchParams.set("type", "recent");
 			endpoint.searchParams.set("count", "4");
 			endpoint.searchParams.set("lang", "zh-CN");

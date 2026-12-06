@@ -56,6 +56,8 @@ export function scanAlbumPhotos(albumId: string): string[] {
  */
 export function getAlbumCover(album: GalleryAlbum, photos: string[]): string {
 	if (album.cover) return withBase(album.cover);
+	// 不自动将受密码保护相册的第一张照片暴露为公开封面。
+	if (album.password) return "";
 	const coverFile = photos.find((p) => /\/cover\./i.test(p));
 	return coverFile || photos[0] || "";
 }

@@ -3694,6 +3694,11 @@ import {
 
 		const config = getConfig(root);
 		if (!config?.serverURL) return;
+		// Waline requires an absolute URL; resolve the production same-origin path.
+		config.serverURL = new URL(
+			config.serverURL,
+			window.location.origin,
+		).href.replace(/\/$/u, "");
 
 		const generation = ++initGeneration;
 		pendingRoot = root;

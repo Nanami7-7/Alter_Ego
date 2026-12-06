@@ -3,41 +3,79 @@ import type { BackgroundWallpaperConfig } from "@/types/backgroundWallpaper";
 export const homepageWallpaper = "/assets/images/wallpaper/homepage-anniversary-fireworks-20260930.webp";
 export const alternateHomepageWallpaper = "/assets/images/wallpaper/homepage-anniversary-blossoms.webp";
 export const mobileHomepageWallpaper = "/assets/images/wallpaper/homepage-anniversary-mobile-20260930.webp";
-const originalWallpaperImages = Array.from(
-	{ length: 24 },
-	(_, index) =>
-		`/assets/images/wallpaper/wallpaper-${String(index + 1).padStart(2, "0")}.webp`,
-);
+// 首页轮播与插画相册共用图片。
+export const illustrationWallpaperPath = "/gallery/illustrations/";
+const desktopIllustrationWallpapers = [
+	"Aemeath3.avif",
+	"Aemeath4.avif",
+	"Aemeath5.avif",
+	"Aemeath6.avif",
+	"Aemeath7.avif",
+	"Aemeath8.avif",
+	"Aemeath9.avif",
+	"Aemeath10.webp",
+	"Aemeath11.webp",
+	"Aemeath12.webp",
+	"Aemeath13.webp",
+	"Aemeath14.webp",
+	"Camellya1.avif",
+	"Camellya2.avif",
+	"Camellya3.avif",
+	"Camellya4.avif",
+	"Camellya5.avif",
+	"Cantarella1.avif",
+	"Cantarella2.avif",
+	"Cantarella3.avif",
+	"Cantarella4.avif",
+	"Cantarella5.avif",
+	"Cantarella6.avif",
+	"Carlotta2.avif",
+	"Carlotta3.avif",
+	"Carlotta4.avif",
+	"Carlotta5.avif",
+	"Carlotta7.avif",
+	"Carlotta9.avif",
+	"Cartethyia1.avif",
+	"Chisa1.avif",
+	"Chisa2.webp",
+	"Denia1.avif",
+	"Denia2.avif",
+	"Denia3.avif",
+	"Denia5.avif",
+	"Denia6.avif",
+	"Hiyuki2.avif",
+	"Hiyuki3.avif",
+	"Hiyuki4.avif",
+	"IUNO1.avif",
+	"IUNO2.avif",
+	"IUNO5.avif",
+	"IUNO6.avif",
+	"IUNO7.webp",
+	"Jinxi1.avif",
+	"Lily1.avif",
+	"Mornye1.avif",
+	"Phrolova1.avif",
+	"Phrolova2.avif",
+	"Phrolova3.avif",
+	"Phrolova5.avif",
+	"Phrolova6.avif",
+	"Yangyang1.avif",
+].map((file) => `${illustrationWallpaperPath}${file}`);
 
-const importedWutheringWavesImages = Array.from(
-	{ length: 23 },
-	(_, index) =>
-		`/assets/images/wallpaper/wallpaper-${String(index + 25).padStart(2, "0")}.webp`,
-);
-
-const wutheringWavesWallpaperImages = [
-	originalWallpaperImages[0],
-	...importedWutheringWavesImages,
-];
-const otherWallpaperImages = originalWallpaperImages.slice(1);
-const desktopWallpaperImages = [
-	homepageWallpaper,
-	alternateHomepageWallpaper,
-	...wutheringWavesWallpaperImages,
-	...otherWallpaperImages,
-];
-
-const mobileOnlyWutheringWavesImages = Array.from(
-	{ length: 3 },
-	(_, index) =>
-		`/assets/images/wallpaper/wallpaper-mobile-${String(index + 1).padStart(2, "0")}.webp`,
-);
-const mobileWallpaperImages = [
- mobileHomepageWallpaper,
- ...mobileOnlyWutheringWavesImages,
-	...wutheringWavesWallpaperImages,
-	...otherWallpaperImages,
-];
+const mobileIllustrationWallpapers = [
+	"Aemeath1.webp",
+	"Aemeath2.avif",
+	"Bird1.avif",
+	"Carlotta6.avif",
+	"Carlotta8.avif",
+	"Denia4.avif",
+	"Hiyuki1.avif",
+	"IUNO3.avif",
+	"IUNO4.jpg",
+	"Phrolova4.avif",
+	"Shorekeeper1.avif",
+	"Shu1.avif",
+].map((file) => `${illustrationWallpaperPath}${file}`);
 
 export const backgroundWallpaper: BackgroundWallpaperConfig = {
 	// 壁纸模式："banner" 横幅壁纸，"fullscreen" 全屏壁纸，"overlay" 全屏透明，"none" 纯色背景无壁纸
@@ -80,9 +118,9 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 	 */
 	src: {
 		// 桌面背景图片（第一张作为默认壁纸）
-		desktop: desktopWallpaperImages,
+		desktop: [homepageWallpaper, alternateHomepageWallpaper, ...desktopIllustrationWallpapers],
 		// 移动背景图片（第一张作为默认壁纸）
-		mobile: mobileWallpaperImages,
+		mobile: [mobileHomepageWallpaper, ...mobileIllustrationWallpapers],
 		// 背景视频播放地址
 		// 支持单个视频路径（字符串）或多个视频循环（数组）
 		// 支持远程视频URL，本地视频请放在 public/assets/videos/ 目录下
@@ -101,8 +139,7 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 			enable: true,
 			// 是否允许用户通过控制面板切换横幅标题显示
 			switchable: true,
-			// 主页横幅主标题
-			title: "Nanami",
+			// 主页横幅主标题默认使用 siteConfig.title。
 			// 主页横幅主标题字体大小
 			titleSize: "3.8rem",
 			// 主页横幅副标题
@@ -160,8 +197,8 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 		},
 		// 壁纸轮播配置，横幅壁纸和全屏壁纸共享，仅在配置多张图片时生效
 		carousel: {
-			// 默认只显示一张壁纸，访客仍可在设置中开启轮播
-			enable: false,
+			// 默认开启轮播，访客可在外观设置中关闭
+			enable: true,
 			// 轮播切换间隔（毫秒）
 			interval: 5000,
 			// 过渡效果: 'fade' 渐变 | 'zoom' 缩放 | 'slide' 滑动 | 'kenburns' 旋转木马

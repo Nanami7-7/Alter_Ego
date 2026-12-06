@@ -184,7 +184,7 @@ const hasTags = tags.length > 0;
 const shouldRenderCategoryBar =
 	!!siteConfig.categoryBar && hasPosts && (isHomePageCheck || isPostPage);
 const hiddenWidgetTypes = [
-	...(hasPosts ? [] : ["categories", "stats", "calendar"]),
+	...(hasPosts ? [] : ["categories", "calendar"]),
 	...(hasTags ? [] : ["tags"]),
 ];
 const widgetEnabled = (component: { enable: boolean; type: string }) =>
@@ -410,10 +410,29 @@ const hasMultipleImages =
 {isHomePageCheck && (
 	<script is:inline>
 		(() => {
+			const variant = new URLSearchParams(window.location.search).get("intro");
+			const preview = variant === "night-door" || variant === "petals";
+			if (preview) {
+				const root = document.documentElement;
+				root.classList.add(variant === "petals" ? "home-intro-petals-preview" : "home-intro-door-preview");
+				const dismissBoot = () => {
+					if (!document.getElementById("home-portfolio-intro")?.classList.contains("home-portfolio-intro--boot")) return;
+					root.classList.add("home-intro-preview-expired", "home-portfolio-intro-disabled");
+				};
+				if (variant === "petals") {
+					document.addEventListener("click", (event) => {
+						if (event.target instanceof Element && event.target.closest("[data-skip-petals]")) dismissBoot();
+					});
+					document.addEventListener("keydown", (event) => {
+						if (event.key === "Escape") dismissBoot();
+					});
+				}
+				window.setTimeout(dismissBoot, variant === "petals" ? 5000 : 2200);
+			}
 			try {
 				if (window.localStorage.getItem("rainzt.home-portfolio-intro-enabled.v1") === "0") {
 					document.documentElement.classList.add("home-portfolio-intro-disabled");
-				} else if (window.sessionStorage.getItem("rainzt.home-portfolio-intro-seen.v1") === "1") {
+				} else if (!preview && window.sessionStorage.getItem("rainzt.home-portfolio-intro-seen.v1") === "1") {
 					document.documentElement.classList.add("home-portfolio-intro-seen");
 				}
 			} catch {

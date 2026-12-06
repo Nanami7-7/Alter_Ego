@@ -5,7 +5,7 @@ import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
 import PostAiNotice from "@/components/common/PostAiNotice.astro";
 import ThemeSwitch from "@/components/themes/ThemeSwitch.astro";
-import { navBarConfig, footerConfig, profileConfig, siteConfig } from "@/config";
+import { navBarConfig, footerConfig, siteConfig } from "@/config";
 import { showUmamiSiteStats } from "@/config/analyticsConfig";
 import type { NavBarLink } from "@/types/navBarConfig";
 import { buildPureToc } from "@/utils/pure-toc-utils";
@@ -100,7 +100,7 @@ const footerSeconds = footerElapsedSeconds % 60;
 	<footer class="pure-footer" data-pagefind-ignore="all">
 		<div class="pure-footer__top">
 			<p class="pure-footer__copyright">
-				<span>© {footerCurrentYear} {profileConfig.name}</span>
+				<span>© {footerCurrentYear} {siteConfig.title}</span>
 				<span class="pure-footer__separator" aria-hidden="true">·</span>
 				<span>Aemeath {siteConfig.themeVersion || "V1.1.1"}</span>
 			</p>

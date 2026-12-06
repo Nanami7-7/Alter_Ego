@@ -635,7 +635,7 @@ const canonicalUrl = new URL(
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={profileConfig.name}
+      title={siteConfig.title}
       href={`${Astro.site}rss.xml`}
     />
 
@@ -897,13 +897,7 @@ const canonicalUrl = new URL(
       runtime.activeRoot = root;
 
       const endpoint = root.dataset.serverEndpoint || "";
-      if (!endpoint) {
-        const statusText = root.querySelector("[data-server-status-text]");
-        const note = root.querySelector("[data-server-note]");
-        if (statusText) statusText.textContent = "未配置";
-        if (note) note.textContent = "请在 serviceConfig.ts 中配置自己的状态接口。";
-        return;
-      }
+      if (!endpoint) return;
       const status = root.querySelector("[data-server-status]");
       const statusText = root.querySelector("[data-server-status-text]");
       const note = root.querySelector("[data-server-note]");
@@ -947,7 +941,7 @@ const canonicalUrl = new URL(
         setMetric(
           "cpu",
           Number.isFinite(cpuUsage) ? `${cpuUsage.toFixed(1)}%` : "--",
-          `${Number.isFinite(cores) ? `${cores} vCPU` : "CPU"} · ${cpu.model || ""} · 负载 ${Number.isFinite(load) ? load.toFixed(2) : "--"}`,
+          `${Number.isFinite(cores) ? `${cores} vCPU` : "CPU"}${cpu.model ? ` · ${cpu.model}` : ""} · 负载 ${Number.isFinite(load) ? load.toFixed(2) : "--"}`,
           cpuUsage,
         );
         setMetric(
@@ -971,16 +965,21 @@ const canonicalUrl = new URL(
 
         if (note) {
           const stamp = data.timestamp ? new Date(data.timestamp).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "刚刚";
-          note.textContent = `实时刷新 · 最近更新 ${stamp} · 每 1 秒检查一次`;
+          note.textContent = `实时刷新 · 最近更新 ${stamp} · 每 5 秒检查一次`;
         }
       };
 
       const refresh = async () => {
-        if (refreshInFlight) return;
+        if (refreshInFlight || document.hidden) return;
         refreshInFlight = true;
         if (!hasReceivedMetrics) setStatus("loading", "连接中");
         requestController?.abort();
         requestController = new AbortController();
+        let timedOut = false;
+        const timeout = window.setTimeout(() => {
+          timedOut = true;
+          requestController?.abort();
+        }, 8_000);
         try {
           const separator = endpoint.includes("?") ? "&" : "?";
           const response = await fetch(`${endpoint}${separator}t=${Date.now()}`, {
@@ -990,23 +989,42 @@ const canonicalUrl = new URL(
           });
           if (!response.ok) throw new Error(`server status ${response.status}`);
           const data = await response.json();
-          if (!data?.ok) throw new Error("invalid server status response");
+          if (data?.ok !== true) throw new Error("invalid server status response");
+          const sampleTime = Date.parse(data.timestamp);
+          const sampleAge = Date.now() - sampleTime;
+          if (!Number.isFinite(sampleTime) || sampleAge > 30_000 || sampleAge < -60_000) {
+            throw new Error("stale server status");
+          }
+          for (const key of ["cpu", "memory", "disk"]) {
+            const usage = data[key]?.usage;
+            if (typeof usage !== "number" || !Number.isFinite(usage) || usage < 0 || usage > 100) {
+              throw new Error("invalid server status response");
+            }
+          }
           applyMetrics(data);
           hasReceivedMetrics = true;
           setStatus("online", "在线");
         } catch (error) {
-          if (error?.name === "AbortError") return;
+          if (error?.name === "AbortError" && !timedOut) return;
           setStatus("offline", "暂不可用");
-          if (note) note.textContent = "实时接口未连接 · 当前保留规格信息";
+          if (note) note.textContent = error?.message === "stale server status"
+            ? "监控数据已过期 · 等待服务恢复"
+            : hasReceivedMetrics ? "实时接口未连接 · 当前为上次成功数据" : "实时接口未连接 · 暂无实时数据";
         } finally {
+          window.clearTimeout(timeout);
           refreshInFlight = false;
         }
       };
 
       refresh();
-      timer = window.setInterval(refresh, 1_000);
+      timer = window.setInterval(refresh, 5_000);
+      const onVisibilityChange = () => {
+        if (!document.hidden) refresh();
+      };
+      document.addEventListener("visibilitychange", onVisibilityChange);
       cleanups.push(() => {
         window.clearInterval(timer);
+        document.removeEventListener("visibilitychange", onVisibilityChange);
         requestController?.abort();
       });
     };

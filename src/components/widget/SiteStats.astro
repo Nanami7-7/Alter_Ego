@@ -53,7 +53,17 @@ function formatNumber(num: number): string {
 	return num.toLocaleString();
 }
 
-const lastPostDate = new Date().toISOString();
+const lastPostTimestamp = posts.reduce(
+	(latest, post) =>
+		Math.max(
+			latest,
+			post.data.published.getTime(),
+			post.data.updated?.getTime() ?? 0,
+		),
+	0,
+);
+const lastPostDate =
+	lastPostTimestamp > 0 ? new Date(lastPostTimestamp).toISOString() : null;
 
 const todayText = i18n(I18nKey.today);
 type SiteStat = {
@@ -107,78 +117,115 @@ const stats: SiteStat[] = [
 ];
 ---
 
-<WidgetLayout name={i18n(I18nKey.siteStats)} showTitle={showTitle} id="site-stats" class={className} style={style}>
-  <div class="flex flex-col gap-2">
+<WidgetLayout
+  name={i18n(I18nKey.siteStats)}
+  showTitle={showTitle}
+  id="site-stats"
+  class={className}
+  style={style}
+>
+  <dl class="site-stats-list">
     {stats.map((stat) => (
-      <div class="flex items-center justify-between px-3 py-1.5">
-        <div class="flex items-center gap-2.5">
-          <div class="text-(--primary) text-xl">
-            <Icon is:inline name={stat.icon} />
-          </div>
-          <span class="text-neutral-700 dark:text-neutral-300 font-medium text-sm">
-            {stat.label}
+      <div class="site-stats-row">
+        <dt class="site-stats-label">
+          <Icon is:inline name={stat.icon} class="site-stats-icon" aria-hidden="true" />
+          <span>{stat.label}</span>
+        </dt>
+        <dd class="site-stats-value">
+          <span class="site-stats-number" data-stat-id={stat.id}>
+            {stat.id === "last-update" && !lastPostDate
+              ? "—"
+              : stat.formatted ? formatNumber(Number(stat.value)) : stat.value}
           </span>
-        </div>
-        <div class="flex items-center">
-          <span 
-            class="text-base font-bold text-neutral-900 dark:text-neutral-100"
-            data-stat-id={stat.id}
-          >
-			{stat.formatted ? formatNumber(Number(stat.value)) : stat.value}
-          </span>
-          {stat.suffix && (
-            <span class="text-sm text-neutral-500 dark:text-neutral-400 ml-1">
-              {stat.suffix}
-            </span>
+          {stat.suffix && (stat.id !== "last-update" || lastPostDate) && (
+            <span class="site-stats-suffix">{stat.suffix}</span>
           )}
-        </div>
+        </dd>
       </div>
     ))}
-  </div>
+  </dl>
 </WidgetLayout>
+
+<style>
+  .site-stats-list {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+  }
+
+  .site-stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.7rem;
+    padding: 0.5rem 0.35rem;
+  }
+
+  .site-stats-label {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: var(--text-color);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .site-stats-icon {
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    color: var(--primary);
+  }
+
+  .site-stats-value {
+    display: flex;
+    align-items: baseline;
+    flex: none;
+    gap: 0.3rem;
+    margin: 0;
+    color: var(--text-color);
+    line-height: 1.4;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .site-stats-number {
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .site-stats-suffix {
+    font-size: 0.9rem;
+    color: var(--text-color);
+  }
+</style>
 
 <script is:inline define:vars={{ siteStartDate, lastPostDate, todayText }}>
   function updateDynamicStats() {
     const today = new Date();
+    const calendarDay = (date) => Date.UTC(
+      date.getFullYear(), date.getMonth(), date.getDate(),
+    ) / 86400000;
+    const diffDays = Math.max(0, calendarDay(today) - calendarDay(new Date(`${siteStartDate}T00:00:00`)));
 
-    // 更新运行天数
-    const startDate = new Date(siteStartDate);
-    const diffTime = Math.abs(today.getTime() - startDate.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    const runningDaysElements = document.querySelectorAll('[data-stat-id="running-days"]');
-    runningDaysElements.forEach((element) => {
-      element.textContent = diffDays.toString();
+    document.querySelectorAll('[data-stat-id="running-days"]').forEach((element) => {
+      element.textContent = diffDays.toLocaleString();
     });
 
-    // 更新最后活动时间
-    if (lastPostDate) {
-      const lastPost = new Date(lastPostDate);
-      const timeSinceLastPost = Math.abs(today.getTime() - lastPost.getTime());
-      const daysSinceLastUpdate = Math.floor(timeSinceLastPost / (1000 * 60 * 60 * 24));
-
-      const lastUpdateElements = document.querySelectorAll('[data-stat-id="last-update"]');
-      lastUpdateElements.forEach((element) => {
-        if (daysSinceLastUpdate === 0) {
-          element.textContent = todayText;
-          if (element.nextElementSibling) {
-            element.nextElementSibling.style.display = 'none';
-          }
-        } else {
-          element.textContent = daysSinceLastUpdate.toString();
-          if (element.nextElementSibling) {
-            element.nextElementSibling.style.display = '';
-          }
-        }
-      });
-    }
+    const daysSinceLastUpdate = lastPostDate
+      ? Math.max(0, calendarDay(today) - calendarDay(new Date(lastPostDate)))
+      : null;
+    document.querySelectorAll('[data-stat-id="last-update"]').forEach((element) => {
+      element.textContent = daysSinceLastUpdate === null
+        ? "—"
+        : daysSinceLastUpdate === 0 ? todayText : daysSinceLastUpdate.toLocaleString();
+      if (element.nextElementSibling) {
+        element.nextElementSibling.hidden = daysSinceLastUpdate === null || daysSinceLastUpdate === 0;
+      }
+    });
   }
 
-  // 页面加载时更新
   updateDynamicStats();
-
-  // 页面切换时重新更新
-  document.addEventListener("swup:contentReplaced", () => {
-    setTimeout(updateDynamicStats, 100);
-  });
+  document.addEventListener("swup:contentReplaced", updateDynamicStats);
 </script>

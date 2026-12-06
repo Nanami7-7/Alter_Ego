@@ -1230,6 +1230,41 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
     outline-offset: 2px;
 }
 
+.social-unavailable {
+    position: relative;
+    cursor: help;
+}
+
+.social-unavailable > svg {
+    opacity: 0.5;
+}
+
+.social-unavailable-label {
+    position: absolute;
+    bottom: calc(100% + 0.3rem);
+    left: 50%;
+    z-index: 4;
+    width: max-content;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--line-divider);
+    border-radius: 0.5rem;
+    color: var(--text-color);
+    background: var(--card-bg);
+    box-shadow: 0 2px 6px rgb(25 39 68 / 10%);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.45;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%);
+}
+
+.social-unavailable:hover > .social-unavailable-label,
+.social-unavailable:focus > .social-unavailable-label,
+.social-unavailable:active > .social-unavailable-label {
+    opacity: 1;
+}
+
 .mobile-links {
     display: block;
     width: 100%;

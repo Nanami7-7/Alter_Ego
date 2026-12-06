@@ -314,6 +314,15 @@ export default defineConfig({
 	vite: {
 		plugins: [tailwindcss()],
 		server: {
+			// Local preview uses the same public metrics route as production.
+			proxy: {
+				"/api/server-status": {
+					target: "http://121.37.223.223",
+					changeOrigin: true,
+					// Astro requires trailing slashes before Vite handles development requests.
+					rewrite: (requestPath) => requestPath.replace(/^\/api\/server-status\/(?=\?|$)/, "/api/server-status"),
+				},
+			},
 			watch: {
 				ignored: ["**/package/**"],
 			},

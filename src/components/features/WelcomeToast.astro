@@ -1,13 +1,23 @@
+---
+import { profileConfig } from "@/config/profileConfig";
+import { siteConfig } from "@/config/siteConfig";
+import { url } from "@/utils/url-utils";
+---
+
 <welcome-toast
 	class="welcome-toast"
 	aria-live="polite"
 	aria-atomic="true"
 	data-state="idle"
+	data-site-title={siteConfig.title}
+	data-home-path={url("/")}
+	inert
 >
-	<div class="welcome-toast-icon" aria-hidden="true">✦</div>
+	{profileConfig.avatar && (
+		<img class="welcome-toast-avatar" src={url(profileConfig.avatar)} alt="" width="48" height="48" />
+	)}
 	<div class="welcome-toast-copy">
-		<span class="welcome-toast-kicker">WELCOME</span>
-		<strong class="welcome-toast-title">欢迎来到Aemeath</strong>
+		<strong class="welcome-toast-title">欢迎来到{siteConfig.title}！</strong>
 		<p class="welcome-toast-message">很高兴在这里遇见你。</p>
 	</div>
 	<button class="welcome-toast-close" type="button" aria-label="关闭欢迎提示">
@@ -18,25 +28,25 @@
 <style>
 	.welcome-toast {
 		position: fixed;
-		right: max(1.25rem, env(safe-area-inset-right));
-		bottom: max(1.25rem, env(safe-area-inset-bottom));
+		top: max(var(--welcome-toast-top, clamp(6.5rem, 17svh, 10rem)), env(safe-area-inset-top));
+		left: 50%;
 		z-index: 1000;
 		display: grid;
-		width: min(24.5rem, calc(100vw - 2rem));
-		padding: 1.05rem 2.7rem 1.05rem 1rem;
-		border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
+		width: min(23.5rem, calc(100% - 2rem));
+		padding: 1rem 2.75rem 1rem 1rem;
+		border: 0;
 		border-radius: 1rem;
-		grid-template-columns: auto 1fr;
+		grid-template-columns: auto minmax(0, 1fr);
 		align-items: center;
-		gap: 0.85rem;
-		background: color-mix(in srgb, var(--card-bg) 90%, transparent);
+		gap: 0.8rem;
+		background: color-mix(in srgb, var(--card-bg) 96%, transparent);
 		box-shadow:
-			0 1rem 2.5rem rgb(15 23 42 / 0.16),
-			inset 0 1px rgb(255 255 255 / 0.35);
+			0 0.5rem 1.5rem rgb(15 23 42 / 0.1),
+			inset 0 1px rgb(255 255 255 / 0.28);
 		opacity: 0;
 		pointer-events: none;
-		transform: translateY(calc(100% + 2rem)) scale(0.96);
-		backdrop-filter: blur(18px) saturate(1.2);
+		transform: translate(-50%, -1rem) scale(0.96);
+		backdrop-filter: blur(12px);
 		transition:
 			opacity 320ms ease,
 			transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -45,50 +55,40 @@
 	.welcome-toast[data-state="visible"] {
 		opacity: 1;
 		pointer-events: auto;
-		transform: translateY(0) scale(1);
+		transform: translateX(-50%);
 	}
 
-	.welcome-toast-icon {
-		display: grid;
-		width: 2.7rem;
-		height: 2.7rem;
-		border-radius: 0.85rem;
-		place-items: center;
-		background:
-			radial-gradient(circle at 30% 20%, rgb(255 255 255 / 0.72), transparent 36%),
-			linear-gradient(135deg, color-mix(in srgb, var(--primary) 55%, white), var(--primary));
-		box-shadow: 0 0.6rem 1.4rem color-mix(in srgb, var(--primary) 22%, transparent);
-		color: white;
-		font-size: 1.35rem;
+	.welcome-toast-avatar {
+		display: block;
+		width: 3rem;
+		height: 3rem;
+		object-fit: contain;
 	}
 
 	.welcome-toast-copy {
-		min-width: 0;
+		grid-column: -2 / -1;
 		padding-right: 0.2rem;
 	}
 
-	.welcome-toast-kicker {
-		display: block;
-		margin-bottom: 0.12rem;
-		color: var(--primary);
-		font-size: 0.58rem;
-		font-weight: 850;
-		letter-spacing: 0.16em;
+	:global(html[data-site-theme="pure"]) .welcome-toast,
+	:global(html.home-portfolio-intro-active) .welcome-toast {
+		visibility: hidden;
 	}
 
 	.welcome-toast-title {
 		display: block;
 		color: var(--content-regular);
-		font-size: 0.92rem;
+		font-size: 0.95rem;
+		font-weight: 700;
 		line-height: 1.42;
 		overflow-wrap: anywhere;
 		white-space: normal;
 	}
 
 	.welcome-toast-message {
-		margin: 0.18rem 0 0;
+		margin: 0.25rem 0 0;
 		color: var(--content-meta);
-		font-size: 0.78rem;
+		font-size: 0.8rem;
 		line-height: 1.58;
 		max-width: none;
 		max-height: none;
@@ -128,19 +128,21 @@
 		transform: rotate(8deg);
 	}
 
+	.welcome-toast-close:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
+
 	@media (max-width: 640px) {
 		.welcome-toast {
-			right: 1rem;
-			bottom: calc(5rem + env(safe-area-inset-bottom));
-			left: 1rem;
-			width: auto;
+			top: calc(5.5rem + env(safe-area-inset-top));
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.welcome-toast {
 			transition: opacity 120ms linear;
-			transform: none;
+			transform: translateX(-50%);
 		}
 	}
 </style>
@@ -188,74 +190,114 @@
 		private abortController?: AbortController;
 
 		connectedCallback() {
-			if (document.documentElement.dataset.siteTheme === "pure") return;
-			if (sessionStorage.getItem(welcomeSessionKey)) return;
-
-			const closeButton =
-				this.querySelector<HTMLButtonElement>(".welcome-toast-close");
-			closeButton?.addEventListener("click", () => this.close(), {
-				once: true,
-			});
-
-			this.showTimer = window.setTimeout(() => this.show(), 850);
+			this.querySelector(".welcome-toast-close")?.addEventListener("click", this.close);
+			document.addEventListener("swup:page:view", this.syncPage);
+			window.addEventListener("home-portfolio-intro-complete", this.showWhenReady);
+			this.syncPage();
 		}
 
 		disconnectedCallback() {
-			if (this.showTimer) window.clearTimeout(this.showTimer);
-			if (this.closeTimer) window.clearTimeout(this.closeTimer);
-			this.abortController?.abort();
+			this.close();
+			this.querySelector(".welcome-toast-close")?.removeEventListener("click", this.close);
+			document.removeEventListener("swup:page:view", this.syncPage);
+			window.removeEventListener("home-portfolio-intro-complete", this.showWhenReady);
 		}
+
+		private canShow() {
+			const homePath = this.dataset.homePath || "/";
+			return (
+				window.location.pathname.replace(/\/+$/, "") === homePath.replace(/\/+$/, "") &&
+				document.documentElement.dataset.siteTheme !== "pure" &&
+				this.dataset.state === "idle" &&
+				!sessionStorage.getItem(welcomeSessionKey)
+			);
+		}
+
+		private syncPage = () => {
+			if (this.showTimer) window.clearTimeout(this.showTimer);
+			if (this.dataset.state === "visible") {
+				this.close();
+			} else if (this.canShow()) {
+				this.showTimer = window.setTimeout(this.showWhenReady, 850);
+			}
+		};
+
+		private showWhenReady = () => {
+			if (!this.canShow()) return;
+			const classes = document.documentElement.classList;
+			const intro = document.getElementById("home-portfolio-intro");
+			if (
+				classes.contains("home-portfolio-intro-active") ||
+				(intro && !intro.classList.contains("is-complete") &&
+					!classes.contains("home-portfolio-intro-disabled") &&
+					!classes.contains("home-portfolio-intro-seen"))
+			) return;
+			void this.show();
+		};
+
+		private updatePosition = () => {
+			this.style.removeProperty("--welcome-toast-top");
+			if (window.innerWidth <= 640) return;
+			const navbar = document.getElementById("navbar-wrapper");
+			const card = document.querySelector<HTMLElement>(".home-wallpaper-card");
+			if (!navbar || !card?.offsetParent) return;
+
+			const cardTop = card.offsetParent.getBoundingClientRect().top + card.offsetTop - card.offsetHeight / 2;
+			const center = (navbar.offsetHeight + cardTop - this.offsetHeight) / 2;
+			this.style.setProperty("--welcome-toast-top", `${Math.max(navbar.offsetHeight + 8, center)}px`);
+		};
 
 		private async show() {
 			sessionStorage.setItem(welcomeSessionKey, "true");
 
-			const title = this.querySelector<HTMLElement>(
-				".welcome-toast-title",
-			);
-			const message = this.querySelector<HTMLElement>(
-				".welcome-toast-message",
-			);
+			const title = this.querySelector<HTMLElement>(".welcome-toast-title");
+			const message = this.querySelector<HTMLElement>(".welcome-toast-message");
 			const greeting = getTimeGreeting(new Date().getHours());
-
-			if (title) title.textContent = `${greeting}，欢迎来到Aemeath`;
+			if (title) title.textContent = `${greeting}，欢迎来到${this.dataset.siteTitle}！`;
+			this.updatePosition();
+			window.addEventListener("resize", this.updatePosition);
+			this.inert = false;
 			this.dataset.state = "visible";
-			if (!serviceConfig.visitorLocationUrl) {
-				if (message) message.textContent = "很高兴在这里遇见你。";
-				this.closeTimer = window.setTimeout(() => this.close(), 6500);
-				return;
-			}
 
-			this.abortController = new AbortController();
-			const timeout = window.setTimeout(
-				() => this.abortController?.abort(),
-				3500,
-			);
+			if (message && serviceConfig.visitorLocationUrl) {
+				await this.updateLocation(message);
+			}
+			if (this.dataset.state !== "visible") return;
+			this.updatePosition();
+			this.closeTimer = window.setTimeout(this.close, 6500);
+		}
+
+		private async updateLocation(message: HTMLElement) {
+			const controller = new AbortController();
+			this.abortController = controller;
+			const timeout = window.setTimeout(() => controller.abort(), 3500);
 
 			try {
 				const response = await fetch(serviceConfig.visitorLocationUrl, {
-					signal: this.abortController.signal,
+					signal: controller.signal,
+					credentials: "omit",
+					referrerPolicy: "no-referrer",
 				});
-				if (!response.ok) throw new Error("location unavailable");
+				if (!response.ok) return;
 				const location = readLocation(await response.json());
-				if (message) {
-					message.textContent = location
-						? `来自 ${location}，很高兴遇见你。`
-						: "很高兴在这里遇见你。";
+				if (location && this.dataset.state === "visible") {
+					message.textContent = `来自 ${location}，很高兴遇见你。`;
 				}
 			} catch {
-				if (message) message.textContent = "很高兴在这里遇见你。";
+				// The generic greeting is already displayed.
 			} finally {
 				window.clearTimeout(timeout);
 			}
-
-			this.closeTimer = window.setTimeout(() => this.close(), 6500);
 		}
 
-		private close() {
+		private close = () => {
+			this.inert = true;
 			this.dataset.state = "closed";
 			this.abortController?.abort();
+			window.removeEventListener("resize", this.updatePosition);
+			if (this.showTimer) window.clearTimeout(this.showTimer);
 			if (this.closeTimer) window.clearTimeout(this.closeTimer);
-		}
+		};
 	}
 
 	if (!customElements.get("welcome-toast")) {

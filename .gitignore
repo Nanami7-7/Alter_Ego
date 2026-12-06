@@ -77,3 +77,7 @@ cache/
 package/
 .obsidian/
 Firefly-master/
+
+# Keep the reproducible comment-service setup; generated Waline data stays ignored.
+!scripts/waline/
+!scripts/waline/**

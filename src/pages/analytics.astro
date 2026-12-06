@@ -2020,7 +2020,7 @@ const walineServerUrl =
 			const controller = new AbortController();
 			const load = async () => {
 				try {
-					const url = new URL(`${serverURL}/api/comment`);
+					const url = new URL(`${serverURL}/api/comment`, window.location.origin);
 					url.searchParams.set("type", "recent");
 					url.searchParams.set("count", "8");
 					url.searchParams.set("lang", "zh-CN");
@@ -2890,7 +2890,8 @@ const walineServerUrl =
 					url.searchParams.set("startAt", String(startAt));
 					url.searchParams.set("endAt", String(endAt));
 					url.searchParams.set("unit", "hour");
-					url.searchParams.set("timezone", timeZone);
+					// Convert UTC hour buckets to Beijing time once when rendering.
+					url.searchParams.set("timezone", "UTC");
 					const payload = await fetchJson(url, {
 						headers: {
 							"x-umami-share-token": share.token,

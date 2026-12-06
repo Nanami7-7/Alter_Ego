@@ -176,6 +176,10 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 	animation-delay: var(--home-wallpaper-tag-delay);
 }
 
+.home-wallpaper-card__bookmark-link:nth-child(even)::before {
+	transform: rotate(2deg);
+}
+
 .home-wallpaper-decor.is-ready
 	.home-wallpaper-card__bookmark-link:nth-child(2) {
 	--home-wallpaper-tag-delay: 625ms;
@@ -499,22 +503,25 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 
 .home-wallpaper-card__nav,
 .home-wallpaper-card__bookmarks {
-	display: grid;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
-	gap: clamp(8px, 2.5vw, 12px);
-	width: min(100%, 304px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: max-content;
+	max-width: 100%;
 }
 
 .home-wallpaper-card__nav {
-	margin-top: 0.7rem;
+	flex-wrap: wrap;
+	gap: 0.35rem 1.05rem;
+}
+
+.home-wallpaper-card__nav {
+	margin-top: 1.1rem;
 }
 
 .home-wallpaper-card__nav a {
 	position: relative;
-	display: grid;
-	place-items: center;
-	min-height: 36px;
-	padding-bottom: 0.35rem;
+	padding: 0.15rem 0.1rem 0.22rem;
 	white-space: nowrap;
 	color: rgba(255, 249, 239, 0.94);
 	font-size: 0.78rem;
@@ -529,10 +536,9 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 
 .home-wallpaper-card__nav a::after {
 	position: absolute;
-	inset-inline: 0;
-	width: min(100%, var(--quick-link-label-width, 2em));
-	margin-inline: auto;
-	bottom: 0.25rem;
+	left: 0.1rem;
+	right: 0.1rem;
+	bottom: -0.28rem;
 	height: 0.46rem;
 	content: "";
 	background-image: var(--home-wallpaper-wave);
@@ -631,7 +637,9 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 
 .home-wallpaper-card__bookmarks {
 	--bookmark-height: 49px;
-	margin-top: 0.65rem;
+	position: relative;
+	gap: 12px;
+	margin-top: 1.15rem;
 	margin-bottom: calc(-1 * var(--bookmark-height));
 }
 
@@ -641,6 +649,8 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 	display: flex;
 	align-items: flex-end;
 	justify-content: center;
+	flex: 0 0 36px;
+	width: 36px;
 	height: var(--bookmark-height);
 	padding: 0 0 8px;
 	border: 0;
@@ -661,6 +671,7 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 	inset: 0;
 	z-index: -1;
 	content: "";
+	transform: rotate(-2deg);
 	background-color: var(--bookmark-color);
 	background-image: repeating-linear-gradient(
 		45deg,

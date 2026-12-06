@@ -1,0 +1,81 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<url-codec class="block">
+	<section class="rounded-xl border border-(--line-divider) p-4 sm:p-6" aria-labelledby="url-codec-title">
+		<h2 id="url-codec-title" class="flex items-center gap-2 text-xl font-bold">
+			<Icon is:inline name="material-symbols:link-rounded" class="text-(--primary)" aria-hidden="true" />
+			URL 编解码
+		</h2>
+		<p id="url-codec-help" class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">转换 URL 参数值，例如查询关键词。解码会把 %20 转成空格，+ 会原样保留。内容在浏览器里处理。</p>
+		<label for="url-codec-input" class="block mt-4 mb-2 font-medium">文本输入 / 结果</label>
+		<textarea id="url-codec-input" rows="5" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="url-codec-help" class="block w-full rounded-lg border border-(--line-divider) bg-(--card-bg) p-3 font-mono text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary)" placeholder="例如 Nanami & ACG"></textarea>
+		<div class="mt-3 flex flex-wrap gap-2">
+			<button type="button" data-url-action="encode" class="btn-regular px-4 min-h-11 rounded-lg">编码</button>
+			<button type="button" data-url-action="decode" class="btn-regular px-4 min-h-11 rounded-lg">解码</button>
+			<button type="button" data-url-action="copy" class="btn-regular px-4 min-h-11 rounded-lg">复制</button>
+		</div>
+		<p data-url-status role="status" aria-atomic="true" class="mt-2 min-h-5 text-sm text-neutral-700 dark:text-neutral-300"></p>
+	</section>
+</url-codec>
+
+<script>
+	import { copyContact as copyText } from "@/utils/contact-clipboard";
+
+	class UrlCodec extends HTMLElement {
+		connectedCallback() {
+			this.addEventListener("click", this.handleClick);
+		}
+
+		disconnectedCallback() {
+			this.removeEventListener("click", this.handleClick);
+		}
+
+		private handleClick = async (event: MouseEvent) => {
+			const button = event.target instanceof Element
+				? event.target.closest<HTMLButtonElement>("button[data-url-action]")
+				: null;
+			const input = this.querySelector("textarea");
+			const status = this.querySelector("[data-url-status]");
+			if (!button || !input || !status) return;
+
+			const value = input.value;
+			if (value.length === 0) {
+				status.textContent = "请先输入文本。";
+				input.focus();
+				return;
+			}
+
+			const action = button.dataset.urlAction;
+			if (action === "copy") {
+				if (await copyText(value)) {
+					status.textContent = "已复制。";
+				} else {
+					input.focus();
+					input.select();
+					status.textContent = "已选中文本，请手动复制。";
+				}
+				return;
+			}
+
+			try {
+				if (action === "encode") {
+					input.value = encodeURIComponent(value);
+					status.textContent = "编码完成。";
+				} else if (action === "decode") {
+					input.value = decodeURIComponent(value);
+					status.textContent = "解码完成。";
+				}
+			} catch {
+				status.textContent = action === "decode"
+					? "无法解码，请检查 % 后是否为有效的十六进制字符，以及编码是否完整。"
+					: "无法编码，请检查文本是否包含损坏的字符。";
+			}
+		};
+	}
+
+	if (!customElements.get("url-codec")) {
+		customElements.define("url-codec", UrlCodec);
+	}
+</script>

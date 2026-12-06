@@ -1,96 +1,118 @@
 ---
+import { getEntry, render } from "astro:content";
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
+import Markdown from "@/components/common/Markdown.astro";
 import AboutServerMetrics from "@/components/features/AboutServerMetrics.astro";
 import { profileConfig, siteConfig } from "@/config";
-import { serviceConfig } from "@/config/serviceConfig";
+import { aboutConfig } from "@/config/aboutConfig";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { url } from "@/utils/url-utils";
+import "@/styles/about.css";
 
+const aboutPost = await getEntry("spec", "about");
+if (!aboutPost) throw new Error("about page content not found");
+const { Content } = await render(aboutPost);
 const hostname = new URL(siteConfig.site_url).hostname;
-const links = profileConfig.links;
+const links = profileConfig.links.length ? profileConfig.links : aboutConfig.contacts;
+const github = links.find((link) => /github/i.test(link.name));
+const resolveUrl = (href: string) => /^(?:https?:|mailto:|tel:|#)/.test(href) ? href : url(href);
+const navigation = [
+	{ name: "个人资料", url: "/about/", icon: "material-symbols:person-outline-rounded", active: true },
+	{ name: "博客日志", url: "/changelog/", icon: "material-symbols:history-rounded", active: false },
+	{ name: "实用链接", url: "/friends/", icon: "material-symbols:link-rounded", active: false },
+	{ name: "朋友圈", url: "/moments/", icon: "material-symbols:rss-feed-rounded", active: false },
+];
+const foundations = [
+	{ owner: "Jarvis0227", name: "Aemeath", description: "本站使用的开源主题，在这里开始构建自己的博客。", url: "https://github.com/Jarvis0227/Aemeath" },
+	{ owner: "CuteLeaf", name: "Firefly", description: "Aemeath 所基于的 Astro 博客主题，感谢原作者与社区。", url: "https://github.com/CuteLeaf/Firefly" },
+];
 ---
 
 <MainGridLayout title="关于我" description={`了解 ${profileConfig.name} 和这个记录技术笔记与日常的博客。`}>
 	<div class="about-page">
 		<header class="about-identity card-base" aria-labelledby="about-title">
-			{profileConfig.avatar && (
-				<ImageWrapper
-					src={profileConfig.avatar}
-					alt=""
-					class="about-avatar"
-					loading="eager"
-					widths={[96, 192]}
-					sizes="96px"
-				/>
-			)}
+			<div class="about-identity-main">
+			{profileConfig.avatar && <ImageWrapper src={profileConfig.avatar} alt="" class="about-avatar" loading="eager" widths={[100, 200]} sizes="100px" />}
 			<div class="about-intro">
-				<p class="about-label">关于我 <span aria-hidden="true">/</span> {hostname}</p>
-				<h2 id="about-title">{profileConfig.name}</h2>
-				<p class="about-bio">{profileConfig.bio}</p>
+				<p class="about-eyebrow"><span class="about-status-dot" aria-hidden="true"></span> PUBLIC PROFILE <span class="about-kicker-divider" aria-hidden="true">/</span> <span class="about-hostname">{hostname}</span></p>
+				<h1 id="about-title">{siteConfig.title}</h1>
+				<p class="about-role">{profileConfig.name} · {aboutConfig.role}</p>
+				<p class="about-description">{aboutConfig.description}</p>
+				<p class="about-status"><span class="about-status-dot" aria-hidden="true"></span>{aboutConfig.status}</p>
+			</div>
+			</div>
+			<div class="about-actions">
+				{github && <a class="about-button about-button-primary" href={github.url} target="_blank" rel="noopener noreferrer"><Icon is:inline name="simple-icons:github" aria-hidden="true" />查看 GitHub<Icon is:inline name="material-symbols:arrow-outward-rounded" aria-hidden="true" /></a>}
+				<a class="about-button" href={url("/guestbook/")}><Icon is:inline name="material-symbols:chat-bubble-outline-rounded" aria-hidden="true" />去留言</a>
 			</div>
 		</header>
 
-		<div class="about-grid">
-			<section class="about-panel card-base" aria-labelledby="about-blog">
-				<Icon is:inline name="material-symbols:menu-book-rounded" class="about-icon" aria-hidden="true" />
-				<h3 id="about-blog">为什么做这个博客</h3>
-				<p>遇到有用的做法，就把步骤和原因一起记下来。这样下次再碰到类似的问题，不必从头摸索。技术笔记之外，这里也留一点空间给日常。</p>
-				<a href={url("/archive/")}>文章归档 <Icon is:inline name="material-symbols:arrow-right-alt-rounded" aria-hidden="true" /></a>
-			</section>
+		<nav class="about-navigation card-base" aria-label="个人主页导航">
+			{navigation.map((item) => <a href={url(item.url)} aria-current={item.active ? "page" : undefined}><Icon is:inline name={item.icon} aria-hidden="true" /><span>{item.name}</span></a>)}
+		</nav>
 
-			<section class="about-panel card-base" aria-labelledby="about-credits">
-				<Icon is:inline name="material-symbols:code-rounded" class="about-icon" aria-hidden="true" />
-				<h3 id="about-credits">主题与致谢</h3>
-				<p>本站用 Astro 构建，基于开源主题 Aemeath。感谢主题作者和贡献者。</p>
-				<a href="https://github.com/Jarvis0227/Aemeath">Aemeath 主题源码 <Icon is:inline name="material-symbols:arrow-outward-rounded" aria-hidden="true" /></a>
-			</section>
+		<div class="about-layout">
+			<div class="about-main">
+				<section class="about-panel about-readme card-base" aria-labelledby="readme-title">
+					<header class="about-panel-header"><h2 id="readme-title"><Icon is:inline name="material-symbols:menu-book-rounded" aria-hidden="true" />README.md</h2><span class="about-meta">公开 · 持续更新</span></header>
+					<div class="about-readme-body">
+
+					<Markdown class="about-markdown"><Content /></Markdown>
+					</div>
+				</section>
+
+				<section class="about-panel card-base" aria-labelledby="projects-title">
+					<header class="about-projects-header"><div><p class="about-eyebrow">MY PROJECTS</p><h2 id="projects-title">本人项目</h2></div><span class="about-meta">持续迭代中</span></header>
+					<div class="about-project-grid">
+						{aboutConfig.projects.map((project, index) => <a class:list={["about-project", `about-project--${["blue", "mint", "gold", "violet"][index % 4]}`]} href={resolveUrl(project.url)}>
+							<span class="about-project-icon"><Icon is:inline name={project.icon} aria-hidden="true" /></span>
+							<div class="about-project-body"><h3>{project.name}</h3><p>{project.description}</p><ul class="about-tags" aria-label={`${project.name}标签`}>{project.tags.map((tag) => <li>{tag}</li>)}</ul></div>
+						</a>)}
+					</div>
+					<p class="about-note">未完待续，之后的想法也会慢慢补进来。</p>
+				</section>
+
+				<section class="about-panel card-base" aria-labelledby="credits-title">
+					<header class="about-panel-header"><h2 id="credits-title">站在巨人的肩膀上</h2></header>
+					<p class="about-copy">本站基于开源主题 Aemeath 搭建，也感谢它所基于的 Firefly 主题，以及所有参与其中的贡献者。</p>
+					<div class="about-foundations">{foundations.map((repo) => <a class="about-repository" href={repo.url} target="_blank" rel="noopener noreferrer"><div class="about-repository-title"><span class="about-repository-name"><img src={`https://github.com/${repo.owner}.png?size=48`} width="24" height="24" loading="lazy" alt="" referrerpolicy="no-referrer" /><span>{repo.owner} <span aria-hidden="true">/</span> <strong>{repo.name}</strong></span></span><Icon is:inline name="simple-icons:github" aria-hidden="true" /></div><p>{repo.description}</p><span class="about-repository-meta"><Icon is:inline name="material-symbols:code-rounded" aria-hidden="true" />开源主题<span class="about-repository-link">查看仓库<Icon is:inline name="material-symbols:arrow-outward-rounded" aria-hidden="true" /></span></span></a>)}</div>
+				</section>
+			</div>
+
+			<aside class="about-sidebar" aria-label="更多个人资料">
+				<section class="about-panel card-base" aria-labelledby="interests-title">
+					<header class="about-panel-header"><h2 id="interests-title"><Icon is:inline name="material-symbols:explore-rounded" aria-hidden="true" />正在关注</h2></header>
+					<p class="about-copy">{aboutConfig.interestsDescription}</p>
+					<ul class="about-tags about-interest-tags" aria-label="关注的方向">{aboutConfig.interests.map((tag) => <li>{tag}</li>)}</ul>
+				</section>
+				<section class="about-panel card-base" aria-labelledby="technology-title">
+					<header class="about-panel-header"><h2 id="technology-title"><Icon is:inline name="material-symbols:terminal-rounded" aria-hidden="true" />技术轨迹</h2></header>
+					<ul class="about-tags about-technology-tags" aria-label="站点使用的技术">{aboutConfig.technologies.map((tag) => <li>{tag}</li>)}</ul>
+					<p class="about-note">{aboutConfig.technologyNote}</p>
+				</section>
+				{links.length > 0 && <section class="about-panel card-base" aria-labelledby="contact-title">
+					<header class="about-panel-header"><h2 id="contact-title"><Icon is:inline name="material-symbols:alternate-email-rounded" aria-hidden="true" />保持联系</h2></header>
+					<ul class="about-contact-list" data-contact-group>{links.map((link) => <li>{link.url.startsWith("copy:") ? <button type="button" data-contact-copy={link.url.slice(5)} data-contact-label={link.name} aria-label={`${link.name}，点击复制`} title={link.url.slice(5)}><Icon is:inline name={link.icon} aria-hidden="true" /><span>{link.name}</span><small>点击复制</small></button> : link.url ? <a href={resolveUrl(link.url)} target={/^https?:/.test(link.url) ? "_blank" : undefined} rel={/^https?:/.test(link.url) ? "noopener noreferrer" : undefined}><Icon is:inline name={link.icon} aria-hidden="true" /><span>{link.name}</span><Icon is:inline class="about-outward" name="material-symbols:arrow-outward-rounded" aria-hidden="true" /></a> : <span class="about-contact-unavailable"><Icon is:inline name={link.icon} aria-hidden="true" /><span>{link.name}</span><small>暂未开放</small></span>}</li>)}<li class="contact-copy-toast" role="status" aria-live="polite"></li></ul>
+				</section>}
+				<AboutServerMetrics />
+				<section class="about-panel about-history card-base" aria-labelledby="milestones-title">
+					<header class="about-panel-header"><h2 id="milestones-title"><Icon is:inline name="material-symbols:history-rounded" aria-hidden="true" />魔改日记</h2><a class="about-text-link" href={url("/changelog/")}>完整记录<Icon is:inline name="material-symbols:arrow-right-alt-rounded" aria-hidden="true" /></a></header>
+					<p class="about-copy">从博客开始搭建，记下每一次慢慢变好的过程。</p>
+					<ol class="about-timeline">{aboutConfig.milestones.map((milestone) => <li><span class="about-timeline-track" aria-hidden="true"><span class="about-timeline-dot"></span></span><a class="about-timeline-card" href={url("/changelog/")}><span class="about-timeline-heading"><time datetime={milestone.date.replace(".", "-")}>{milestone.date}</time><strong>{milestone.title}</strong></span><span class="about-timeline-summary">{milestone.description}</span></a></li>)}</ol>
+				</section>
+			</aside>
 		</div>
 
-		{links.length > 0 && <section class="about-panel card-base" aria-labelledby="about-links">
-			<h3 id="about-links">联系与链接</h3>
-			<ul class="about-links">
-				{links.map((link) => <li><a href={link.url}><Icon name={link.icon} aria-hidden="true" /> {link.name}</a></li>)}
-			</ul>
-		</section>}
 
-		{serviceConfig.serverStatusUrl.trim() && <AboutServerMetrics />}
+		<footer class="about-panel about-invitation card-base">
+			<div><p class="about-eyebrow">OPEN SOURCE, OPEN CHANNEL</p><h2>{aboutConfig.footerTitle}</h2></div>
+			<div class="about-invitation-links"><a class="about-button about-button-primary" href={url("/friends/")}>实用链接<Icon is:inline name="material-symbols:arrow-right-alt-rounded" aria-hidden="true" /></a><a class="about-button" href={url("/moments/")}>看看朋友圈</a></div>
+		</footer>
 	</div>
 </MainGridLayout>
 
-<style>
-	.about-page { display: grid; gap: 1rem; color: var(--text-color); }
-	.about-identity, .about-panel { padding: clamp(1.15rem, 4vw, 2rem); }
-	.about-identity {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: clamp(0.9rem, 3vw, 1.6rem);
-		border-top: 2px solid color-mix(in oklab, var(--primary) 55%, transparent);
-	}
-	.about-identity :global(.about-avatar) { width: 6rem; height: 6rem; border-radius: 1.35rem; object-fit: cover; }
-	.about-intro { min-width: 0; }
-	.about-label { margin: 0 0 0.35rem; color: var(--content-meta); font-size: 0.85rem; overflow-wrap: anywhere; }
-	.about-label span { padding-inline: 0.25rem; }
-	h2 { margin: 0; font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.1; font-weight: 780; }
-	.about-bio { margin: 0.5rem 0 0; color: var(--text-color-secondary); line-height: 1.6; }
-	.about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
-	.about-panel { display: flex; flex-direction: column; align-items: flex-start; }
-	.about-icon { margin-bottom: 0.5rem; font-size: 1.4rem; color: var(--primary); }
-	h3 { margin: 0; font-weight: 720; font-size: 1.125rem; }
-	.about-panel p { margin: 0.55rem 0 0.15rem; color: var(--text-color-secondary); line-height: 1.7; }
-	.about-panel a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.25rem;
-		min-height: 2.75rem;
-		margin-top: auto;
-		text-decoration: underline;
-		text-underline-offset: 0.22em;
-		font-size: 0.9rem;
-		font-weight: 650;
-	}
-	.about-panel a:hover { text-decoration-thickness: 2px; }
-	.about-panel a:focus-visible { outline: 2px solid var(--primary); outline-offset: 0.2rem; border-radius: 0.2rem; }
-	.about-links { display: flex; flex-wrap: wrap; gap: 0.3rem 0.85rem; padding: 0; list-style: none; }
-</style>
+<script>
+	import "@/scripts/about-readme";
+	import "@/scripts/contact-copy";
+</script>

@@ -157,7 +157,7 @@ if (!customElements.get("friend-filter")) {
 			this.tagsToggle.dataset.expanded = String(expanded);
 			this.tagsToggle.setAttribute("aria-expanded", String(expanded));
 			const label = this.tagsToggle.querySelector("[data-tags-toggle-label]");
-			if (label) label.textContent = expanded ? "收起标签" : "展开标签";
+			if (label) label.textContent = expanded ? "收起分类" : "展开分类";
 		};
 
 		toggleTags = () => {
@@ -233,6 +233,17 @@ if (!customElements.get("friend-filter")) {
 			if (emptyEl) {
 				emptyEl.classList.toggle("hidden", hasVisible);
 				emptyEl.classList.toggle("flex", !hasVisible);
+
+				const message = emptyEl.querySelector("[data-empty-message]");
+				if (!hasVisible && message) {
+					if (query) {
+						message.textContent = emptyEl.dataset.searchEmpty;
+					} else if (this.selectedTag !== "all") {
+						message.textContent = `「${this.selectedTag}」暂未收录链接。`;
+					} else {
+						message.textContent = emptyEl.dataset.listEmpty;
+					}
+				}
 			}
 		}
 	}
