@@ -7,12 +7,38 @@ import { join, resolve, dirname, basename } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import rss from "@astrojs/rss";
 import sharp from "sharp";
+import sanitizeHtml from "sanitize-html";
 const require = createRequire(import.meta.url);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const temporary = await mkdtemp(join(tmpdir(), "alter-ego-build-security-"));
 const checks = [];
 async function exists(path) { try { await access(path); return true; } catch { return false; } }
 try {
+ // Exercise the installed serializer used by Svelte, including pooled Node buffers.
+ const svelteRequire = createRequire(require.resolve("svelte/package.json"));
+ const devalue = await import(pathToFileURL(svelteRequire.resolve("devalue")));
+ const pooled = Buffer.from([17, 29]);
+ const serialized = devalue.stringify(pooled);
+ assert(serialized.length < 200, "Serializer leaked the surrounding Node buffer pool");
+ assert.deepEqual(Array.from(devalue.parse(serialized)), [17, 29]);
+ const cyclic = { text: "中文", date: new Date("2026-12-07"), map: new Map([["a", 1]]) };
+ cyclic.self = cyclic;
+ const restored = devalue.parse(devalue.stringify(cyclic));
+ assert.equal(restored.self, restored);
+ assert.equal(restored.text, cyclic.text);
+ assert.equal(restored.date.getTime(), cyclic.date.getTime());
+ assert.equal(restored.map.get("a"), 1);
+ checks.push("Svelte serializer retains cycles, Unicode, Date and Map without leaking pooled Buffer bytes");
+ const raw = '<p>中文 <a href="https://example.test/">链接</a></p><img src="https://example.test/a.png" onerror="alert(1)"><script>alert(1)</script>';
+ const cleaned = sanitizeHtml(raw, { allowedTags: [...sanitizeHtml.defaults.allowedTags, "img"] });
+ assert(cleaned.includes("中文") && cleaned.includes('href="https://example.test/"') && cleaned.includes("<img"));
+ assert(!cleaned.includes("onerror") && !cleaned.includes("<script"));
+ const textarea = sanitizeHtml('<textarea></textarea/><img src=x onerror="alert(1)">', { allowedTags: [...sanitizeHtml.defaults.allowedTags, "textarea"] });
+ assert(!/<img\b/i.test(textarea), "Malformed textarea escaped the sanitizer");
+ const noscript = sanitizeHtml('<div><noscript></div><img src="https://example.test/beacon"></noscript>', { allowedTags: ["div", "img"], allowedAttributes: { img: ["src"] }, nonTextTags: ["script", "style", "textarea", "option", "noscript"] });
+ assert(!noscript.includes("beacon"), "Discarded noscript content escaped the sanitizer");
+ assert.equal(sanitizeHtml("<p>中文摘要</p>", { allowedTags: [], allowedAttributes: {} }), "中文摘要");
+ checks.push("RSS/feed sanitizing retains allowed content and blocks malformed textarea/noscript payloads");
  const badgeEntry = require.resolve("expressive-code-language-badge");
  const badgeRequire = createRequire(badgeEntry);
  const { ExpressiveCodeEngine } = await import(pathToFileURL(badgeRequire.resolve("@expressive-code/core")));

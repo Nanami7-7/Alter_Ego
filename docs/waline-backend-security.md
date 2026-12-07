@@ -71,3 +71,8 @@ python3 /var/backups/nanami-waline/deps-20261207T113621Z/promote-candidate.py /v
 
 保留旧程序用于本轮回滚；验收后已删除隔离测试数据库副本与 pnpm 下载/解包暂存，重新生成了覆盖新锁文件的标准日备份；清理本轮回滚材料前先确认异地备份和下一次部署的回滚能力。
 
+
+
+## 后续 Cookie 修复
+
+2026-12-07：tough-cookie 2.5.0 → 4.1.4 通过独立隔离回归并上线，服务告警从 18 降至 17。新备份为 `/var/backups/nanami-waline/deps-20261207T122542Z`，旧回滚命令不应继续用于当前版本。新回滚方法与剩余依赖路径见 [安全后续记录](security-followup.md)。

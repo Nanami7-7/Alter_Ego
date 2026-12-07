@@ -25,6 +25,21 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-07",
+		version: "v1.0.6",
+		displayDate: "2026 年 12 月 7 日",
+		kind: "安全维护",
+		title: "继续修复内容过滤与数据序列化依赖",
+		summary: "更新 RSS/订阅内容过滤和 Svelte 数据序列化依赖，增加对应安全回归。",
+		details: [
+			"HTML 过滤库更新到 2.18.2，保留订阅中文、正常链接和图片，验证畸形标签过滤。",
+			"限定将 Svelte 使用的 devalue 5.8.1 更新到 5.9.3，验证共享缓冲区隔离和正常数据往返。",
+			"留言客户端现有安全补丁继续保留，其他安全告警仍按调用路径逐项处理，未宣称全部修复。",
+		],
+		tags: ["安全", "维护"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-07",
 		version: "v1.0.5",
 		displayDate: "2026 年 12 月 7 日",
 		kind: "构建依赖整理",

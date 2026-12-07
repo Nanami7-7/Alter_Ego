@@ -80,7 +80,7 @@
     "remark-directive": "^3.0.1",
     "remark-math": "^6.0.0",
     "remark-sectionize": "^2.1.0",
-    "sanitize-html": "^2.17.5",
+    "sanitize-html": "^2.18.2",
     "satori": "^0.26.0",
     "sharp": "^0.35.6",
     "stylus": "^0.64.0",
@@ -121,7 +121,8 @@
     },
     "overrides": {
       "cross-spawn@7.0.6": "7.1.2",
-      "vite@8.1.0": "8.4.1"
+      "vite@8.1.0": "8.4.1",
+      "devalue@5.8.1": "5.9.3"
     }
   }
 }
