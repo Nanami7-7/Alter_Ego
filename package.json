@@ -26,18 +26,19 @@
     "release:online": "python scripts/release/check.py online",
     "release:deps": "python scripts/release/check.py dependencies",
     "security:waline": "node scripts/security/waline-regression.mjs",
-    "security:verify": "node scripts/security/verify-waline.mjs"
+    "security:verify": "node scripts/security/verify-waline.mjs",
+    "security:build": "node scripts/security/build-regression.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
     "@astrojs/cloudflare": "^14.0.0",
     "@astrojs/compiler-rs": "^0.2.2",
-    "@astrojs/markdown-remark": "^7.2.0",
+    "@astrojs/markdown-remark": "^7.3.10",
     "@astrojs/markdown-satteri": "^0.3.2",
-    "@astrojs/mdx": "^7.0.0",
-    "@astrojs/rss": "^4.0.18",
+    "@astrojs/mdx": "^7.0.8",
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.3",
-    "@astrojs/svelte": "9.0.0",
+    "@astrojs/svelte": "9.1.6",
     "@expressive-code/plugin-collapsible-sections": "^0.43.1",
     "@expressive-code/plugin-line-numbers": "^0.43.1",
     "@fancyapps/ui": "^6.1.14",
@@ -55,7 +56,7 @@
     "@swup/astro": "^1.8.0",
     "@tailwindcss/typography": "^0.5.20",
     "@waline/client": "3.15.2",
-    "astro": "7.0.2",
+    "astro": "7.4.14",
     "astro-expressive-code": "^0.43.1",
     "astro-icon": "^1.1.5",
     "ci-info": "^4.4.0",
@@ -84,7 +85,7 @@
     "sanitize-html": "^2.17.5",
     "satori": "^0.26.0",
     "satteri": "^0.9.1",
-    "sharp": "^0.35.2",
+    "sharp": "^0.35.6",
     "stylus": "^0.64.0",
     "svelte": "^5.56.3",
     "three": "^0.185.1",
@@ -120,6 +121,10 @@
     },
     "patchedDependencies": {
       "@waline/client@3.15.2": "patches/@waline__client@3.15.2.patch"
+    },
+    "overrides": {
+      "cross-spawn@7.0.6": "7.1.2",
+      "vite@8.1.0": "8.4.1"
     }
   }
 }

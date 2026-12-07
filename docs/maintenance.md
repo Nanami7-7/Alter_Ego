@@ -58,3 +58,6 @@
 
 
 v1.0.3 已增加 `pnpm security:verify`（完整入口/CI 自动执行）及 `pnpm security:waline`（需 Playwright 的本地模拟浏览器回归）。后者不发送真实留言或邮件；浏览器依赖与补丁入口限制见 `docs/waline-security.md`。新依赖审计仍返回非零，不代表本轮针对性的补丁丢失，原包版本告警和未处理项继续跟踪。
+
+
+框架升级后可单独运行 `pnpm security:build`，检查 RSS 编码、合成 AVIF 与 Windows batch 参数转义；该检查已纳入 `pnpm release:check`。这不代替依赖审计，也不代表剩余 tar/旧主题扩展依赖已修复。详见 `docs/build-security.md`。

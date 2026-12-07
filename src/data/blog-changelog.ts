@@ -25,6 +25,22 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-07",
+		version: "v1.0.4",
+		displayDate: "2026 年 12 月 7 日",
+		kind: "框架安全维护",
+		title: "构建框架与依赖安全更新",
+		summary: "更新站点框架、图片处理与构建工具，保留现有页面设计和 4K 开屏。",
+		details: [
+			"更新 Astro、Svelte 适配器、Markdown/MDX 与 RSS 配套依赖，纳入上游渲染和编码安全修复。",
+			"更新图片处理库与构建工具依赖，继续保留留言客户端的本地安全补丁。",
+			"留言后端另已完成三组依赖修复与隔离验证；其他依赖告警继续按影响逐项处理。",
+			"默认 4K 开屏、公开相册原图和隐藏相册加密方式保持现有设置。",
+		],
+		tags: ["安全", "框架", "维护"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-07",
 		version: "v1.0.3",
 		displayDate: "2026 年 12 月 7 日",
 		kind: "留言安全维护",
