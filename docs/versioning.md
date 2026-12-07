@@ -21,3 +21,7 @@
 `package.json.version` 与 `siteConfig.themeVersion` 标识上游 Aemeath 主题版本，当前为 **4.3.0 / V4.3.0**。只有实际升级主题基线时才一起调整，个人站点优化不冒充上游主题发布。
 
 上游历史的 V4.2.0、V4.2.1 等编号继续保留，不随个人站点版本重新编号。
+
+## 统一检查入口
+
+完整发布前运行 `pnpm release:check`，部署同一构建后运行 `pnpm release:online --base <实际站点源地址> --match-build`。发布、回滚、依赖维护见 [维护流程](maintenance.md)，人工交互覆盖见 [回归表](release-regression.md)。纯工具与文档维护可保留当前网站版本，通过 Git 提交和维护文档记录；没有上架的改动不写成线上已完成。

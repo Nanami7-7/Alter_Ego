@@ -1,15 +1,11 @@
-# 字体加载方式（2026-10-07）
+# 当前字体实现（2026-12-07 核对）
 
-V4.1.9 已撤回 V4.1.7、V4.1.8 的文楷字体优化。下载量的减少没有带来明显的使用体验改善，切页却出现字体闪变与动画反馈问题，因此恢复优化前的加载方式。
+历史文档描述的是 10 月撤回方案，已不适用于当前本站 v1.0.2。当前入口为 `src/components/features/FontSetup.astro`，构建入口为 package.json。
 
-`FontSetup.astro` 直接引入 `lxgw-wenkai-screen-webfont/lxgwwenkaiscreen.css`，使用字体包原有的 Unicode 分片和浏览器缓存。默认字体与霞鹜文楷切换、访客保存的字体偏好以及字体加载完成通知保持原样。
+`FontSetup.astro` 引入文楷字体包 CSS，保留原字体与文楷偏好切换。关于页与相册入口存在字体延后启用处理，以源码中的 `deferredWenkaiPaths` 为准；没有独立的 `font-navigation.ts`。
 
-构建不再执行 `optimize-wenkai-fonts.ts`，该脚本与 `font-navigation.ts` 已删除；页面切换不再额外等待目标页面字形。已有的 `subset-fonts.ts` 是原项目针对配置字体的构建步骤，本次没有改动。
+生产构建依次执行 `scripts/subset-fonts.ts` 和 `scripts/optimize-wenkai-fonts.ts`。后者收集静态页面、内联脚本和客户端脚本中的字符，为匹配的文楷 Unicode 分片生成 WOFF2 子集，将原分片剩余字符保留为回退，供新留言等动态内容使用。它重写并给 CSS 加内容摘要，同时替换产物中的旧 CSS 引用。
 
-首页进出、内容与两侧固定区域继续使用原有 Swup 动画。其他图片、搜索、评论与壁纸性能改动保留。
+因此生产 dist 与直接 dev 的请求数量可能不同。不能只测试 dev 就宣布生产字体正常。使用 `pnpm release:check` 构建并检查 HTML/CSS 资源引用，再在生产预览核对字体切换、首屏、切页与动态文字。检查不会自动证明字体视觉和动画流畅性，人工项目见 `docs/release-regression.md`。
 
-## 撤回前的测试记录
-
-10 月 6 日在 Chromium、1440 × 900 的本地生产预览中，首页外部文楷响应体从约 943.2 KiB 降至 244.9 KiB。这仅是特定页面的下载量，不能直接代表整体浏览体验或 Lighthouse 分数。
-
-初版按页面生成不同字体 CSS，切页移除旧样式时出现系统字体回退。10 月 7 日曾尝试共享字体 CSS 与目标字形预加载，但使用反馈表明这套方案没有达到预期，已整体撤回。历史记录保留在博客日志中，当前构建不再使用这些优化。
+之前的下载量对比仅代表相同页面和条件下的历史测量；不作为当前访问速度保证。原始报告保存在 `.artifacts/performance`。本轮只同步说明，没有再次修改字体加载行为。

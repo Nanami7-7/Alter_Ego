@@ -20,7 +20,11 @@
     "image-previews": "tsx scripts/generate-image-previews.ts",
     "gallery:private": "tsx scripts/import-private-gallery.ts",
     "friend-colors": "tsx scripts/generate-friend-avatar-colors.ts",
-    "friend-latency": "tsx scripts/probe-friends.ts"
+    "friend-latency": "tsx scripts/probe-friends.ts",
+    "release:check": "python scripts/release/check.py full",
+    "release:assets": "python scripts/release/check.py assets",
+    "release:online": "python scripts/release/check.py online",
+    "release:deps": "python scripts/release/check.py dependencies"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
