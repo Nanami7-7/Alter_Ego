@@ -113,4 +113,4 @@ ssh -t hw /usr/local/sbin/nanami-waline-configure-mail
 
 ## 服务端限定依赖修复（2026-12-07）
 
-直接服务端与后台版本继续固定；独立 package.json/lockfile 中另外限定了三组间接依赖修复。安装时必须同时使用当前 package.json 和 pnpm-lock.yaml，不能只复制旧清单后重新解析版本。线上已在数据库副本与私有网络隔离回归通过后切换。审计仍有剩余告警，版本、验证范围和回滚命令见 [后端依赖修复](waline-backend-security.md)。
+直接服务端与后台版本继续固定；独立 package.json/lockfile 中另外限定了三组间接依赖修复。安装时必须同时使用当前 package.json 和 pnpm-lock.yaml，不能只复制旧清单后重新解析版本。线上已在数据库副本与私有网络隔离回归通过后切换。审计仍有剩余告警，版本、验证范围和回滚命令见 [后端依赖修复](security.md)。

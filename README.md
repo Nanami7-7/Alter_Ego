@@ -1,3 +1,5 @@
+> 本站个性化维护请从 [维护文档入口](docs/README.md) 开始。以下保留上游主题介绍。
+
 <div align="center">
   <h1>Aemeath</h1>
   <p><strong>朝朝听雨 · 物物而不物于物，念念而不念于念</strong></p>
