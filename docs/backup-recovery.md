@@ -156,7 +156,7 @@ python 'D:\MyWeb-Recovery\scripts\workstation.py' recover --archive 'D:\MyWeb\Ba
 | 本机新日包 | 正常取回日备份后保留 30 份；网络失败时不触发日包清理 |
 | 本机新完整包 | 校验成功后保留 4 份；同一服务器快照不重复取回 |
 | 旧 DPAPI 包、手工 Website/ServerConfig/Waline 备份、旧发布回滚包 | 不由新任务自动删除；删除前按原说明单独核对 |
-| 本轮下载与加解密中间件 | 自动任务内的临时目录完成后清理；Linux 演练环境已清理。首次手工下载 `.incoming-full.tar.gz` 删除被自动审批拦截，仍在私有备份目录，需人工处理 |
+| 本轮下载与加解密中间件 | 自动任务内的临时目录完成后清理；Linux 演练环境已清理。首次手工下载 `.incoming-full.tar.gz` 已由用户删除，2026-12-07 检查确认不存在 |
 | 本地 dist/node_modules、原始图片和视频 | 不纳入备份保留清理；不删除、不压缩原素材 |
 
 这轮没有启用通配符清理部署目录。历史回滚包由明确位置保留，避免将“暂存目录”误当作可直接删除的全部数据。
@@ -173,4 +173,6 @@ python 'D:\MyWeb-Recovery\scripts\workstation.py' recover --archive 'D:\MyWeb\Ba
 
 本轮最终验证：服务器备份测试 9 项、本机备份测试 6 项通过；Windows 备份任务实际运行返回 0。Linux 最终报告中留言 API 返回正常且 count=1。已清理约 2.60 GB（文件逻辑字节）的本轮 Linux 实验目录，线上 Waline 仍 active，磁盘恢复到约 28 GiB 可用。
 
-`D:\MyWeb\Backups\Portable\.incoming-full.tar.gz` 是首次手工取回的明文临时归档，包含配置凭据，位于私有 ACL 目录；其加密副本已成功验证。但删除命令被自动审批检查以 `blocked by policy` 拒绝，故没有换用其他方式删除。用户可在确认 `.age` 包存在后手动删除此精确文件（约 395 MiB），保留 `.age`、密钥与恢复材料。
+`D:\MyWeb\Backups\Portable\.incoming-full.tar.gz` 是首次手工取回的明文临时归档，包含配置凭据，位于私有 ACL 目录；其加密副本已成功验证。此前删除命令被自动审批检查以 `blocked by policy` 拒绝，未换用其他方式删除。2026-12-07 用户已手动删除，随后检查确认文件不存在；加密 `.age` 包、密钥与恢复材料继续保留。
+
+可选手动清理：旧 Windows 恢复演练目录 `C:\Users\59745\AppData\Local\Temp\nanami-restore-krrl4d2k`（约 770 MiB）及旧 DPAPI 解包目录 `D:\MyWeb\Backups\Automatic\.restore-a28ccac1d58c4312a146f5548e9d6bf4`（约 1.1 MiB）。二者为演练输出，含恢复后的明文配置；现有已验证的加密归档和恢复报告独立保存。本次仅盘点，未删除。恢复工具原始 ZIP（约 5.3 MiB）也可在保留已解压的 age 可执行文件后删除；备份包、清单、状态、锁文件、配置和恢复密钥保留。
