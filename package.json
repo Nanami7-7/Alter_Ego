@@ -24,7 +24,9 @@
     "release:check": "python scripts/release/check.py full",
     "release:assets": "python scripts/release/check.py assets",
     "release:online": "python scripts/release/check.py online",
-    "release:deps": "python scripts/release/check.py dependencies"
+    "release:deps": "python scripts/release/check.py dependencies",
+    "security:waline": "node scripts/security/waline-regression.mjs",
+    "security:verify": "node scripts/security/verify-waline.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
@@ -107,5 +109,17 @@
     "tailwindcss": "^4.3.1",
     "tsx": "^4.22.4"
   },
-  "packageManager": "pnpm@9.14.4"
+  "packageManager": "pnpm@9.14.4",
+  "pnpm": {
+    "packageExtensions": {
+      "@waline/client@3.15.2": {
+        "dependencies": {
+          "dompurify": "3.5.1"
+        }
+      }
+    },
+    "patchedDependencies": {
+      "@waline/client@3.15.2": "patches/@waline__client@3.15.2.patch"
+    }
+  }
 }

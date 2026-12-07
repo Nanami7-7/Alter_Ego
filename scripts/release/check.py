@@ -263,7 +263,7 @@ def main():
                     report[label] = {'error': 'No structured audit response; inspect log'}
         else:
             if args.mode == 'full':
-                for command, label in (([sys.executable, '-m', 'unittest', 'discover', '-s', 'scripts/release', '-p', 'test_*.py'], 'release-tests'), (['pnpm', 'check'], 'astro-check'), (['pnpm', 'type-check'], 'typescript'), (['pnpm', 'build'], 'build')):
+                for command, label in (([sys.executable, '-m', 'unittest', 'discover', '-s', 'scripts/release', '-p', 'test_*.py'], 'release-tests'), (['pnpm', 'security:verify'], 'waline-security'), (['pnpm', 'check'], 'astro-check'), (['pnpm', 'type-check'], 'typescript'), (['pnpm', 'build'], 'build')):
                     step = run(command, folder, label)
                     report['steps'].append(step)
                     print(f'{label}: {step["exitCode"]}', flush=True)

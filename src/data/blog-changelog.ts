@@ -25,6 +25,22 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-07",
+		version: "v1.0.3",
+		displayDate: "2026 年 12 月 7 日",
+		kind: "留言安全维护",
+		title: "留言编辑预览与挂件安全加固",
+		summary: "为留言客户端补充 HTML 过滤，保留现有留言布局、Markdown 和表情。",
+		details: [
+			"留言编辑预览在进入页面前过滤危险 HTML，覆盖管理员编辑原始留言时的自动预览。",
+			"为客户端用户列表、最近留言挂件补充安全渲染；昵称和标签作为文字显示，拒绝危险链接。",
+			"补丁随锁文件安装，发布检查会核对补丁与入口，避免重装依赖后丢失保护。",
+			"本地模拟验证恶意留言、正常 Markdown 和表情；不发送测试留言或邮件，其他依赖告警继续单独处理。",
+		],
+		tags: ["留言", "安全", "维护"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-07",
 		version: "v1.0.2",
 		displayDate: "2026 年 12 月 7 日",
 		kind: "维护与备份",

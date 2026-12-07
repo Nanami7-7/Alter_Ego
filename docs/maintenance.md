@@ -8,7 +8,7 @@
 
 | 命令 | 用途 |
 | --- | --- |
-| `pnpm release:check` | 门禁测试 → Astro 检查 → TypeScript 检查 → 完整构建 → 私有路径与本地资源检查 → SHA-256 文件清单；任何阶段失败返回非零 |
+| `pnpm release:check` | 门禁测试 → Waline 补丁检查 → Astro 检查 → TypeScript 检查 → 完整构建 → 私有路径与本地资源检查 → SHA-256 文件清单；任何阶段失败返回非零 |
 | `pnpm release:assets` | 检查现有 dist，不重新构建；修改源码后须先完整检查 |
 | `pnpm release:online --base http://121.37.223.223` | 只读线上冒烟：8 个页面、视频 Range、留言读取、状态 JSON 和私有路径拒绝；记录 HTML 是否与本机一致，但不强制一致 |
 | `pnpm release:online --base http://121.37.223.223 --match-build` | 发布同一份 dist 后使用；除冒烟外，要求 8 个页面逐字节匹配本机构建清单 |
@@ -55,3 +55,6 @@
 保留的警告：未被当前 HTML 引用的旧文章模板 CSS 有 12 处资源引用缺失（包含重复引用）；当前可达资源检查通过。未来启用对应文章模板前需补齐素材。依赖审计非零已独立记录，尚未修复。没有执行真实邮件、新留言、完整动画交互或正式域名验收。
 
 本轮仅维护工具与文档，站点版本保留 v1.0.2；4K 开屏与相册原始文件未改动。Git 提交维护改动后，报告中的旧提交号加 workingTreeDirty=true 仍如实代表测试时的工作区，不改写历史报告。
+
+
+v1.0.3 已增加 `pnpm security:verify`（完整入口/CI 自动执行）及 `pnpm security:waline`（需 Playwright 的本地模拟浏览器回归）。后者不发送真实留言或邮件；浏览器依赖与补丁入口限制见 `docs/waline-security.md`。新依赖审计仍返回非零，不代表本轮针对性的补丁丢失，原包版本告警和未处理项继续跟踪。

@@ -2,7 +2,7 @@
 
 ## 个人站点版本
 
-本站独立维护版本号，显示配置为 `src/config/siteConfig.ts` 的 `blogVersion`。本轮版本为 **Nanami v1.0.2**，站点名称仍为「Alter Ego」。
+本站独立维护版本号，显示配置为 `src/config/siteConfig.ts` 的 `blogVersion`。当前版本为 **Nanami v1.0.3**，站点名称仍为「Alter Ego」。
 
 采用 `MAJOR.MINOR.PATCH`：大范围架构或不兼容变更升主版本；一组新功能升次版本；修复、性能与兼容维护升补丁版本。文案和小内容调整可仅追加日志，不必每次升版本。
 
