@@ -196,6 +196,8 @@ def snapshots(root, kind):
 
 
 def prune(root, kind, keep):
+    if keep < 1:
+        raise ValueError("Retention must keep at least one snapshot")
     for old in snapshots(root, kind)[:-keep]:
         if old.parent != root or old.resolve() != old:
             raise ValueError("Unexpected retention target")
@@ -241,9 +243,39 @@ def make_snapshot(root, site, database, kind, config_files=CONFIG_FILES, config_
         raise
 
 
+def health_report(root):
+    warnings = []
+    ages = {}
+    for kind, limit in (("daily", 48), ("full", 216)):
+        available = snapshots(root, kind)
+        if not available:
+            warnings.append(kind + " snapshot is missing")
+            continue
+        stamp = datetime.strptime(available[-1].name.split("-", 1)[1], "%Y%m%dT%H%M%S%fZ").replace(tzinfo=timezone.utc)
+        hours = (datetime.now(timezone.utc) - stamp).total_seconds() / 3600
+        ages[kind] = round(hours, 2)
+        if hours > limit or hours < -0.25:
+            warnings.append(kind + " snapshot is stale or has a future timestamp")
+    last_file = root / "last-run.json"
+    last = json.loads(last_file.read_text()) if last_file.is_file() else None
+    if not last or not last.get("ok"):
+        warnings.append("latest backup run failed or has not been recorded")
+    return {"ok": not warnings, "checkedAt": datetime.now(timezone.utc).isoformat(),
+            "ageHours": ages, "warnings": warnings, "lastRun": last}
+
+
+def record_run(root, report):
+    root = private_root(root)
+    target = root / "last-run.json"
+    staging = root / ".last-run.pending"
+    staging.write_text(json.dumps({"at": datetime.now(timezone.utc).isoformat(), **report}) + "\n")
+    staging.chmod(0o600)
+    os.replace(staging, target)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("snapshot", "verify", "restore-test", "latest-small", "status"))
+    parser.add_argument("command", choices=("snapshot", "verify", "restore-test", "latest-small", "latest-full", "status", "health"))
     parser.add_argument("archive", nargs="?")
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--scheduled", action="store_true")
@@ -258,15 +290,23 @@ def main():
         raise ValueError("This operation requires the server administrator")
     os.umask(0o077)
     root = private_root(ROOT)
-    if args.command == "latest-small":
-        available = snapshots(root, "daily")
+    if args.command in ("latest-small", "latest-full"):
+        available = snapshots(root, "full" if args.command == "latest-full" else "daily")
         if not available:
             raise ValueError("No verified daily snapshot exists")
         print(available[-1] / "snapshot.tar.gz")
         return
+    if args.command == "health":
+        report = health_report(root)
+        print(json.dumps(report))
+        if not report["ok"]:
+            sys.exit(1)
+        return
     if args.command == "status":
-        print(json.dumps({kind: [{"name": p.name, "bytes": (p / "snapshot.tar.gz").stat().st_size}
-                                for p in snapshots(root, kind)] for kind in ("daily", "full")}, indent=2))
+        status = {kind: [{"name": p.name, "bytes": (p / "snapshot.tar.gz").stat().st_size}
+                         for p in snapshots(root, kind)] for kind in ("daily", "full")}
+        status["health"] = health_report(root)
+        print(json.dumps(status, indent=2))
         return
     if args.command == "restore-test":
         if not args.archive:
@@ -282,6 +322,7 @@ def main():
             reports.append(make_snapshot(root, SITE, DATABASE, "full"))
         prune(root, "daily", 14)
         prune(root, "full", 4)
+        record_run(root, {"ok": True, "kinds": [report["kind"] for report in reports]})
         print(json.dumps({"ok": True, "snapshots": reports}))
 
 
@@ -289,5 +330,10 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as error:
+        if len(sys.argv) > 1 and sys.argv[1] == "snapshot" and os.geteuid() == 0:
+            try:
+                record_run(ROOT, {"ok": False, "errorType": type(error).__name__})
+            except Exception:
+                pass
         print("Backup failed: " + str(error), file=sys.stderr)
         sys.exit(1)

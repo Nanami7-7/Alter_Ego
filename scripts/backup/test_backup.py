@@ -100,5 +100,18 @@ class BackupTests(unittest.TestCase):
         self.assertEqual(b.snapshots(self.backups,'daily'), latest)
         self.assertEqual(len(b.snapshots(self.backups,'full')),1)
 
+    def test_health_missing_then_healthy_then_failed(self):
+        self.assertFalse(b.health_report(self.backups)["ok"])
+        self.snapshot(); self.snapshot("full")
+        b.record_run(self.backups, {"ok": True})
+        self.assertTrue(b.health_report(self.backups)["ok"])
+        b.record_run(self.backups, {"ok": False})
+        self.assertFalse(b.health_report(self.backups)["ok"])
+
+    def test_zero_retention_refused(self):
+        self.snapshot()
+        with self.assertRaises(ValueError): b.prune(self.backups, "daily", 0)
+        self.assertEqual(len(b.snapshots(self.backups, "daily")), 1)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
