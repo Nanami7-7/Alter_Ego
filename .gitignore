@@ -81,3 +81,12 @@ Firefly-master/
 # Keep the reproducible comment-service setup; generated Waline data stays ignored.
 !scripts/waline/
 !scripts/waline/**
+
+# Reproducible display previews; source images stay versioned.
+public/assets/previews/
+
+# Encrypted private album inputs are local to the site owner.
+/private-gallery/
+
+# Local video masters; runtime assets live in src/assets/home-intro/.
+/media-source/

@@ -1,20 +1,28 @@
-const clipDirectory = "/assets/images/home-truncated/";
+import floralVideo4k from "@/assets/home-intro/floral-playback-4k.webm?url";
+import floralVideo720p from "@/assets/home-intro/floral-petals-clean.webm?url";
 
 export function playPetalAnimation(video, { signal, onComplete }) {
 	const layer = video.parentElement;
+	const preloaded = window.__floralPreload;
+	if (preloaded) {
+		// Reuse the same media element and its buffer, including Astro's scoped attributes.
+		for (const {name, value} of video.attributes) {
+			if (name !== "preload") preloaded.setAttribute(name, value);
+		}
+		video.replaceWith(preloaded);
+		video = preloaded;
+		delete window.__floralPreload;
+	}
 	const enter = layer.querySelector("[data-floral-enter]");
 	const volume = layer.querySelector("[data-floral-volume]");
 	const level = layer.querySelector("[data-floral-level]");
 	const skip = layer.querySelector("[data-skip-petals]");
 	let starting = false;
-	let timeout;
+	const lightweight = new URLSearchParams(location.search).get("quality") === "720p";
+	const startOffset = lightweight ? 0 : 3.2;
 	let frame;
-	const resetTimeout = () => {
-		clearTimeout(timeout);
-		if (starting) timeout = setTimeout(onComplete, 15000);
-	};
 	function reveal(time) {
-		if (time >= 317 / 30) layer.dataset.reveal = "";
+		if (time + startOffset >= 317 / 30) layer.dataset.reveal = "";
 	}
 	function onFrame(_, metadata) {
 		reveal(metadata.mediaTime);
@@ -40,7 +48,6 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	enter.addEventListener("click", async () => {
 		if (starting) return;
 		starting = true;
-		resetTimeout();
 		try {
 			await video.play();
 			if (signal.aborted) return;
@@ -50,25 +57,46 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			if (video.requestVideoFrameCallback) frame = video.requestVideoFrameCallback(onFrame);
 		} catch {
 			starting = false;
-			clearTimeout(timeout);
 		}
 	}, { signal });
-	video.addEventListener("timeupdate", () => { reveal(video.currentTime); resetTimeout(); }, { signal });
+	video.addEventListener("timeupdate", () => reveal(video.currentTime), { signal });
 	video.addEventListener("ended", onComplete, { signal });
 	video.addEventListener("error", onComplete, { signal });
 	signal.addEventListener("abort", () => {
-		clearTimeout(timeout);
 		if (frame !== undefined) video.cancelVideoFrameCallback(frame);
 		video.pause();
 		video.removeAttribute("src");
 		video.load();
+		enter.disabled = false;
+		delete layer.dataset.bufferPercent;
 		delete layer.dataset.playing;
 		delete layer.dataset.reveal;
 	}, { once: true });
-	video.preload = "metadata";
-	const force4k = new URLSearchParams(location.search).get("quality") === "4k";
-	const largeDisplay = Math.max(innerWidth, innerHeight) * devicePixelRatio > 1920;
-	const highResolution = force4k || (largeDisplay && !navigator.connection?.saveData);
-	const filename = highResolution ? "floral-petals-4k.webm" : "floral-petals-clean.webm";
-	video.src = `${clipDirectory}${filename}#t=3.2`;
+	enter.disabled = true;
+	const start = lightweight ? 3.2 : 0;
+	function checkBuffer() {
+		if (!enter.disabled) return;
+		let ahead = 0;
+		for (let i = 0; i < video.buffered.length; i++) {
+			if (video.buffered.start(i) <= start + 0.1 && video.buffered.end(i) > start) {
+				ahead = video.buffered.end(i) - start;
+				break;
+			}
+		}
+		if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA && (ahead >= 0.75 || video.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA)) {
+			enter.disabled = false;
+			delete layer.dataset.bufferPercent;
+		} else {
+			layer.dataset.bufferPercent = `${Math.min(99, Math.floor(ahead / 0.75 * 100))}%`;
+		}
+	}
+	for (const event of ["loadeddata", "canplay", "canplaythrough", "progress", "seeked"]) {
+		video.addEventListener(event, checkBuffer, { signal });
+	}
+	if (!preloaded) {
+		video.preload = "auto";
+		video.src = lightweight ? `${floralVideo720p}#t=3.2` : floralVideo4k;
+	}
+	if (video.error) onComplete();
+	else checkBuffer();
 }

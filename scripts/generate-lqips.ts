@@ -1,6 +1,7 @@
 // LQIP 方案来源: https://blog.cosine.ren/post/astro-lqip-implementation
 
 import sharp from "sharp";
+import { assertPrivateGalleryOutsidePublic } from "../src/utils/assert-private-gallery";
 import { glob } from "glob";
 import fs from "fs/promises";
 import path from "path";
@@ -12,6 +13,7 @@ const OUTPUT_FILE = "src/constants/lqips.json";
 const IGNORE_DIRS = [
 	"public/favicon/**",
 	"public/pio/**",
+	"public/assets/previews/**",
 	"public/assets/images/effects/**",
 	"public/assets/music/**",
 ];
@@ -65,6 +67,7 @@ function filePathToKey(filePath: string): string {
 }
 
 async function main() {
+	assertPrivateGalleryOutsidePublic(PUBLIC_DIR);
 	// 读取已有的 lqips.json
 	let existingLqips: LqipMap = {};
 	try {

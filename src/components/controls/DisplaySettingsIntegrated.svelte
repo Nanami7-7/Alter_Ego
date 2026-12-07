@@ -97,7 +97,12 @@ const nationalDayWallpaperPreviews: Record<string, string> = {
 		"/assets/images/wallpaper/thumbs/homepage-anniversary-mobile.webp",
 };
 
+import mobileWallpaperPreviews from "@/constants/mobile-wallpaper-previews.json";
+const originalMobileFiles = new Map(Object.entries(mobileWallpaperPreviews).map(([file, preview]) => [preview, file]));
+
 function getWallpaperPreview(src: string): string {
+	const mobileFile = originalMobileFiles.get(src);
+	if (mobileFile) src = illustrationWallpaperPath + mobileFile;
 	if (nationalDayWallpaperPreviews[src]) {
 		return nationalDayWallpaperPreviews[src];
 	}

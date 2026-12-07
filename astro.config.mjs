@@ -26,6 +26,7 @@ import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 import { expressiveCodeConfig, fontConfig, fontsList, plantumlConfig, siteConfig } from "./src/config";
+import { assertPrivateGalleryOutsidePublic } from "./src/utils/assert-private-gallery";
 import { collectUsedFontCssVars } from "./src/utils/fontHelper";
 import I18nKey from "./src/i18n/i18nKey";
 import { i18n } from "./src/i18n/translation";
@@ -95,6 +96,16 @@ export default defineConfig({
 
 	integrations: [
 		{
+			name: "private-gallery-public-directory-check",
+			hooks: {
+				"astro:config:setup": ({ command, config }) => {
+					if (command === "dev" || command === "build") {
+						assertPrivateGalleryOutsidePublic(fileURLToPath(config.publicDir));
+					}
+				},
+			},
+		},
+		{
 			name: "theme-hydration",
 			hooks: {
 				"astro:config:setup": ({ addClientDirective }) => {
@@ -120,7 +131,8 @@ export default defineConfig({
 			],
 			smoothScrolling: false,
 			cache: true,
-			preload: true,
+			// Avoid fetching the initial HTML twice on slow connections. Visited pages still use the Swup cache.
+			preload: false,
 			accessibility: true,
 			// The portfolio is a deliberately full-bleed layout and does not use the
 			// standard MainGridLayout Swup containers. Crossing this layout boundary

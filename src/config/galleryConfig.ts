@@ -1,6 +1,6 @@
 import type { GalleryConfig } from "@/types/galleryConfig";
 
-// Add album metadata here and images under public/gallery/<album-id>/.
+// Public images go in public/gallery/<album-id>/. Store encrypted private PNGs in private-gallery/<album-id>/.
 export const galleryConfig: GalleryConfig = {
 	albums: [
 		{

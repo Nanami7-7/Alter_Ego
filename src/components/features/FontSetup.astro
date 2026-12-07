@@ -2,6 +2,7 @@
 import { Font } from "astro:assets";
 import { fontConfig } from "@/config";
 import { collectUsedFontCssVars } from "@/utils/fontHelper";
+import { url } from "@/utils/url-utils";
 import "lxgw-wenkai-screen-webfont/lxgwwenkaiscreen.css";
 
 const allCssVars = fontConfig.enable
@@ -17,8 +18,13 @@ const selectedIds: string[] =
 
 const SYSTEM_FONT_STACK =
 	"system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
-const WENKAI_FONT_STACK =
-	'"LXGW WenKai Screen", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif';
+const WENKAI_FALLBACK_STACK =
+	'-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif';
+
+const WENKAI_FONT_STACK = `"LXGW WenKai Screen", ${WENKAI_FALLBACK_STACK}`;
+const deferredWenkaiPaths = [url("/about/"), url("/gallery/")].map((path) =>
+	path.replace(/\/$/, ""),
+);
 
 const selectedFontVars = selectedIds.filter((v) => v !== "system");
 const bodyFontFamily =
@@ -39,12 +45,28 @@ const navbarTitleFontVar = fontConfig.enable
 	: "";
 ---
 
-<script is:inline>
+<script is:inline define:vars={{ deferredWenkaiPaths }}>
 	(() => {
 		const storageKey = "firefly-font-mode";
 		const savedMode = localStorage.getItem(storageKey);
 		const mode = savedMode === "original" ? "original" : "wenkai";
-		document.documentElement.dataset.fontMode = mode;
+		const root = document.documentElement;
+		root.dataset.fontMode = mode;
+
+		if (
+			mode !== "wenkai" ||
+			root.dataset.siteTheme !== "aemeath" ||
+			!deferredWenkaiPaths.includes(location.pathname.replace(/\/$/, "")) ||
+			document.readyState === "complete"
+		) return;
+
+		// Let the main content paint before webfonts compete for bandwidth.
+		root.dataset.wenkaiDeferred = "";
+		window.addEventListener("load", () => {
+			requestAnimationFrame(() => requestAnimationFrame(() => {
+				delete root.dataset.wenkaiDeferred;
+			}));
+		}, { once: true });
 	})();
 </script>
 
@@ -66,6 +88,10 @@ const navbarTitleFontVar = fontConfig.enable
 			--font-banner-subtitle: var(--font-lxgw-wenkai);
 			--font-navbar-title: var(--font-lxgw-wenkai);
 			--font-sans: var(--font-lxgw-wenkai);
+		}
+
+		:root[data-wenkai-deferred] {
+			--font-lxgw-wenkai: ${WENKAI_FALLBACK_STACK};
 		}
 
 		:root[data-font-mode="original"] {

@@ -1,3 +1,5 @@
+import mobileWallpaperPreviews from "../constants/mobile-wallpaper-previews.json";
+import { mobileIllustrationFiles } from "./mobileIllustrationFiles";
 import type { BackgroundWallpaperConfig } from "@/types/backgroundWallpaper";
 
 export const homepageWallpaper = "/assets/images/wallpaper/homepage-anniversary-fireworks-20260930.webp";
@@ -62,20 +64,9 @@ const desktopIllustrationWallpapers = [
 	"Yangyang1.avif",
 ].map((file) => `${illustrationWallpaperPath}${file}`);
 
-const mobileIllustrationWallpapers = [
-	"Aemeath1.webp",
-	"Aemeath2.avif",
-	"Bird1.avif",
-	"Carlotta6.avif",
-	"Carlotta8.avif",
-	"Denia4.avif",
-	"Hiyuki1.avif",
-	"IUNO3.avif",
-	"IUNO4.jpg",
-	"Phrolova4.avif",
-	"Shorekeeper1.avif",
-	"Shu1.avif",
-].map((file) => `${illustrationWallpaperPath}${file}`);
+const mobileIllustrationWallpapers = mobileIllustrationFiles.map((file) =>
+	(mobileWallpaperPreviews as Record<string, string>)[file] ?? `${illustrationWallpaperPath}${file}`,
+);
 
 export const backgroundWallpaper: BackgroundWallpaperConfig = {
 	// 壁纸模式："banner" 横幅壁纸，"fullscreen" 全屏壁纸，"overlay" 全屏透明，"none" 纯色背景无壁纸

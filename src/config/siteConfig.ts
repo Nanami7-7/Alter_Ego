@@ -3,7 +3,7 @@ import type { SiteConfig } from "@/types/siteConfig";
 // 定义站点语言
 // 语言代码，例如：'zh_CN', 'zh_TW', 'en', 'ja', 'ru'。
 const SITE_LANG = "zh_CN";
-const SITE_TITLE = "世说新语";
+const SITE_TITLE = "「Alter Ego」";
 
 export const siteConfig: SiteConfig = {
 	// 站点标题
@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "零落成泥碾作尘，只有香如故",
 
 	// 博客版本
-	blogVersion: "Nanami v1.0",
+	blogVersion: "Nanami v1.0.1",
 
 	// Aemeath 主题版本
 	themeVersion: "V4.3.0",

@@ -19,7 +19,7 @@ const github = links.find((link) => /github/i.test(link.name));
 const resolveUrl = (href: string) => /^(?:https?:|mailto:|tel:|#)/.test(href) ? href : url(href);
 const navigation = [
 	{ name: "个人资料", url: "/about/", icon: "material-symbols:person-outline-rounded", active: true },
-	{ name: "博客日志", url: "/changelog/", icon: "material-symbols:history-rounded", active: false },
+	{ name: "博客日志", url: "/blog-changelog/", icon: "material-symbols:history-rounded", active: false },
 	{ name: "实用链接", url: "/friends/", icon: "material-symbols:link-rounded", active: false },
 	{ name: "朋友圈", url: "/moments/", icon: "material-symbols:rss-feed-rounded", active: false },
 ];
@@ -97,9 +97,9 @@ const foundations = [
 				</section>}
 				<AboutServerMetrics />
 				<section class="about-panel about-history card-base" aria-labelledby="milestones-title">
-					<header class="about-panel-header"><h2 id="milestones-title"><Icon is:inline name="material-symbols:history-rounded" aria-hidden="true" />魔改日记</h2><a class="about-text-link" href={url("/changelog/")}>完整记录<Icon is:inline name="material-symbols:arrow-right-alt-rounded" aria-hidden="true" /></a></header>
+					<header class="about-panel-header"><h2 id="milestones-title"><Icon is:inline name="material-symbols:history-rounded" aria-hidden="true" />魔改日记</h2><a class="about-text-link" href={url("/blog-changelog/")}>完整记录<Icon is:inline name="material-symbols:arrow-right-alt-rounded" aria-hidden="true" /></a></header>
 					<p class="about-copy">从博客开始搭建，记下每一次慢慢变好的过程。</p>
-					<ol class="about-timeline">{aboutConfig.milestones.map((milestone) => <li><span class="about-timeline-track" aria-hidden="true"><span class="about-timeline-dot"></span></span><a class="about-timeline-card" href={url("/changelog/")}><span class="about-timeline-heading"><time datetime={milestone.date.replace(".", "-")}>{milestone.date}</time><strong>{milestone.title}</strong></span><span class="about-timeline-summary">{milestone.description}</span></a></li>)}</ol>
+					<ol class="about-timeline">{aboutConfig.milestones.map((milestone) => <li><span class="about-timeline-track" aria-hidden="true"><span class="about-timeline-dot"></span></span><a class="about-timeline-card" href={url("/blog-changelog/")}><span class="about-timeline-heading"><time datetime={milestone.date.replace(".", "-")}>{milestone.date}</time><strong>{milestone.title}</strong></span><span class="about-timeline-summary">{milestone.description}</span></a></li>)}</ol>
 				</section>
 			</aside>
 		</div>

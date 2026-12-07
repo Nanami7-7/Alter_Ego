@@ -32,3 +32,7 @@ Use Conventional Commits, matching the current history: `feat: ...`, `fix: ...`,
 ## Security & Configuration Tips
 
 Do not commit secrets, tokens, or service keys in config files. Keep deployment-specific settings in the target platform environment, and review generated files such as `dist`, `src/constants/lqips.json`, and `src/constants/icons.ts` before committing them.
+
+## Optimization Release Bookkeeping
+
+After each completed optimization, review and commit the related changes to Git, bump the personal site version in `siteConfig.blogVersion` when appropriate, and add an accurate dated entry to `src/data/blog-changelog.ts`. Keep the upstream theme version separate. Update the site-facing update links and TODO status when affected. Run the required checks before publishing; never include secrets, private album inputs, local video masters, or deployment artifacts.

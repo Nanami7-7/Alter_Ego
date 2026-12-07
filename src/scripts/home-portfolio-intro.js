@@ -448,7 +448,7 @@ import { playPetalAnimation } from "./home-petal-animation.js";
 		window.addEventListener("keydown", (event) => {
 			if (event.key === "Escape") finish();
 			if (event.key === "Tab") {
-				const buttons = [...intro.querySelectorAll(".home-portfolio-intro__petals :is(button,input)")].filter(button => !button.hidden);
+				const buttons = [...intro.querySelectorAll(".home-portfolio-intro__petals :is(button,input)")].filter(button => !button.hidden && !button.disabled);
 				const current = buttons.indexOf(document.activeElement);
 				const next = current < 0 ? (event.shiftKey ? buttons.length - 1 : 0) : (current + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
 				event.preventDefault();
@@ -469,7 +469,8 @@ import { playPetalAnimation } from "./home-petal-animation.js";
 			return;
 		}
 
-		if (!force && getIntroVariant() === "petals") {
+		if (getIntroVariant() === null || getIntroVariant() === "petals") {
+			if (markSeen && !isIntroPreview()) markIntroSeen();
 			playPetalsPreview(intro);
 			return;
 		}

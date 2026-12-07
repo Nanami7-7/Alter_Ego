@@ -51,7 +51,7 @@ p.write_text('\n'.join([
     'SQLITE_PATH=/var/lib/nanami-waline',
     'SQLITE_DB=waline',
     'JWT_TOKEN=' + secrets.token_urlsafe(48),
-    'SITE_NAME=世说新语',
+    'SITE_NAME=「Alter Ego」',
     'SITE_URL=http://121.37.223.223',
     'SERVER_URL=/waline',
     'SECURE_DOMAINS=121.37.223.223,nanami7-7.cn,www.nanami7-7.cn,127.0.0.1,localhost',

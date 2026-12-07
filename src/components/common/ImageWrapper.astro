@@ -1,4 +1,5 @@
 ---
+import { getImagePreview } from "@/utils/image-preview-utils";
 import { Image, Picture } from "astro:assets";
 import * as path from "node:path";
 import type { ImageMetadata } from "astro";
@@ -91,7 +92,8 @@ const imageStyle = `object-position: ${position}`;
 
 // 检查是否需要添加 referrerpolicy（仅对非本地图片）
 const fullSrc = isPublic ? url(src) : src;
-const imageSrc = isPublic ? url(src) : src;
+const preview = getImagePreview(isPublic ? url(src) : src);
+const imageSrc = preview.src;
 const referrerPolicy =
 	!isLocal && shouldAddNoReferrer(fullSrc) ? "no-referrer" : undefined;
 
@@ -137,5 +139,5 @@ const lqipProps = isLocal
             {...responsiveProps}
         />
     )}
-    {!isLocal && <img src={defer ? undefined : imageSrc} data-src={defer ? imageSrc : undefined} alt={alt || ""} class={imageClass} style={imageStyle} loading={loading} fetchpriority={fetchpriority} referrerpolicy={referrerPolicy} decoding="async" />}
+    {!isLocal && <img src={defer ? undefined : imageSrc} data-src={defer ? imageSrc : undefined} width={preview.width} height={preview.height} alt={alt || ""} class={imageClass} style={imageStyle} loading={loading} fetchpriority={fetchpriority} referrerpolicy={referrerPolicy} decoding="async" />}
 </div>

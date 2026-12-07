@@ -61,3 +61,14 @@ export function getAlbumCover(album: GalleryAlbum, photos: string[]): string {
 	const coverFile = photos.find((p) => /\/cover\./i.test(p));
 	return coverFile || photos[0] || "";
 }
+
+// Private originals are kept outside public/ and the generated preview manifest.
+export function privatePhotoFiles(albumId: string): string[] {
+	const dir = path.resolve("private-gallery", albumId);
+	if (!fs.existsSync(dir)) return [];
+	return fs
+		.readdirSync(dir)
+		.filter((name) => name.endsWith(".png.enc"))
+		.sort()
+		.map((name) => path.join(dir, name));
+}

@@ -39,7 +39,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => ({
 			name: "关于",
 			url: "#",
 			icon: "material-symbols:info-rounded",
-			children: [LinkPresets.About, LinkPresets.Rss],
+			children: [LinkPresets.About, LinkPresets.BlogChangelog, LinkPresets.Rss],
 		},
 	],
 });

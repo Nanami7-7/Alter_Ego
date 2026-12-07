@@ -2,6 +2,7 @@
 import Live2DWidget from "@components/features/Live2DWidget.astro";
 
 import SpineModel from "@components/features/SpineModel.astro";
+import { spineModelConfig } from "@/config/pioConfig";
 import Footer from "@components/layout/Footer.astro";
 import Navbar from "@components/layout/Navbar.astro";
 import SideBar from "@components/layout/SideBar.astro";
@@ -412,14 +413,14 @@ const hasMultipleImages =
 		(() => {
 			const variant = new URLSearchParams(window.location.search).get("intro");
 			const preview = variant === "night-door" || variant === "petals";
-			if (preview) {
+			if (preview || variant === null) {
 				const root = document.documentElement;
-				root.classList.add(variant === "petals" ? "home-intro-petals-preview" : "home-intro-door-preview");
+				root.classList.add(variant !== "night-door" ? "home-intro-petals-preview" : "home-intro-door-preview");
 				const dismissBoot = () => {
 					if (!document.getElementById("home-portfolio-intro")?.classList.contains("home-portfolio-intro--boot")) return;
 					root.classList.add("home-intro-preview-expired", "home-portfolio-intro-disabled");
 				};
-				if (variant === "petals") {
+				if (variant !== "night-door") {
 					document.addEventListener("click", (event) => {
 						if (event.target instanceof Element && event.target.closest("[data-skip-petals]")) dismissBoot();
 					});
@@ -427,7 +428,7 @@ const hasMultipleImages =
 						if (event.key === "Escape") dismissBoot();
 					});
 				}
-				window.setTimeout(dismissBoot, variant === "petals" ? 5000 : 2200);
+				if (variant === "night-door") window.setTimeout(dismissBoot, 2200);
 			}
 			try {
 				if (window.localStorage.getItem("rainzt.home-portfolio-intro-enabled.v1") === "0") {
@@ -920,7 +921,7 @@ const hasMultipleImages =
             </div>
         </div>
 
-        <SpineModel></SpineModel>
+        {spineModelConfig.enable && <SpineModel />}
         {live2dWidgetConfig.enable && <Live2DWidget config={live2dWidgetConfig} />}
     </div>
 </div>

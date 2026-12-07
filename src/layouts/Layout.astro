@@ -1,4 +1,6 @@
 ---
+import floralVideo4k from "@/assets/home-intro/floral-playback-4k.webm?url";
+import floralVideo720p from "@/assets/home-intro/floral-petals-clean.webm?url";
 import GoogleAnalytics from "@components/analytics/GoogleAnalytics.astro";
 import La51Analytics from "@components/analytics/La51Analytics.astro";
 import MicrosoftClarity from "@components/analytics/MicrosoftClarity.astro";
@@ -131,6 +133,22 @@ const canonicalUrl = new URL(
     <ThemeBootstrap
       pureStylesheets={pureStylesheets}
     />
+    {isHomePageCheck && <script is:inline define:vars={{ floralVideo4k, floralVideo720p }}>
+      (() => {
+        const params = new URLSearchParams(location.search);
+        const variant = params.get("intro");
+        if ((variant !== null && variant !== "petals") || document.documentElement.dataset.siteTheme === "pure" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        try {
+          if (localStorage.getItem("rainzt.home-portfolio-intro-enabled.v1") === "0" ||
+              (!variant && sessionStorage.getItem("rainzt.home-portfolio-intro-seen.v1") === "1")) return;
+        } catch { /* Storage is optional. */ }
+        const video = document.createElement("video");
+        video.preload = "auto";
+        video.playsInline = true;
+        video.src = params.get("quality") === "720p" ? `${floralVideo720p}#t=3.2` : floralVideo4k;
+        window.__floralPreload = video;
+      })();
+    </script>}
     {analyticsConfig?.googleAnalyticsId && (
             <GoogleAnalytics analyticsId={analyticsConfig.googleAnalyticsId} />
     )}

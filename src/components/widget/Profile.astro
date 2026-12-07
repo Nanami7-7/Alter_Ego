@@ -1,4 +1,5 @@
 ---
+import { getImagePreview } from "@/utils/image-preview-utils";
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import { showUmamiSiteStats } from "@/config/analyticsConfig";
@@ -10,6 +11,10 @@ interface Props {
 	style?: string;
 }
 
+const profileCoverPreviews = [
+	getImagePreview("/assets/images/profile-covers/profile-cover-01.webp").src,
+	getImagePreview("/assets/images/profile-covers/profile-cover-02.webp").src,
+];
 const { style } = Astro.props;
 const className = Astro.props.class;
 const socialLinks = [
@@ -22,7 +27,7 @@ const socialLinks = [
 ];
 ---
 
-<div class:list={["profile-card", "card-base", className]} style={style}>
+<div data-cover-previews={JSON.stringify(profileCoverPreviews)} class:list={["profile-card", "card-base", className]} style={style}>
 	<div class="profile-cover" aria-hidden="true"></div>
 	<a class="profile-avatar-link" href={url("/about/")} aria-label={`查看${profileConfig.name}的介绍`}>
 		<ImageWrapper
@@ -104,7 +109,7 @@ const socialLinks = [
 		height: 7.65rem;
 		background-image:
 			linear-gradient(to bottom, transparent 52%, var(--card-bg) 100%),
-			var(--profile-cover-image, url("/assets/images/profile-covers/profile-cover-01.webp"));
+			var(--profile-cover-image, none);
 		background-position: center, center top;
 		background-size: cover;
 	}
@@ -313,10 +318,9 @@ const socialLinks = [
 
 <script>
 	import { copyContact } from "@/utils/contact-clipboard";
-	const profileCoverImages = [
-		"/assets/images/profile-covers/profile-cover-01.webp",
-		"/assets/images/profile-covers/profile-cover-02.webp",
-	];
+	const profileCoverImages: string[] = JSON.parse(
+		document.querySelector<HTMLElement>("[data-cover-previews]")?.dataset.coverPreviews || "[]",
+	);
 	const coverWindow = window as Window & {
 		__fireflyProfileCover?: string;
 		__fireflyProfileCoverBound?: boolean;

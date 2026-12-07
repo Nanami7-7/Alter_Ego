@@ -1,8 +1,11 @@
 <!-- 修改下方引语和正文即可。两张名片的头像、标题和简介在文件末尾。 -->
 
-<blockquote class="about-quote">“俏也不争春，只把春来报”</blockquote>
+<blockquote class="about-quote">
+  <span class="about-quote-line">天高地迥，觉宇宙之无穷。</span>
+  <span class="about-quote-line">兴尽悲来，识盈虚之有数。</span>
+</blockquote>
 
-大家好，我是 <button type="button" class="about-card-trigger" popovertarget="about-person-card">Nanami</button>。我喜欢做些小项目，把用得顺手的工具和解决过的问题写下来。欢迎来到这个叫作 <button type="button" class="about-card-trigger about-card-trigger--site" popovertarget="about-site-card">世说新语</button> 的小空间。
+大家好，我是 <button type="button" class="about-card-trigger" popovertarget="about-person-card">Nanami</button>。我喜欢做些小项目，把用得顺手的工具和解决过的问题写下来。欢迎来到这个叫作 <button type="button" class="about-card-trigger about-card-trigger--site" popovertarget="about-site-card">「Alter Ego」</button> 的小空间。
 
 我习惯从一个小问题开始，试着用 <span class="about-tech about-tech--typescript">C/C++</span> 或手边的工具把它做成一个能用的东西。做完以后，再记录哪些办法有效、哪里走了弯路。
 
@@ -30,7 +33,7 @@
 <div id="about-site-card" class="about-inline-card about-inline-card--site" popover="auto">
   <img src="/favicon/xiaoai-avatar-192.png" alt="" width="48" height="48" loading="lazy" />
   <span>
-    <strong class="about-inline-card-title">世说新语</strong>
+    <strong class="about-inline-card-title">「Alter Ego」</strong>
     <span class="about-inline-card-role">个人博客 · nanami7-7.cn</span>
     <span>记录技术实践、工具心得和生活片段，欢迎来坐坐。</span>
   </span>

@@ -1,4 +1,5 @@
 ---
+import { getImagePreview } from "@/utils/image-preview-utils";
 import { Icon } from "astro-icon/components";
 import EncryptedContent from "@/components/features/EncryptedContent.astro";
 import PhotoCard from "@/components/pages/gallery/PhotoCard.astro";
@@ -6,8 +7,9 @@ import { galleryConfig, siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { getAlbumCover, scanAlbumPhotos } from "@/utils/gallery-utils";
+import { getAlbumCover, privatePhotoFiles, scanAlbumPhotos } from "@/utils/gallery-utils";
 import { getLqipProps } from "@/utils/lqip-utils";
+import { readPrivatePng } from "@/utils/private-gallery";
 import { url } from "@/utils/url-utils";
 
 // 检查页面是否启用
@@ -29,6 +31,8 @@ if (!albumMeta) {
 }
 
 const photos = scanAlbumPhotos(albumMeta.id);
+const embedded = albumMeta.password ? privatePhotoFiles(albumMeta.id).map(file => readPrivatePng(file, albumMeta.password!)) : [];
+const photoCount = photos.length + embedded.length;
 const cover = getAlbumCover(albumMeta, photos);
 const columnWidth = galleryConfig.columnWidth || 240;
 
@@ -45,7 +49,12 @@ const coverLqipProps = cover
       <div class="relative w-full aspect-[3/1] min-h-[200px] max-h-[360px] overflow-hidden">
         <div class="lqip-placeholder absolute inset-0 pointer-events-none" style={coverLqipProps.style} aria-hidden="true"></div>
         <img
-          src={cover}
+          src={getImagePreview(cover).src}
+				srcset={getImagePreview(cover).srcset}
+				sizes="(max-width: 767px) 100vw, 960px"
+				width={getImagePreview(cover).width}
+				height={getImagePreview(cover).height}
+				decoding="async"
           alt={albumMeta.name}
           class="w-full h-full object-cover opacity-0 transition-opacity duration-500 ease-out"
         />
@@ -83,7 +92,7 @@ const coverLqipProps = cover
             )}
             <span class="inline-flex items-center gap-1">
               <Icon is:inline name="material-symbols:photo-library" class="text-sm" />
-              {photos.length} {i18n(I18nKey.galleryPhotos)}
+              {photoCount} {i18n(I18nKey.galleryPhotos)}
             </span>
           </div>
           {albumMeta.tags && albumMeta.tags.length > 0 && (
@@ -122,7 +131,7 @@ const coverLqipProps = cover
               {albumMeta.location}
             </span>
           )}
-          <span>{photos.length} {i18n(I18nKey.galleryPhotos)}</span>
+          <span>{photoCount} {i18n(I18nKey.galleryPhotos)}</span>
         </div>
       </div>
     )}
@@ -131,13 +140,18 @@ const coverLqipProps = cover
   <!-- 瀑布流照片网格 -->
   <div class="w-full rounded-(--radius-large) overflow-hidden relative mt-4">
     <div class="card-base z-10 px-6 py-6 relative w-full">
-      {photos.length > 0 ? (
+      {photoCount > 0 ? (
         albumMeta.password ? (
           <EncryptedContent password={albumMeta.password} slug={albumMeta.id} hint={albumMeta.passwordHint}>
             <div
               class="gallery-masonry"
               style={`column-count: 2; column-gap: 0.75rem; --col-width: ${columnWidth}px;`}
             >
+              {embedded.map((src) => (
+                <button type="button" data-embedded-photo data-gallery-original data-fancybox={`gallery-${albumMeta.id}`} data-type="image" aria-label="查看原图" class="block w-full rounded-xl overflow-hidden mb-3">
+                  <img src={src} alt="私密相册插画" class="block w-full h-auto" />
+                </button>
+              ))}
               {photos.map((photo) => (
                 <PhotoCard src={photo} albumId={albumMeta.id} />
               ))}

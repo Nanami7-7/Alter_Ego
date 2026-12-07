@@ -1,4 +1,5 @@
 ---
+import { getImagePreview } from "@/utils/image-preview-utils";
 import { getLqipProps } from "@/utils/lqip-utils";
 
 interface Props {
@@ -8,25 +9,85 @@ interface Props {
 }
 
 const { src, albumId, alt = "" } = Astro.props;
-
-// LQIP 渐变占位
+const filename = src.split(/[?#]/, 1)[0].split("/").pop();
+const label = alt || filename || "图片";
+const preview = getImagePreview(src, 480);
 const lqipProps = getLqipProps(src, undefined, true);
+const sizes = "(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 320px";
 ---
 
-<div class="gallery-photo-card break-inside-avoid mb-3">
-  <div
+<gallery-photo-card class="gallery-photo-card block break-inside-avoid mb-3">
+  <button
+    type="button"
+    aria-label={label}
+    data-gallery-original
     data-fancybox={`gallery-${albumId}`}
-    data-src={src}
+    data-src={preview.src}
+    data-gallery-full-src={preview.src !== src ? src : undefined}
+    data-thumb-src={preview.src}
     data-type="image"
-    class="block rounded-xl overflow-hidden relative group cursor-pointer"
+    style={preview.width && preview.height ? `aspect-ratio: ${preview.width} / ${preview.height}` : undefined}
+    class="block w-full rounded-xl overflow-hidden relative group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--primary)"
   >
-    <div class="lqip-placeholder absolute inset-0 pointer-events-none" style={lqipProps.style} aria-hidden="true"></div>
+    <span class="lqip-placeholder absolute inset-0 pointer-events-none" style={lqipProps.style} aria-hidden="true"></span>
     <img
-      src={src}
+      data-preview-src={preview.src}
+      data-preview-srcset={preview.srcset}
+      sizes={sizes}
+      width={preview.width}
+      height={preview.height}
       alt={alt}
-      loading="lazy"
+      hidden
       decoding="async"
       class="w-full h-auto object-cover opacity-0 transition-all duration-500 ease-out group-hover:scale-105"
     />
-  </div>
-</div>
+    <noscript>
+      <img src={preview.src} srcset={preview.srcset} sizes={sizes} width={preview.width} height={preview.height} alt={alt} loading="lazy" decoding="async" class="w-full h-auto object-cover" />
+    </noscript>
+  </button>
+</gallery-photo-card>
+
+<script>
+  class GalleryPhotoCard extends HTMLElement {
+    private observer: IntersectionObserver | null = null;
+
+    connectedCallback() {
+      if (!this.querySelector("img[data-preview-src]")) return;
+      if (!("IntersectionObserver" in window)) {
+        this.loadPreview();
+        return;
+      }
+      this.observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) this.loadPreview();
+      }, { rootMargin: "350px 0px" });
+      this.observer.observe(this);
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+      this.observer = null;
+    }
+
+    private loadPreview() {
+      this.observer?.disconnect();
+      this.observer = null;
+      const image = this.querySelector<HTMLImageElement>("img[data-preview-src]");
+      if (!image?.dataset.previewSrc) return;
+      const finish = () => {
+        image.style.opacity = "1";
+        this.querySelector(".lqip-placeholder")?.classList.add("loaded");
+      };
+      image.addEventListener("load", finish, { once: true });
+      image.addEventListener("error", finish, { once: true });
+      image.hidden = false;
+      if (image.dataset.previewSrcset) image.srcset = image.dataset.previewSrcset;
+      image.src = image.dataset.previewSrc;
+      delete image.dataset.previewSrc;
+      delete image.dataset.previewSrcset;
+    }
+  }
+
+  if (!customElements.get("gallery-photo-card")) {
+    customElements.define("gallery-photo-card", GalleryPhotoCard);
+  }
+</script>

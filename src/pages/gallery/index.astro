@@ -5,7 +5,7 @@ import { galleryConfig, siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { getAlbumCover, scanAlbumPhotos } from "@/utils/gallery-utils";
+import { getAlbumCover, privatePhotoFiles, scanAlbumPhotos } from "@/utils/gallery-utils";
 
 // 检查页面是否启用
 if (!siteConfig.pages.gallery) {
@@ -19,10 +19,11 @@ const description = i18n(I18nKey.galleryDescription);
 const albums = galleryConfig.albums.map((album) => {
 	const photos = scanAlbumPhotos(album.id);
 	const cover = getAlbumCover(album, photos);
-	return { ...album, cover, photoCount: photos.length };
+	return { ...album, cover, photoCount: photos.length + (album.password ? privatePhotoFiles(album.id).length : 0) };
 });
 
 // 收集所有标签用于筛选
+const firstCover = albums.find((album) => album.cover)?.id;
 const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
 ---
 
@@ -97,6 +98,7 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
                 id={album.id}
                 name={album.name}
                 cover={album.cover}
+                priority={album.id === firstCover}
                 description={album.description}
                 date={album.date}
                 location={album.location}

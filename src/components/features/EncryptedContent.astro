@@ -71,6 +71,12 @@ const labels = {
   <div id="decrypted-content" class="hidden"></div>
 </div>
 
+<script>
+  import fallbackWorkerUrl from "../../scripts/album-decrypt-worker.ts?worker&url";
+  document.documentElement.dataset.albumDecryptWorker = fallbackWorkerUrl;
+  document.dispatchEvent(new Event("album-worker:ready"));
+</script>
+
 <script is:inline>
 (function() {
   var ITERATIONS = 100000;
@@ -93,6 +99,9 @@ const labels = {
 
   function showContent(html) {
     contentEl.innerHTML = html;
+    contentEl.querySelectorAll('[data-embedded-photo]').forEach(function(button) {
+      button.dataset.src = button.querySelector('img').src;
+    });
     contentEl.classList.remove('hidden');
     ui.classList.add('hidden');
     // Scripts injected via innerHTML are inert — re-create them so they execute
@@ -167,6 +176,21 @@ const labels = {
     combined.set(ciphertext);
     combined.set(authTag, ciphertext.length);
 
+    if (!window.crypto || !window.crypto.subtle) {
+      if (!document.documentElement.dataset.albumDecryptWorker) {
+        await new Promise(function(resolve) { document.addEventListener('album-worker:ready', resolve, { once: true }); });
+      }
+      return new Promise(function(resolve, reject) {
+        var worker = new Worker(document.documentElement.dataset.albumDecryptWorker);
+        worker.onmessage = function(event) {
+          worker.terminate();
+          if (!event.data.ok) return reject(new Error('Decryption failed'));
+          resolve(new TextDecoder().decode(event.data.bytes));
+        };
+        worker.onerror = function(error) { worker.terminate(); reject(error); };
+        worker.postMessage({ pwd: pwd, salt: salt, iv: iv, combined: combined });
+      });
+    }
     var enc = new TextEncoder();
     var keyMaterial = await crypto.subtle.importKey(
       'raw', enc.encode(pwd), 'PBKDF2', false, ['deriveBits', 'deriveKey']
