@@ -61,3 +61,8 @@ v1.0.3 已增加 `pnpm security:verify`（完整入口/CI 自动执行）及 `pn
 
 
 框架升级后可单独运行 `pnpm security:build`，检查 RSS 编码、合成 AVIF 与 Windows batch 参数转义；该检查已纳入 `pnpm release:check`。这不代替依赖审计，也不代表剩余 tar/旧主题扩展依赖已修复。详见 `docs/build-security.md`。
+
+
+## v1.0.5 依赖整理
+
+清理三项未直接使用的声明，并限定修正语言标签插件错误带入的旧文档主题依赖。锁文件包版本条目减少 69，audit 公告条目由 150 降至 149；保留 Workers 部署与分享图能力，未修改独立留言服务。细节见 [依赖整理说明](dependency-cleanup.md)。

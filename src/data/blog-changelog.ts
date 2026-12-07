@@ -25,6 +25,22 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-07",
+		version: "v1.0.5",
+		displayDate: "2026 年 12 月 7 日",
+		kind: "构建依赖整理",
+		title: "清理重复构建依赖与未使用的主题组件",
+		summary: "保留代码块语言标签，移除它误带入的旧文档主题依赖，减少安装与维护负担。",
+		details: [
+			"清理三项没有直接引用的编译器、Markdown 引擎与 WASM 运行时声明，实际需要的间接依赖仍由上游管理。",
+			"仅针对语言标签插件 1.1.0 移除未使用的 Starlight peer 声明，保留标签插件与现有页面功能。",
+			"构建回归加入语言标签渲染与旧主题依赖检查；4K 开屏、相册原图和留言功能保持现有配置。",
+			"这轮改善构建与依赖维护，不代表所有安全告警已修复，也不宣称页面下载量显著减少。",
+		],
+		tags: ["维护", "依赖"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-07",
 		version: "v1.0.4",
 		displayDate: "2026 年 12 月 7 日",
 		kind: "框架安全维护",
