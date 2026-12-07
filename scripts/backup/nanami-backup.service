@@ -1,0 +1,25 @@
+[Unit]
+Description=Verified backups for Alter Ego website and comments
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=root
+Environment=TZ=Asia/Shanghai
+ExecStart=/usr/bin/python3 /usr/local/lib/nanami-backup/backup.py snapshot --scheduled
+UMask=0077
+Nice=19
+IOSchedulingClass=idle
+CPUQuota=35%
+MemoryMax=256M
+TimeoutStartSec=1h
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/backups/nanami
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
