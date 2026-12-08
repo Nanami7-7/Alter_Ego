@@ -68,6 +68,22 @@ const mobileIllustrationWallpapers = mobileIllustrationFiles.map((file) =>
 	(mobileWallpaperPreviews as Record<string, string>)[file] ?? `${illustrationWallpaperPath}${file}`,
 );
 
+const mobileFullSources = new Map(
+	mobileIllustrationFiles.flatMap((file) => {
+		const preview = (mobileWallpaperPreviews as Record<string, string>)[file];
+		// Use a same-size AVIF copy for the one illustration with a JPEG source.
+		const fullFile = file === "IUNO4.jpg" ? "wallpaper/IUNO4.avif" : file;
+		return preview && /\.(avif|webp)$/i.test(fullFile)
+			? [[preview, `${illustrationWallpaperPath}${fullFile}`] as const]
+			: [];
+	}),
+);
+
+export function getIllustrationWallpaperOriginal(src: string): string | undefined {
+	if (src.startsWith(illustrationWallpaperPath) && /\.(avif|webp)$/i.test(src)) return src;
+	return mobileFullSources.get(src);
+}
+
 export const backgroundWallpaper: BackgroundWallpaperConfig = {
 	// 壁纸模式："banner" 横幅壁纸，"fullscreen" 全屏壁纸，"overlay" 全屏透明，"none" 纯色背景无壁纸
 	mode: "fullscreen",

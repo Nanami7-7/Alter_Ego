@@ -31,7 +31,6 @@ interface Props {
 	sizes?: string;
 	quality?: number;
 	plainImage?: boolean;
-	usePreview?: boolean;
 }
 
 const {
@@ -50,7 +49,6 @@ const {
 	sizes,
 	quality = getImageQuality(),
 	plainImage = false,
-	usePreview = true,
 } = Astro.props;
 
 const fallbackFormat = getFallbackFormat();
@@ -95,7 +93,7 @@ const imageStyle = `object-position: ${position}`;
 // 检查是否需要添加 referrerpolicy（仅对非本地图片）
 const fullSrc = isPublic ? url(src) : src;
 const preview = getImagePreview(isPublic ? url(src) : src);
-const imageSrc = usePreview ? preview.src : fullSrc;
+const imageSrc = preview.src;
 const referrerPolicy =
 	!isLocal && shouldAddNoReferrer(fullSrc) ? "no-referrer" : undefined;
 

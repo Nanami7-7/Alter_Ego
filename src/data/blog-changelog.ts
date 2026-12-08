@@ -25,6 +25,19 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.10",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "壁纸优化",
+		title: "首页壁纸先显示缩略图",
+		summary: "首张和自动轮播的壁纸先显示缩略图，再为当前壁纸加载插画目录里的高清图片。",
+		details: [
+			"固定壁纸时优先加载插画目录现有的 AVIF 或 WebP。切换壁纸、离开首页或切到后台时，停止已不需要的高清下载。",
+		],
+		tags: ["壁纸", "性能"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.9",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "壁纸优化",

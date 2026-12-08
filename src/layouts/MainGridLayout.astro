@@ -27,8 +27,7 @@ import {
 } from "@/config";
 import {
 	alternateHomepageWallpaper,
-	firstDesktopIllustration,
-	firstMobileIllustration,
+	getIllustrationWallpaperOriginal,
 	homepageWallpaper,
 	mobileHomepageWallpaper,
 } from "@/config/backgroundWallpaper";
@@ -42,6 +41,7 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import { getCategoryList, getTagList } from "@/utils/content-utils";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
+import { getImagePreview } from "@/utils/image-preview-utils";
 import { getImageQuality } from "@/utils/image-utils";
 import { getBackgroundImages, isHomePage } from "@/utils/layout-utils";
 import {
@@ -52,6 +52,7 @@ import {
 	getResponsiveSidebarConfig,
 	type ResponsiveSidebarConfig,
 } from "@/utils/responsive-utils";
+import { url } from "@/utils/url-utils";
 import Layout from "./Layout.astro";
 
 import "@/styles/markdown.css";
@@ -111,6 +112,11 @@ const getWallpaperPosition = (src: string) => {
 		? "center top"
 		: (backgroundWallpaper.fullscreen?.position ?? "center");
 };
+const getWallpaperOriginalUrl = (src: string) => {
+	const original = getIllustrationWallpaperOriginal(src);
+	if (!original || getImagePreview(url(src)).src === url(original)) return undefined;
+	return url(original);
+};
 const wallpaperFallbackVars = [
 	["normal-desktop", fallbackNormalDesktop],
 	["normal-mobile", fallbackNormalMobile],
@@ -119,7 +125,7 @@ const wallpaperFallbackVars = [
 ]
 	.map(
 		([device, src]) =>
-			`--wallpaper-fallback-${device}: var(--wallpaper-initial-${device}, ${src ? `url('${src}')` : "none"}); --wallpaper-fallback-${device}-position: ${src ? getWallpaperPosition(src) : "center"};`,
+			`--wallpaper-fallback-${device}: var(--wallpaper-initial-${device}, ${src ? `url('${getImagePreview(url(src)).src}')` : "none"}); --wallpaper-fallback-${device}-position: ${src ? getWallpaperPosition(src) : "center"};`,
 	)
 	.join(" ");
 const wallpaperOverlayVars = `--overlay-opacity: ${backgroundWallpaper.overlay?.opacity ?? 0.8}; --overlay-z-index: ${backgroundWallpaper.overlay?.zIndex ?? -1}; --overlay-blur: ${backgroundWallpaper.overlay?.blur ?? 0}px;`;
@@ -495,14 +501,13 @@ const hasMultipleImages =
          data-carousel-interval={bannerCarouselInterval}
          data-carousel-effect={bannerCarouselEffect}>
         {backgroundImages.mobile.map((src, index) => (
-            <div class:list={["slide-item block lg:hidden", index === 0 && "active"]} data-index={index} data-wallpaper-device="mobile" data-original-wallpaper={isNationalDayWallpaper(src) ? "true" : undefined}>
+            <div class:list={["slide-item block lg:hidden", index === 0 && "active"]} data-index={index} data-wallpaper-full-src={getWallpaperOriginalUrl(src)} data-wallpaper-device="mobile" data-original-wallpaper={isNationalDayWallpaper(src) ? "true" : undefined}>
                 <ImageWrapper
                     alt="Mobile background image of the blog"
                     class="object-cover h-full w-full"
                     src={src}
                     position={getWallpaperPosition(src)}
                     plainImage={isNationalDayWallpaper(src)}
-                    usePreview={src !== firstDesktopIllustration && src !== firstMobileIllustration}
                     widths={[640, 750, 1080]}
                     sizes="100vw"
                     loading={index === 0 ? "eager" : "lazy"}
@@ -513,7 +518,7 @@ const hasMultipleImages =
             </div>
         ))}
         {backgroundImages.desktop.map((src, index) => (
-            <div class:list={["slide-item hidden lg:block", index === 0 && "active"]} data-index={index} data-wallpaper-device="desktop" data-original-wallpaper={isNationalDayWallpaper(src) ? "true" : undefined}>
+            <div class:list={["slide-item hidden lg:block", index === 0 && "active"]} data-index={index} data-wallpaper-full-src={getWallpaperOriginalUrl(src)} data-wallpaper-device="desktop" data-original-wallpaper={isNationalDayWallpaper(src) ? "true" : undefined}>
                 <ImageWrapper
                     id="banner"
                     alt="Desktop background image of the blog"
@@ -521,7 +526,6 @@ const hasMultipleImages =
                     src={src}
                     position={getWallpaperPosition(src)}
                     plainImage={isNationalDayWallpaper(src)}
-                    usePreview={src !== firstDesktopIllustration && src !== firstMobileIllustration}
                     widths={[1280, 1920, 2560]}
                     sizes="100vw"
                     loading={index === 0 ? "eager" : "lazy"}

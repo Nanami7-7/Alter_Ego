@@ -2,8 +2,6 @@
 import { backgroundWallpaper } from "@/config";
 import {
 	alternateHomepageWallpaper,
-	firstDesktopIllustration,
-	firstMobileIllustration,
 	homepageWallpaper,
 	mobileHomepageWallpaper,
 } from "@/config/backgroundWallpaper";
@@ -19,7 +17,7 @@ const images = getBackgroundImages();
 // Match the URLs rendered by the slides, including when a saved choice is a preview.
 const previewSources = Object.fromEntries(
 	[...new Set([...images.desktop, ...images.mobile])]
-		.filter((src) => src.startsWith("/") && src !== firstDesktopIllustration && src !== firstMobileIllustration)
+		.filter((src) => src.startsWith("/"))
 		.map((src) => [src, getImagePreview(url(src)).src])
 		.filter(([src, preview]) => preview !== url(src)),
 );

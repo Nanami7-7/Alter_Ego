@@ -17,6 +17,8 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 	var FADE_MS = 800;
 	var transitioning = false;
 	var wallpaperWrapper = document.getElementById("wallpaper-wrapper");
+	var qualityTask = null;
+	var QUALITY_TIMEOUT_MS = 8000;
 
 	function syncOriginalWallpaperState(slide) {
 		if (!wallpaperWrapper) return;
@@ -309,18 +311,93 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		return img;
 	}
 
+	function cancelWallpaperQuality() {
+		if (!qualityTask) return;
+		qualityTask.controller.abort();
+		qualityTask.image?.remove();
+		if (qualityTask.objectUrl) URL.revokeObjectURL(qualityTask.objectUrl);
+		qualityTask = null;
+	}
+
+	function syncWallpaperQuality() {
+		var slides = getVisibleSlides();
+		var slide = slides[getCurrentIndex(slides)];
+		var source = slide?.dataset.wallpaperFullSrc;
+		var fixed = isFixedWallpaperSelected();
+		if (!source || !isWallpaperVisible()) {
+			cancelWallpaperQuality();
+			return;
+		}
+		if (qualityTask?.slide === slide && qualityTask.fixed === fixed)
+			return qualityTask.ready;
+		cancelWallpaperQuality();
+		var preview = loadSlideImage(slide);
+		if (!preview) return;
+
+		var controller = new AbortController();
+		var task = { slide, fixed, controller, image: null, objectUrl: null, ready: null };
+		qualityTask = task;
+		task.ready = (async () => {
+			var timeout;
+			try {
+				if (!fixed) {
+					await preview.decode().catch(() => {});
+					// Give the decoded thumbnail a paint before requesting the full image.
+					await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+				}
+				if (controller.signal.aborted || !isWallpaperVisible()) return;
+				if (!fixed) timeout = window.setTimeout(() => controller.abort(), QUALITY_TIMEOUT_MS);
+				var response = await fetch(source, {
+					signal: controller.signal,
+					priority: fixed ? "high" : "low",
+				});
+				if (!response.ok) return;
+				var blob = await response.blob();
+				if (controller.signal.aborted) return;
+				task.objectUrl = URL.createObjectURL(blob);
+				var image = new Image();
+				image.alt = "";
+				image.className = "wallpaper-full-image";
+				image.style.objectPosition = preview.style.objectPosition;
+				image.src = task.objectUrl;
+				await image.decode();
+				if (controller.signal.aborted || !isWallpaperVisible()) return;
+				task.image = image;
+				preview.after(image);
+				URL.revokeObjectURL(task.objectUrl);
+				task.objectUrl = null;
+			} catch {
+				// Keep the thumbnail visible if the full image is slow, invalid, or unavailable.
+			} finally {
+				window.clearTimeout(timeout);
+				if (task.objectUrl) URL.revokeObjectURL(task.objectUrl);
+				task.objectUrl = null;
+			}
+		})();
+		return task.ready;
+	}
+
 	if (wallpaperWrapper) {
-		new MutationObserver(() => {
-			if (!isWallpaperVisible()) {
+		var wasWallpaperVisible = isWallpaperVisible();
+		var visibilityObserver = new MutationObserver(() => {
+			var visible = isWallpaperVisible();
+			var becameVisible = visible && !wasWallpaperVisible;
+			wasWallpaperVisible = visible;
+			if (!visible) {
+				cancelWallpaperQuality();
 				stopAutoPlay();
 				return;
 			}
-			var slides = getVisibleSlides();
-			loadSlideImage(slides[getCurrentIndex(slides)]);
-			if (!appState.isPlaying) startAutoPlay();
-		}).observe(wallpaperWrapper, {
+			if (becameVisible && !appState.isPlaying) startAutoPlay();
+			else syncWallpaperQuality();
+		});
+		visibilityObserver.observe(wallpaperWrapper, {
 			attributes: true,
-			attributeFilter: ["class"],
+			attributeFilter: ["class", "data-selected-wallpaper"],
+		});
+		visibilityObserver.observe(root, {
+			attributes: true,
+			attributeFilter: ["class", "data-site-theme"],
 		});
 	}
 
@@ -335,7 +412,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 
 	function whenSlideImageReady(slide, callback) {
 		var img = loadSlideImage(slide);
-		if (!img || (img.complete && img.naturalWidth > 0)) {
+		if (!img || img.complete) {
 			callback();
 			return;
 		}
@@ -366,7 +443,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		syncOriginalWallpaperState(slides[nextIndex]);
 	}
 
-	function changeToSlide(targetIndex, resetProgress) {
+	function changeToSlide(targetIndex) {
 		if (!isWallpaperVisible()) return;
 		if (isFixedWallpaperSelected()) return;
 		var slides = getVisibleSlides();
@@ -380,32 +457,41 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		var currentIndex = getCurrentIndex(slides);
 		if (nextIndex === currentIndex) return;
 
-		whenSlideImageReady(slides[nextIndex], () => {
+		var nextSlide = slides[nextIndex];
+		var currentSlide = slides[currentIndex];
+		var switchId = ++slideSwitchId;
+		var canSwitch = () => {
+			var visibleSlides = getVisibleSlides();
+			return switchId === slideSwitchId && isWallpaperVisible() &&
+				!isFixedWallpaperSelected() && visibleSlides.includes(nextSlide) &&
+				visibleSlides[getCurrentIndex(visibleSlides)] === currentSlide;
+		};
+		var finishSwitch = () => {
+			if (!canSwitch()) return;
+			applySlideChange(slides, nextIndex);
+			if (appState.isPlaying) startAutoPlay();
+			else syncWallpaperQuality();
+		};
+		whenSlideImageReady(nextSlide, () => {
+			if (!canSwitch()) return;
 			if (effect === "kenburns" && overlay) {
-				// Ken Burns: 用下一张图的 LQIP 做桥接过渡
 				transitioning = true;
-				overlay.style.background = getSlideLqipStyle(slides[nextIndex]);
+				overlay.style.background = getSlideLqipStyle(nextSlide);
 				overlay.style.opacity = "1";
 				setTimeout(() => {
-					applySlideChange(slides, nextIndex);
-					// 等新图 Ken Burns 动画开始后再移除遮罩
+					finishSwitch();
 					setTimeout(() => {
 						overlay.style.opacity = "0";
 						transitioning = false;
 					}, 150);
 				}, FADE_MS / 2);
 			} else {
-				// 其他效果：直接切换（CSS transition 处理）
-				applySlideChange(slides, nextIndex);
+				finishSwitch();
 			}
-			prepareNextSlide();
 		});
-
-		if (resetProgress !== false && appState.isPlaying) {
-			startAutoPlay();
-		}
 	}
 
+	var slideSwitchId = 0;
 	var appState = {
 		isPlaying: false,
 		autoPlayTimer: null,
@@ -416,6 +502,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 
 	function startAutoPlay() {
 		stopAutoPlay();
+		var quality = syncWallpaperQuality();
 		if (isFixedWallpaperSelected()) return;
 		if (!isCarouselEnabled()) return;
 		if (!isWallpaperVisible()) return;
@@ -427,14 +514,12 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		var generation = appState.autoPlayGeneration;
 		var image = loadSlideImage(slides[getCurrentIndex(slides)]);
 		var ready = image?.decode ? image.decode().catch(() => {}) : Promise.resolve();
-		// Give the first wallpaper its full display interval on a slow connection.
-		ready.then(() => {
+		// Allow a bounded download attempt before counting the display interval.
+		Promise.all([ready, quality]).then(() => {
 			if (generation !== appState.autoPlayGeneration || !isWallpaperVisible()) return;
-			appState.autoPlayTimer = setTimeout(function advance() {
-				if (!appState.isPlaying) return;
+			appState.autoPlayTimer = setTimeout(() => {
 				var visibleSlides = getVisibleSlides();
-				changeToSlide(getCurrentIndex(visibleSlides) + 1, false);
-				appState.autoPlayTimer = setTimeout(advance, interval);
+				changeToSlide(getCurrentIndex(visibleSlides) + 1);
 			}, interval);
 		});
 	}
@@ -501,11 +586,14 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 	// 事件监听
 	document.addEventListener("visibilitychange", () => {
 		if (isWallpaperVisible()) startAutoPlay();
-		else stopAutoPlay();
+		else {
+			cancelWallpaperQuality();
+			stopAutoPlay();
+		}
 	});
 	window.addEventListener("bannerCarouselChange", (e) => {
 		if (isFixedWallpaperSelected()) {
-			stopAutoPlay();
+			startAutoPlay();
 			return;
 		}
 		e.detail && e.detail.enabled ? startAutoPlay() : stopAutoPlay();
@@ -517,8 +605,9 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 				e.detail.mode === "fullscreen" ||
 				e.detail.mode === "overlay")
 		) {
-			if (isCarouselEnabled()) startAutoPlay();
+			startAutoPlay();
 		} else {
+			cancelWallpaperQuality();
 			stopAutoPlay();
 		}
 	});
@@ -535,14 +624,12 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 					selectedDisplayIndex,
 			);
 			syncOriginalWallpaperState(selectedSlide);
-			stopAutoPlay();
+			startAutoPlay();
 			return;
 		}
 		var slides = getVisibleSlides();
 		syncOriginalWallpaperState(slides[getCurrentIndex(slides)]);
-		if (isCarouselEnabled() && isBannerWallpaperMode()) {
-			startAutoPlay();
-		}
+		startAutoPlay();
 	});
 
 	window.addEventListener("nationalDayThemeChange", () => {
@@ -557,15 +644,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		}
 		loadSlideImage(themeSlides[getCurrentIndex(themeSlides)]);
 		syncOriginalWallpaperState(themeSlides[getCurrentIndex(themeSlides)]);
-		if (
-			!isFixedWallpaperSelected() &&
-			isCarouselEnabled() &&
-			isBannerWallpaperMode()
-		) {
-			startAutoPlay();
-		} else {
-			stopAutoPlay();
-		}
+		startAutoPlay();
 	});
 
 	window.addEventListener("resize", () => {
@@ -589,29 +668,21 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		}
 		loadSlideImage(slides[getCurrentIndex(slides)]);
 		syncOriginalWallpaperState(slides[getCurrentIndex(slides)]);
-		if (
-			!isFixedWallpaperSelected() &&
-			isCarouselEnabled() &&
-			isBannerWallpaperMode()
-		) {
-			startAutoPlay();
-		} else {
-			stopAutoPlay();
-		}
+		startAutoPlay();
 	});
 
 	// 国庆桌面默认壁纸已在首次初始化时随机选择，后续设置恢复会保留当前图片。
 
 	window.addEventListener("home-portfolio-intro-complete", () => {
-		if (isCarouselEnabled()) startAutoPlay();
+		startAutoPlay();
+	});
+	window.addEventListener("pagehide", () => {
+		cancelWallpaperQuality();
+		stopAutoPlay();
+	});
+	window.addEventListener("pageshow", (event) => {
+		if (event.persisted) startAutoPlay();
 	});
 
-	// 启动
-	if (
-		!isFixedWallpaperSelected() &&
-		isCarouselEnabled() &&
-		isBannerWallpaperMode()
-	) {
-		startAutoPlay();
-	}
+	startAutoPlay();
 })();
