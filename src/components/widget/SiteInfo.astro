@@ -181,17 +181,24 @@ const detailItems: {
         </div>
       ))}
     </dl>
-    <dl class="site-info-grid">
-      {detailItems.map((item) => (
-        <div class:list={["site-info-tile", { "site-info-tile--wide": item.fullWidth }]}>
-          <dt class="site-info-tile__label">
-            <Icon is:inline name={item.icon} class="site-info-icon" aria-hidden="true" />
-            <span>{item.label}</span>
-          </dt>
-          <dd class="site-info-tile__value">{item.value}</dd>
-        </div>
-      ))}
-    </dl>
+    <details class="site-info-details">
+      <summary class="site-info-details__toggle">
+        <Icon is:inline name="material-symbols:expand-more-rounded" class="site-info-details__chevron" aria-hidden="true" />
+        <span class="site-info-details__expand">{i18n(I18nKey.siteInfoExpand)}</span>
+        <span class="site-info-details__collapse">{i18n(I18nKey.siteInfoCollapse)}</span>
+      </summary>
+      <dl class="site-info-grid">
+        {detailItems.map((item) => (
+          <div class:list={["site-info-tile", { "site-info-tile--wide": item.fullWidth }]}>
+            <dt class="site-info-tile__label">
+              <Icon is:inline name={item.icon} class="site-info-icon" aria-hidden="true" />
+              <span>{item.label}</span>
+            </dt>
+            <dd class="site-info-tile__value">{item.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   </div>
 </WidgetLayout>
 
@@ -251,9 +258,53 @@ const detailItems: {
     overflow-wrap: anywhere;
   }
 
+  .site-info-details__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.75rem;
+    color: color-mix(in srgb, var(--primary) 65%, var(--text-color));
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .site-info-details__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .site-info-details__toggle:hover {
+    background: color-mix(in srgb, var(--primary) 8%, var(--card-bg));
+  }
+
+  .site-info-details__toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
+  .site-info-details__chevron {
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .site-info-details[open] .site-info-details__chevron {
+    transform: rotate(180deg);
+  }
+
+  .site-info-details:not([open]) .site-info-details__collapse,
+  .site-info-details[open] .site-info-details__expand {
+    display: none;
+  }
 
   .site-info-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 0.35rem;
   }
 
   .site-info-tile {
