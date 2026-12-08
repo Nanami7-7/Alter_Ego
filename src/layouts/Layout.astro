@@ -129,6 +129,7 @@ const canonicalUrl = new URL(
 <html lang={siteLang} class="bg-(--page-bg) text-[14px] md:text-[16px]" data-wallpaper-mode={backgroundWallpaper.mode} data-card-decoration="flat" data-national-day-theme={String(nationalDayTheme.defaultEnabled)}>
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <VisitorDefaultsSync />
     <ThemeBootstrap
       pureStylesheets={pureStylesheets}
@@ -143,6 +144,14 @@ const canonicalUrl = new URL(
               (!variant && sessionStorage.getItem("rainzt.home-portfolio-intro-seen.v1") === "1")) return;
         } catch { /* Storage is optional. */ }
         document.documentElement.setAttribute("data-floral-loading", "");
+        const cover = document.createElement("link");
+        cover.rel = "preload";
+        cover.as = "image";
+        cover.fetchPriority = "high";
+        cover.href = matchMedia("(max-width: 767px)").matches
+          ? "/assets/images/home-truncated/floral-gate-mobile.webp"
+          : "/assets/images/home-truncated/floral-gate.webp";
+        document.head.append(cover);
         const video = document.createElement("video");
         video.preload = "auto";
         video.playsInline = true;
@@ -235,7 +244,6 @@ const canonicalUrl = new URL(
       content={description || siteConfig.description || pageTitle}
     />
 
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     {
       favicons.map((favicon) => (

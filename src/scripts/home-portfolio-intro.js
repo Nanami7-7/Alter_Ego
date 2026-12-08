@@ -1,6 +1,6 @@
 import { playPetalAnimation } from "./home-petal-animation.js";
 
-(() => {
+export function initHomePortfolioIntro() {
 	const introWindow = window;
 	if (introWindow.__homePortfolioIntroBound) return;
 	introWindow.__homePortfolioIntroBound = true;
@@ -599,4 +599,4 @@ import { playPetalAnimation } from "./home-petal-animation.js";
 	bindSwupHooks();
 	window.setTimeout(bindSwupHooks, 500);
 	scheduleSync();
-})();
+}

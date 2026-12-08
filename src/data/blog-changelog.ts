@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.15",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "开屏优化",
+		title: "优先准备首页开屏和播放按钮",
+		summary: "提前请求开屏封面，合并播放器的脚本入口。",
+		details: ["在开屏结束后加载首页贴纸，花瓣转场时恢复正文字体。"],
+		tags: ["开屏", "性能"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.14",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "图片优化",

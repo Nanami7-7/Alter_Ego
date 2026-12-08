@@ -126,8 +126,10 @@ const initialStyle = initialHome
 </section>
 
 <script>
+	import { initHomePortfolioIntro } from "@/scripts/home-portfolio-intro";
+
 	if (document.documentElement.dataset.siteTheme === "aemeath") {
-		void import("@/scripts/home-portfolio-intro");
+		initHomePortfolioIntro();
 	}
 </script>
 

@@ -211,7 +211,6 @@ export {};
 			});
 		}
 
-		const images = [...decor.querySelectorAll("img")];
 		const waitForImage = (image) => {
 			if (image.complete) return Promise.resolve();
 
@@ -229,7 +228,13 @@ export {};
 			});
 		};
 
-		Promise.all(images.map(waitForImage)).then(() => {
+		const loadImages = async () => {
+			if (!decor.isConnected) return;
+			for (const image of decor.querySelectorAll("img[data-home-wallpaper-src]")) {
+				image.src = image.dataset.homeWallpaperSrc;
+				delete image.dataset.homeWallpaperSrc;
+			}
+			await Promise.all([...decor.querySelectorAll("img")].map(waitForImage));
 			waitForIntroCompletion(() => {
 				if (!decor.isConnected) return;
 				window.requestAnimationFrame(() => {
@@ -239,7 +244,13 @@ export {};
 					});
 				});
 			});
-		});
+		};
+
+		if (document.documentElement.hasAttribute("data-floral-loading")) {
+			waitForIntroCompletion(loadImages);
+		} else {
+			loadImages();
+		}
 	};
 
 	const bindHomeWallpaperReveal = (decor) => {

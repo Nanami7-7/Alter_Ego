@@ -172,7 +172,7 @@ const mobileStickerKeys = [
 						<source media="(max-width: 767px)" srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
 					)}
 				<img
-					src={sticker.key === "anniversary-77" ? undefined : sticker.src}
+					data-home-wallpaper-src={sticker.key === "anniversary-77" ? undefined : sticker.src}
 					data-national-day-src={
 						sticker.key === "anniversary-77" ? sticker.src : undefined
 					}
@@ -229,7 +229,7 @@ const mobileStickerKeys = [
 				{quoteSticker && (
 					<img
 						class="home-wallpaper-card__avatar-sticker"
-						src={quoteSticker.src}
+						data-home-wallpaper-src={quoteSticker.src}
 						alt=""
 						aria-hidden="true"
 						draggable="false"
