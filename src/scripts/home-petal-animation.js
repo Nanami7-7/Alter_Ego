@@ -46,6 +46,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	}
 	const stage = layer.querySelector("[data-floral-opener]");
 	const anime = stage.querySelector("[data-anime-video]");
+	const bridge = layer.querySelector("[data-floral-bridge]");
 	const enter = stage.querySelector("[data-floral-enter]");
 	const volume = layer.querySelector("[data-floral-volume]");
 	const level = layer.querySelector("[data-floral-level]");
@@ -64,14 +65,16 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	let animeFrame;
 	let mainFrame;
 	let startupTimer;
-	let transitionTimer;
+	const transitions = new Set();
+	let readinessTimer;
 	const events = { signal };
 	function setPhase(next) {
 		phase = next;
 		layer.dataset.openerPhase = next;
 	}
 	function audio() {
-		video.volume = anime.volume = amount;
+		video.volume = ["transition", "main"].includes(phase) ? amount : 0;
+		anime.volume = amount;
 		video.muted = muted;
 		anime.muted = !activated || muted;
 		level.value = String(muted ? 0 : Math.round(amount * 100));
@@ -131,33 +134,176 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		)
 			mainFrame = video.requestVideoFrameCallback(onMainFrame);
 	}
-	async function startMain() {
-		if (signal.aborted) return;
-		setPhase("transition");
-		if (video.error) {
-			onComplete();
-			return;
+	// Both pictures use the same gate image. Match its 2048x1152 source
+	// coordinates before zooming so the branch stays in one continuous place.
+	async function moveIntoBranch() {
+		const bounds = layer.getBoundingClientRect();
+		const frame = stage.getBoundingClientRect();
+		const fit = Math.max(bounds.width / 2048, bounds.height / 1152);
+		const fallbackGate = layer.hasAttribute("data-opener-fallback");
+		const compositeScale = fallbackGate ? 1280 / 2048 : clip.gateScale;
+		const ratio = (compositeScale * frame.width) / 1280 / fit;
+		const targetX = bounds.width / 2 + 4 * fit;
+		const targetY = bounds.height / 2 + 84 * fit;
+		const left = frame.left - bounds.left;
+		const top = frame.top - bounds.top;
+		const sourceX = left + ((fallbackGate ? 643 : clip.x) * frame.width) / 1280;
+		const sourceY = top + ((fallbackGate ? 412 : clip.y) * frame.height) / 720;
+		const x = sourceX - ratio * targetX;
+		const y = sourceY - ratio * targetY;
+		const zoom = 1 / ratio;
+		const dx = targetX - left - zoom * (sourceX - left);
+		const dy = targetY - top - zoom * (sourceY - top);
+		const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const options = {
+			duration: reduced ? 160 : 820,
+			easing: "cubic-bezier(.4,0,.2,1)",
+			fill: "forwards",
+		};
+		bridge.hidden = false;
+		const effects = [
+			bridge.animate(
+				[
+					{
+						transform: reduced
+							? "none"
+							: `matrix(${ratio},0,0,${ratio},${x},${y})`,
+						opacity: 0,
+					},
+					{ opacity: 1, offset: 0.32 },
+					{ transform: "none", opacity: 1 },
+				],
+				options,
+			),
+			stage.animate(
+				[
+					{ transform: "translate(-50%, -50%)", opacity: 1 },
+					{ opacity: 1, offset: 0.18 },
+					{ opacity: 0, offset: 0.78 },
+					{
+						transform: reduced
+							? "translate(-50%, -50%)"
+							: `translate(-50%, -50%) translate(${dx}px, ${dy}px) scale(${zoom})`,
+						opacity: 0,
+					},
+				],
+				options,
+			),
+		];
+		for (const effect of effects) transitions.add(effect);
+		try {
+			await Promise.all(effects.map((effect) => effect.finished));
+		} catch {
+			// Skip/route changes cancel both animations via the abort handler.
 		}
-		enter.hidden = true;
+	}
+	function waitForMainFrame() {
+		return new Promise((resolve) => {
+			const readyEvents = new AbortController();
+			let primed = false;
+			let settled = false;
+			const done = (ready) => {
+				if (settled) return;
+				settled = true;
+				clearTimeout(readinessTimer);
+				readyEvents.abort();
+				resolve(ready);
+			};
+			const check = () => {
+				if (signal.aborted || video.error) done(false);
+				else if (primed && video.readyState >= 2 && !video.seeking) done(true);
+			};
+			for (const event of ["loadeddata", "canplay", "seeked", "error"])
+				video.addEventListener(event, check, { signal: readyEvents.signal });
+			signal.addEventListener("abort", () => done(false), {
+				once: true,
+				signal: readyEvents.signal,
+			});
+			readinessTimer = setTimeout(() => done(false), 15000);
+			mainPrimed.then(() => {
+				primed = true;
+				check();
+			});
+			check();
+		});
+	}
+	function waitForPresentedFrame() {
+		return new Promise((resolve) => {
+			const listeners = new AbortController();
+			let frame;
+			let paint;
+			let settled = false;
+			const done = (ready) => {
+				if (settled) return;
+				settled = true;
+				clearTimeout(readinessTimer);
+				listeners.abort();
+				if (frame !== undefined) video.cancelVideoFrameCallback(frame);
+				if (paint !== undefined) cancelAnimationFrame(paint);
+				resolve(ready);
+			};
+			// play() can resolve before a frame reaches the compositor. Keep the
+			// matching bridge over the video until its first frame is submitted.
+			if (video.requestVideoFrameCallback) {
+				frame = video.requestVideoFrameCallback(() => {
+					paint = requestAnimationFrame(() => done(true));
+				});
+			} else {
+				paint = requestAnimationFrame(() => {
+					paint = requestAnimationFrame(() => done(video.readyState >= 2));
+				});
+			}
+			video.addEventListener("error", () => done(false), {
+				signal: listeners.signal,
+			});
+			signal.addEventListener("abort", () => done(false), {
+				once: true,
+				signal: listeners.signal,
+			});
+			readinessTimer = setTimeout(() => done(false), 5000);
+			if (signal.aborted) done(false);
+		});
+	}
+	async function startMain() {
+		if (signal.aborted || ["preparing", "transition", "main"].includes(phase))
+			return;
+		setPhase("preparing");
+		enter.hidden = false;
+		enter.disabled = true;
 		anime.pause();
 		try {
-			await mainPrimed;
+			if (!(await waitForMainFrame()))
+				throw new Error("Main video frame unavailable");
 			if (signal.aborted) return;
+			enter.hidden = true;
+			setPhase("transition");
+			await moveIntoBranch();
+			if (signal.aborted) return;
+			// The bridge is now exactly the main video's first frame at full size.
+			// Start its clock only here, instead of losing the opening during a fade.
 			audio();
+			layer.dataset.playing = "";
 			await video.play();
 			if (signal.aborted) return;
+			if (!(await waitForPresentedFrame()))
+				throw new Error("Main video frame not presented");
+			if (signal.aborted) return;
 			setPhase("main");
-			layer.dataset.playing = "";
-			stage.style.transition = "opacity 180ms ease-out";
-			stage.style.opacity = "0";
-			transitionTimer = setTimeout(() => {
-				stage.hidden = true;
-			}, 180);
+			stage.hidden = true;
+			bridge.hidden = true;
+			for (const effect of transitions) effect.cancel();
+			transitions.clear();
 			delete layer.dataset.bufferPercent;
 			if (video.requestVideoFrameCallback)
 				mainFrame = video.requestVideoFrameCallback(onMainFrame);
 		} catch {
 			if (signal.aborted) return;
+			for (const effect of transitions) effect.cancel();
+			transitions.clear();
+			bridge.hidden = true;
+			video.pause();
+			video.currentTime = start;
+			delete layer.dataset.playing;
 			busy = false;
 			setPhase("waiting-main");
 			enter.hidden = false;
@@ -214,6 +360,8 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			skip.focus({ preventScroll: true });
 			// Prime the main media inside the actual user gesture (also needed on iOS).
 			if (phase !== "waiting-main") {
+				// Unlock playback without leaking the main soundtrack under the character tail.
+				video.volume = 0;
 				mainPrimed = video
 					.play()
 					.then(() => {
@@ -284,7 +432,8 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	video.addEventListener(
 		"error",
 		() => {
-			if (["main", "transition", "waiting-main"].includes(phase)) onComplete();
+			if (["main", "transition", "preparing", "waiting-main"].includes(phase))
+				onComplete();
 		},
 		events,
 	);
@@ -292,7 +441,10 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		"abort",
 		() => {
 			clearTimeout(startupTimer);
-			clearTimeout(transitionTimer);
+			clearTimeout(readinessTimer);
+			for (const effect of transitions) effect.cancel();
+			transitions.clear();
+			bridge.hidden = true;
 			stopAnimeFrame();
 			if (mainFrame !== undefined) video.cancelVideoFrameCallback(mainFrame);
 			for (const media of [video, anime]) {

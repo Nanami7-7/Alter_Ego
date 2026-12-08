@@ -18,6 +18,8 @@ type HomeAnimeOpener = {
 	x: number;
 	y: number;
 	size: number;
+	// Scale used by build-anime-openers.py to composite the 2048px gate.
+	gateScale: number;
 };
 
 export const homeAnimeOpeners: HomeAnimeOpener[] = [
@@ -30,6 +32,7 @@ export const homeAnimeOpeners: HomeAnimeOpener[] = [
 		x: 650,
 		y: 280,
 		size: 190,
+		gateScale: 0.4,
 	},
 	{
 		id: "kanna",
@@ -40,6 +43,7 @@ export const homeAnimeOpeners: HomeAnimeOpener[] = [
 		x: 550,
 		y: 310,
 		size: 258,
+		gateScale: 0.55,
 	},
 	{
 		id: "subaru",
@@ -50,6 +54,7 @@ export const homeAnimeOpeners: HomeAnimeOpener[] = [
 		x: 780,
 		y: 360,
 		size: 294,
+		gateScale: 0.625,
 	},
 	{
 		id: "paimon",
@@ -60,5 +65,6 @@ export const homeAnimeOpeners: HomeAnimeOpener[] = [
 		x: 850,
 		y: 300,
 		size: 294,
+		gateScale: 0.625,
 	},
 ];

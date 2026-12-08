@@ -114,6 +114,7 @@ const initialStyle = initialHome
 	</div>
 	<div class="home-portfolio-intro__petals" role="dialog" aria-modal="true" aria-label="开屏动画">
 		<video data-floral-video playsinline disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true"></video>
+		<div class="floral-bridge" data-floral-bridge aria-hidden="true" hidden></div>
 		<div class="floral-opener" data-floral-opener hidden>
 			<video data-anime-video playsinline muted disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true"></video>
 			<button class="floral-enter" data-floral-enter hidden type="button" aria-label="点击枝桠，开启声音并继续播放"></button>
@@ -344,10 +345,15 @@ const initialStyle = initialHome
 	.home-portfolio-intro__petals svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 	.floral-controls input { width: clamp(4rem, 12vw, 7rem); min-height: 44px; accent-color: #e3e9a2; cursor: pointer; }
 	.floral-controls { align-items: center; position: absolute; top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); display: flex; gap: .6rem; }
+	.floral-bridge {
+		position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none;
+		background: #103839 url("/assets/images/home-truncated/floral-gate.webp") center / cover no-repeat;
+		will-change: transform, opacity;
+	}
 	.floral-opener {
 		position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
 		width: min(100vw, 177.7778dvh); aspect-ratio: 16 / 9;
-		background: #103839; isolation: isolate;
+		background: #103839; isolation: isolate; transform-origin: 0 0;
 	}
 	.home-portfolio-intro__petals .floral-opener video {
 		visibility: visible; object-fit: contain;
