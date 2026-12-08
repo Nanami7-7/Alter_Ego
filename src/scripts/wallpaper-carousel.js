@@ -409,6 +409,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 	var appState = {
 		isPlaying: false,
 		autoPlayTimer: null,
+		autoPlayGeneration: 0,
 		touchStartX: 0,
 		touchEndX: 0,
 	};
@@ -418,21 +419,29 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		if (isFixedWallpaperSelected()) return;
 		if (!isCarouselEnabled()) return;
 		if (!isWallpaperVisible()) return;
-		if (getVisibleSlides().length <= 1) return;
+		var slides = getVisibleSlides();
+		if (slides.length <= 1) return;
 
 		appState.isPlaying = true;
 		prepareNextSlide();
-		appState.autoPlayTimer = setTimeout(function advance() {
-			if (!appState.isPlaying) return;
-			var slides = getVisibleSlides();
-			var currentIdx = getCurrentIndex(slides);
-			changeToSlide(currentIdx + 1, false);
-			appState.autoPlayTimer = setTimeout(advance, interval);
-		}, interval);
+		var generation = appState.autoPlayGeneration;
+		var image = loadSlideImage(slides[getCurrentIndex(slides)]);
+		var ready = image?.decode ? image.decode().catch(() => {}) : Promise.resolve();
+		// Give the first wallpaper its full display interval on a slow connection.
+		ready.then(() => {
+			if (generation !== appState.autoPlayGeneration || !isWallpaperVisible()) return;
+			appState.autoPlayTimer = setTimeout(function advance() {
+				if (!appState.isPlaying) return;
+				var visibleSlides = getVisibleSlides();
+				changeToSlide(getCurrentIndex(visibleSlides) + 1, false);
+				appState.autoPlayTimer = setTimeout(advance, interval);
+			}, interval);
+		});
 	}
 
 	function stopAutoPlay() {
 		cancelNextSlidePreparation();
+		appState.autoPlayGeneration += 1;
 		appState.isPlaying = false;
 		if (appState.autoPlayTimer) {
 			clearTimeout(appState.autoPlayTimer);

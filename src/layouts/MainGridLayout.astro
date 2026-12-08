@@ -27,6 +27,8 @@ import {
 } from "@/config";
 import {
 	alternateHomepageWallpaper,
+	firstDesktopIllustration,
+	firstMobileIllustration,
 	homepageWallpaper,
 	mobileHomepageWallpaper,
 } from "@/config/backgroundWallpaper";
@@ -500,6 +502,7 @@ const hasMultipleImages =
                     src={src}
                     position={getWallpaperPosition(src)}
                     plainImage={isNationalDayWallpaper(src)}
+                    usePreview={src !== firstDesktopIllustration && src !== firstMobileIllustration}
                     widths={[640, 750, 1080]}
                     sizes="100vw"
                     loading={index === 0 ? "eager" : "lazy"}
@@ -518,6 +521,7 @@ const hasMultipleImages =
                     src={src}
                     position={getWallpaperPosition(src)}
                     plainImage={isNationalDayWallpaper(src)}
+                    usePreview={src !== firstDesktopIllustration && src !== firstMobileIllustration}
                     widths={[1280, 1920, 2560]}
                     sizes="100vw"
                     loading={index === 0 ? "eager" : "lazy"}

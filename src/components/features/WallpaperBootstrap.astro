@@ -2,19 +2,32 @@
 import { backgroundWallpaper } from "@/config";
 import {
 	alternateHomepageWallpaper,
+	firstDesktopIllustration,
+	firstMobileIllustration,
 	homepageWallpaper,
 	mobileHomepageWallpaper,
 } from "@/config/backgroundWallpaper";
+import { getImagePreview } from "@/utils/image-preview-utils";
 import { getBackgroundImages } from "@/utils/layout-utils";
+import { url } from "@/utils/url-utils";
 
 interface Props {
 	enabled: boolean;
 }
 const { enabled } = Astro.props;
 const images = getBackgroundImages();
+// Match the URLs rendered by the slides, including when a saved choice is a preview.
+const previewSources = Object.fromEntries(
+	[...new Set([...images.desktop, ...images.mobile])]
+		.filter((src) => src.startsWith("/") && src !== firstDesktopIllustration && src !== firstMobileIllustration)
+		.map((src) => [src, getImagePreview(url(src)).src])
+		.filter(([src, preview]) => preview !== url(src)),
+);
 const wallpaperConfig = {
 	enabled,
 	...images,
+	previewSources,
+	base: import.meta.env.BASE_URL.replace(/\/$/, ""),
 	nationalSources: [
 		homepageWallpaper,
 		alternateHomepageWallpaper,
@@ -54,8 +67,10 @@ const wallpaperConfig = {
 		}
 		let ordinal = storedSource ? desktop.indexOf(storedSource) : -1;
 		if (ordinal < 0) ordinal = national && desktop.length > 1 ? Math.floor(Math.random() * desktop.length) : 0;
-		const desktopSource = desktop[ordinal] || desktop[0] || "";
-		const mobileSource = mobile[Math.min(ordinal, mobile.length - 1)] || mobile[0] || "";
+		const displaySource = (src) => wallpaperConfig.previewSources[src] ??
+			(src.startsWith("/") && !src.startsWith("//") ? wallpaperConfig.base + src : src);
+		const desktopSource = displaySource(desktop[ordinal] || desktop[0] || "");
+		const mobileSource = displaySource(mobile[Math.min(ordinal, mobile.length - 1)] || mobile[0] || "");
 		root.dataset.initialWallpaperDesktop = desktopSource;
 		root.dataset.initialWallpaperMobile = mobileSource;
 		root.dataset.initialWallpaperNational = String(national);

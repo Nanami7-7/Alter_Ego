@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.9",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "壁纸优化",
+		title: "首页优先加载清晰壁纸",
+		summary: "进首页时优先加载当前设备的首张插画，预加载与显示共用同一份图片。",
+		details: ["普通主题下，桌面与手机各自使用插画目录中配置的第一张原文件，后续壁纸继续按需加载。"],
+		tags: ["壁纸", "性能"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.8",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "相册优化",
