@@ -1,4 +1,140 @@
 {
   "version": 2,
-  "sources": []
+  "sources": [
+    {
+      "friendUrl": "https://github.blog/",
+      "feedUrl": "https://blog.github.com/feed/",
+      "feedUrls": [
+        "https://blog.github.com/feed/"
+      ],
+      "items": [
+        {
+          "title": "Copilot Fusion: #1 among coding agents, at one-third the cost",
+          "link": "https://blog.github.com/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/",
+          "description": "Copilot Fusion chooses the models, workflow, and reasoning effort for every turn of an agentic coding task. Here's how we built it, and how it ranked first on the Artificial Analysis Coding Agent Index. The post Copilot Fusion: #1 among coding agents, at one-third the cost appeared first on The GitHub Blog.",
+          "publishedAt": "2026-12-07T16:54:29.000Z"
+        },
+        {
+          "title": "How do you build securely when AI is writing more of the code?",
+          "link": "https://blog.github.com/security/application-security/how-do-you-build-securely-when-ai-is-writing-more-of-the-code/",
+          "description": "AI writes more code, faster, but security still needs your judgment. See how GitHub combines static and AI-powered security analysis, right where you work. The post How do you build securely when AI is writing more of the code? appeared first on The GitHub Blog.",
+          "publishedAt": "2026-12-02T18:30:34.000Z"
+        },
+        {
+          "title": "More agents, fewer blind spots: Inside GitHub Copilot code review",
+          "link": "https://blog.github.com/ai-and-ml/github-copilot/more-agents-fewer-blind-spots-inside-github-copilot-code-review/",
+          "description": "How Copilot code review combines independent AI reviewers to find more bugs with less noise. The post More agents, fewer blind spots: Inside GitHub Copilot code review appeared first on The GitHub Blog.",
+          "publishedAt": "2026-11-30T17:30:00.000Z"
+        },
+        {
+          "title": "Private vulnerability reporting is reshaping open source security on GitHub",
+          "link": "https://blog.github.com/security/vulnerability-research/private-vulnerability-reporting-is-reshaping-open-source-security-on-github/",
+          "description": "More repositories are opening a private channel for vulnerability reports—and researchers are using it at record scale. Here’s what the data tells us about adoption, response times, advisory metadata, and the work ahead. The post Private vulnerability reporting is reshaping open source security on GitHub appeared first",
+          "publishedAt": "2026-11-30T16:00:00.000Z"
+        },
+        {
+          "title": "Art of play in the age of AI",
+          "link": "https://blog.github.com/news-insights/company-news/art-of-play-in-the-age-of-ai/",
+          "description": "Now that code ships faster than ever, you have more time to spend on projects just for the fun of it. Here’s what we can learn through that process as developers. The post Art of play in the age of AI appeared first on The GitHub Blog.",
+          "publishedAt": "2026-11-25T16:00:00.000Z"
+        },
+        {
+          "title": "How to choose the next safe step in application modernization",
+          "link": "https://blog.github.com/ai-and-ml/github-copilot/how-to-choose-the-next-safe-step-in-application-modernization/",
+          "description": "Learn how to assess a legacy application, choose a bounded modernization step, and reuse the method with a GitHub Copilot agent skill. The post How to choose the next safe step in application modernization appeared first on The GitHub Blog.",
+          "publishedAt": "2026-11-25T15:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "friendUrl": "https://developer.mozilla.org/zh-CN/",
+      "feedUrl": "https://developer.mozilla.org/en-US/blog/rss.xml",
+      "feedUrls": [
+        "https://developer.mozilla.org/en-US/blog/rss.xml"
+      ],
+      "items": [
+        {
+          "title": "Introducing the MDN MCP server",
+          "link": "https://developer.mozilla.org/en-US/blog/introducing-mdn-mcp-server/",
+          "description": "MDN's MCP server brings MDN's documentation and browser compatibility data directly into your editor or IDE, giving your LLM or coding agent access to accurate, up-to-date web platform information.",
+          "publishedAt": "2026-06-15T00:00:00.000Z"
+        },
+        {
+          "title": "Under the hood of MDN's new frontend",
+          "link": "https://developer.mozilla.org/en-US/blog/mdn-front-end-deep-dive/",
+          "description": "You may have spotted that MDN has a new frontend. There's plenty happening under the surface, so let's unpack the technologies we chose, the architectural decisions we made, and why we did a rebuild at all.",
+          "publishedAt": "2026-04-08T00:00:00.000Z"
+        },
+        {
+          "title": "Image formats: Codecs and compression tools",
+          "link": "https://developer.mozilla.org/en-US/blog/image-formats-codecs-compression-tools/",
+          "description": "Image compression involves countless trade-offs between quality, size, and speed. In this final part of the series, we experiment with codecs, metrics, and tools to find practical ways to balance efficiency and visual fidelity.",
+          "publishedAt": "2025-11-05T00:00:00.000Z"
+        },
+        {
+          "title": "A beginner-friendly guide to view transitions in CSS",
+          "link": "https://developer.mozilla.org/en-US/blog/view-transitions-beginner-guide/",
+          "description": "Learn how to bring smooth, animated navigation to multi-page apps with view transitions. With just one line of CSS, you can enable seamless transitions between pages.",
+          "publishedAt": "2025-10-09T00:00:00.000Z"
+        },
+        {
+          "title": "Launching MDN's new front end",
+          "link": "https://developer.mozilla.org/en-US/blog/launching-new-front-end/",
+          "description": "MDN is getting a facelift 🎉. Discover what's changed, what's improved, and how navigating the site just got smoother.",
+          "publishedAt": "2025-08-19T00:00:00.000Z"
+        },
+        {
+          "title": "Image formats: Pixel data from encoders to decoders",
+          "link": "https://developer.mozilla.org/en-US/blog/image-formats-pixels-graphics/",
+          "description": "From individual pixels to fully decoded images on your screen, raw pixel data gets transformed, compressed, and efficiently delivered. Learn about the techniques and optimizations that shrink image information without any perceivable loss in quality.",
+          "publishedAt": "2025-08-04T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "friendUrl": "https://rainzt.cn/",
+      "feedUrl": "https://rainzt.cn/rss.xml",
+      "feedUrls": [
+        "https://rainzt.cn/rss.xml"
+      ],
+      "items": [
+        {
+          "title": "自动上架系统：用 Playwright 构建可控发布流程",
+          "link": "https://rainzt.cn/posts/auto-listing-system/",
+          "description": "记录一个运行在 Windows 桌面上的 BigSeller 自动化系统：从 Excel、图库和模板配置开始，经由 Shopee/TikTok Shop 独立 Worker 执行，再用身份校验、变种精确匹配、暂停恢复、SSE 日志和历史记录把一次高风险的批量发布变成可追踪流程。",
+          "publishedAt": "2026-07-09T09:03:22.000Z"
+        },
+        {
+          "title": "11月份月刊-茶室开门后",
+          "link": "https://rainzt.cn/posts/monthly-2026-11/",
+          "description": "十一月，聊聊最近的生活和一次争论，分享 Windows 文件管理器 Pulse，再带大家看看听雨茶室怎么和友站聊到了一起。",
+          "publishedAt": "2026-11-25T00:00:00.000Z"
+        },
+        {
+          "title": "欢迎加入聊天室互联！",
+          "link": "https://rainzt.cn/posts/tingyu-tea-room-guide/",
+          "description": "面向友站站长的 Matrix 接入指南，涵盖独立账号、共享转发、昵称和头像、消息同步，以及雪宝的站点和冷汐的杂货铺的接入方式。",
+          "publishedAt": "2026-11-22T00:00:00.000Z"
+        },
+        {
+          "title": "听雨茶室-上线啦~",
+          "link": "https://rainzt.cn/posts/tingyu-tea-room-launch/",
+          "description": "从评论区里的闲聊，到一个可以分享日常的聊天室，听雨茶室上线啦。",
+          "publishedAt": "2026-11-06T00:00:00.000Z"
+        },
+        {
+          "title": "人生不是所有问题都需要答案，而是要学会与自己和解",
+          "link": "https://rainzt.cn/posts/learning-to-make-peace-with-yourself/",
+          "description": "尽力解决能够改变的，坦然接受无法改变的，不以结果定义努力，也不以遗憾否定人生。聊聊努力、接受、边界与遗憾，以及如何在没有答案的日子里继续认真生活。",
+          "publishedAt": "2026-11-01T08:46:17.000Z"
+        },
+        {
+          "title": "Aemeath 主题博客后台要来啦",
+          "link": "https://rainzt.cn/posts/aemeath-xiaoai-admin/",
+          "description": "给 Aemeath 做了一个小爱后台，把 AI 评论回复、评论审核、友链申请、状态管理和每日回链检查放到了一起，也终于理顺了静态博客修改与 GitHub Actions 部署之间的关系。",
+          "publishedAt": "2026-10-30T10:59:43.000Z"
+        }
+      ]
+    }
+  ]
 }

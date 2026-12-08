@@ -5,10 +5,10 @@ import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { loadFriendsFeed } from "@/utils/friends-feed";
 
-const friends = getEnabledFriends();
+const friends = getEnabledFriends().filter((friend) => friend.rss);
 const feed = await loadFriendsFeed(friends);
 const title = "朋友圈";
-const description = "把友链博客最近写下的文章，收进一条轻盈的时间线。";
+const description = "浏览已订阅站点最近发布的文章。";
 
 const normalizeFriendUrl = (url: string | undefined | null) =>
 	(url ?? "")
@@ -64,7 +64,7 @@ const randomArticleItems = JSON.stringify(
 				</div>
 				<div>
 					<h1 id="moments-title">朋友圈</h1>
-					<p>来自友链站点的最近更新，偶尔路过，也别忘了留下你的脚印。</p>
+					<p>来自已订阅站点的最近更新。</p>
 				</div>
 			</div>
 			<div class="moments-stats" aria-label="朋友圈更新统计">
@@ -74,14 +74,14 @@ const randomArticleItems = JSON.stringify(
 			{feed.checkedCount > 0 && <div class="moments-note">
 				<Icon is:inline name="material-symbols:auto-awesome-rounded" aria-hidden="true" />
 				<span>
-					显示 {feed.sources.length}/{feed.checkedCount} 个友链来源（最新 {feed.freshSources} 个，沿用快照 {feed.staleSources} 个）。
+					显示 {feed.sources.length}/{feed.checkedCount} 个订阅来源（最新 {feed.freshSources} 个，沿用快照 {feed.staleSources} 个）。
 				</span>
 			</div>}
 			{unsubscribedFriends.length > 0 && (
 				<p class="moments-unsubscribed" role="status">
 					<Icon is:inline name="material-symbols:info-outline-rounded" aria-hidden="true" />
 					<span>
-						未订阅的站点：{unsubscribedFriends.map((friend) => friend.title).join("、")}，如有需要，请与本站站长联系添加 RSS/Atom
+						暂时无法读取：{unsubscribedFriends.map((friend) => friend.title).join("、")}。
 					</span>
 				</p>
 			)}

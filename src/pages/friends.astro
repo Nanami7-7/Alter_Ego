@@ -68,7 +68,7 @@ const ownSiteUrl = normalizeFriendUrl(siteConfig.site_url);
 const recommendedFriends = items.filter(
 	(item) => item.recommended === true && normalizeFriendUrl(item.siteurl) !== ownSiteUrl,
 );
-const feed = await loadFriendsFeed(items, { cachedOnly: import.meta.env.DEV });
+const feed = await loadFriendsFeed(items.filter((item) => item.rss), { cachedOnly: import.meta.env.DEV });
 const rssUpdates = new Map<string, { date: Date; title: string; stale: boolean }>();
 const staleFeeds = new Set(feed.sources.filter(source => source.stale).map(source => normalizeFriendUrl(source.friendUrl)));
 for (const entry of feed.items) {
@@ -350,13 +350,13 @@ const description =
                       <span data-sweep-text={isRecommended && !isDegradedRecommended && recommendedSweepEnabled ? "推荐友链" : undefined}>{isOwnSite ? "本站主理人" : "推荐友链"}</span>
                     </span>
                   )}
-                  {rssUpdate ? (
+                  {item.rss && (rssUpdate ? (
                     <time class="friend-rss-updated" datetime={rssUpdate.date.toISOString()} title={rssLabel} aria-label={rssLabel}>
                       最近更新于 {rssDate}
                     </time>
                   ) : (
                     <span class="friend-rss-updated" title={rssLabel}>RSS 暂无</span>
-                  )}
+                  ))}
                 </div>
                 <div class="friend-card-footer__metrics">
                 <span
