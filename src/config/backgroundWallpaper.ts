@@ -52,7 +52,7 @@ const desktopIllustrationWallpapers = [
 	"IUNO2.avif",
 	"IUNO5.avif",
 	"IUNO6.avif",
-	"IUNO7.webp",
+	"IUNO7.avif",
 	"Jinxi1.avif",
 	"Lily1.avif",
 	"Mornye1.avif",

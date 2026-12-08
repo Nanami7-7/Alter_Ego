@@ -64,6 +64,9 @@ const wallpaperConfig = {
 			if (Number.isInteger(legacyIndex) && legacyIndex >= 0) storedSource = wallpaperConfig.desktop[index] || null;
 		}
 		let ordinal = storedSource ? desktop.indexOf(storedSource) : -1;
+		if (ordinal < 0 && storedSource === "/gallery/illustrations/IUNO7.webp") {
+			ordinal = desktop.indexOf("/gallery/illustrations/IUNO7.avif");
+		}
 		if (ordinal < 0) ordinal = national && desktop.length > 1 ? Math.floor(Math.random() * desktop.length) : 0;
 		const displaySource = (src) => wallpaperConfig.previewSources[src] ??
 			(src.startsWith("/") && !src.startsWith("//") ? wallpaperConfig.base + src : src);

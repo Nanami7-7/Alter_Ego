@@ -114,8 +114,11 @@ const getWallpaperPosition = (src: string) => {
 };
 const getWallpaperOriginalUrl = (src: string) => {
 	const original = getIllustrationWallpaperOriginal(src);
-	if (!original || getImagePreview(url(src)).src === url(original)) return undefined;
-	return url(original);
+	if (!original) return undefined;
+	const source = url(original);
+	const preview = getImagePreview(source);
+	if (getImagePreview(url(src)).src === source) return undefined;
+	return preview.revision ? `${source}?v=${preview.revision}` : source;
 };
 const wallpaperFallbackVars = [
 	["normal-desktop", fallbackNormalDesktop],

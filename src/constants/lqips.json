@@ -229,8 +229,6 @@
   "public:assets/images/analytics/summary/summary-today-pageviews.webp": "f2f3fee0d9ebd2c3da",
   "public:assets/images/analytics/summary/summary-pageviews.webp": "eff7feeee8efe6d7e2",
   "public:assets/chengshan-avatar.png": "e0acb7eaa5b1e6c0c2",
-  "public:gallery/illustrations/IUNO7.webp": "5e749b60719f384361",
-  "public:gallery/illustrations/IUNO4.jpg": "4f5463726c70b09da0",
   "public:gallery/illustrations/Chisa2.webp": "7dbedf937885876a71",
   "public:assets/images/home-truncated/night-door.webp": "24428d1e39824485cd",
   "public:gallery/illustrations/Aemeath14.webp": "7a5f6f6a5568b9a2a4",
@@ -361,8 +359,10 @@
   "public:gallery/illustrations/Aemeath4.avif": "3a334071678cc0b8e2",
   "public:gallery/illustrations/Aemeath3.avif": "2d283b39344acac4e8",
   "public:gallery/illustrations/Aemeath2.avif": "76697f6656678c859b",
-  "public:gallery/illustrations/Aemeath1.webp": "b9bdd77d7d9d8595b7",
   "public:assets/images/home-truncated/floral-matte.png": "d2d2d2bfbfbf393939",
   "public:assets/images/home-truncated/floral-gate.webp": "355c4e254e48bad3a3",
-  "public:assets/images/home-truncated/floral-gate-mobile.webp": "2c554b224c48aac694"
+  "public:assets/images/home-truncated/floral-gate-mobile.webp": "2c554b224c48aac694",
+  "public:gallery/illustrations/IUNO7.avif": "61749b6575a43a435f",
+  "public:gallery/illustrations/IUNO4.avif": "4f5463736d71b09da0",
+  "public:gallery/illustrations/Aemeath1.avif": "babdd87c7c9c8595b7"
 }

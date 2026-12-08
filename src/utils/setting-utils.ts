@@ -1146,10 +1146,11 @@ export function getStoredSelectedWallpaperIndex(): number | null {
 	const oldIllustrationPath = "/assets/images/wallpaper/illustrations/";
 	if (
 		index < 0 &&
-		storedSource.startsWith(oldIllustrationPath) &&
+		(storedSource.startsWith(oldIllustrationPath) ||
+			storedSource.startsWith(illustrationWallpaperPath)) &&
 		storedSource.endsWith(".webp")
 	) {
-		const stem = storedSource.slice(oldIllustrationPath.length, -".webp".length);
+		const stem = storedSource.slice(storedSource.lastIndexOf("/") + 1, -".webp".length);
 		const newIllustrationStem = `${illustrationWallpaperPath}${stem}`;
 		index = desktopImages.findIndex(
 			(source) => source.slice(0, source.lastIndexOf(".")) === newIllustrationStem,

@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.14",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "图片优化",
+		title: "减小首页壁纸与插画体积",
+		summary: "采用 60 张体积更小的 AVIF 试压版，所有插画保留原分辨率。",
+		details: ["66 张插画的总大小从 64.38 MB 降至 59.55 MB。"],
+		tags: ["壁纸", "相册", "性能"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.13",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "开屏优化",
