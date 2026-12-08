@@ -86,6 +86,16 @@ async function main() {
 	await fs.writeFile("src/constants/mobile-wallpaper-previews.json", JSON.stringify(mobilePreviews, null, 2) + "\n");
 	const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
 	await fs.writeFile(manifestFile, `${JSON.stringify(sorted, null, 2)}\n`);
+	// Keep previews shared by current images, including the separate mobile wallpaper sizes.
+	const activePreviews = new Set([
+		...Object.values(sorted).flatMap((entry) => entry.previews.map((preview) => path.basename(preview.src))),
+		...Object.values(mobilePreviews).map((src) => path.basename(src)),
+	]);
+	for (const entry of await fs.readdir(outputDir, { withFileTypes: true })) {
+		if (entry.isFile() && /^[0-9a-f]{16}-[1-9][0-9]*\.webp$/.test(entry.name) && !activePreviews.has(entry.name)) {
+			await fs.unlink(path.join(outputDir, entry.name));
+		}
+	}
 	console.log(`Image previews: ${Object.keys(sorted).length} images; originals preserved.`);
 }
 
