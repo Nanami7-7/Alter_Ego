@@ -1,49 +1,37 @@
 {
   "version": 1,
   "colors": {
-    "/assets/useful-links/bangumi.webp": {
-      "hue": 328,
-      "saturation": 55
+    "/assets/useful-links/gdut-teaching.webp": {
+      "hue": 0,
+      "saturation": 0
     },
-    "/assets/useful-links/bilibili.webp": {
-      "hue": 195,
-      "saturation": 55
-    },
-    "/assets/useful-links/github-blog.webp": {
-      "hue": 210,
+    "/assets/useful-links/github.webp": {
+      "hue": 209,
       "saturation": 9
     },
     "/assets/useful-links/jlc.webp": {
       "hue": 217,
       "saturation": 55
     },
-    "/assets/useful-links/kicad.webp": {
-      "hue": 227,
-      "saturation": 35
+    "/assets/useful-links/link.webp": {
+      "hue": 208,
+      "saturation": 37
     },
-    "/assets/useful-links/lcsc.webp": {
-      "hue": 215,
+    "/assets/useful-links/oshwhub.webp": {
+      "hue": 222,
       "saturation": 55
     },
-    "/assets/useful-links/mdn.webp": {
-      "hue": 250,
-      "saturation": 10
+    "/assets/useful-links/pinterest.webp": {
+      "hue": 358,
+      "saturation": 47
     },
-    "/assets/useful-links/mit-ocw.webp": {
-      "hue": 0,
-      "saturation": 0
-    },
-    "/assets/useful-links/photopea.webp": {
-      "hue": 173,
-      "saturation": 52
-    },
-    "/assets/useful-links/rainzt.webp": {
-      "hue": 355,
-      "saturation": 45
-    },
-    "/assets/useful-links/vscode.webp": {
-      "hue": 202,
+    "/assets/useful-links/pixiv.webp": {
+      "hue": 204,
       "saturation": 55
+    },
+    "/assets/useful-links/semiee.webp": {
+      "hue": 207,
+      "saturation": 43
     }
   }
 }
