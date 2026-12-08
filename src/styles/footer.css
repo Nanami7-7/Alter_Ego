@@ -440,6 +440,10 @@ a.site-footer-stack__badge:focus-visible {
 		min-height: 26.5rem;
 	}
 
+	.site-footer:not(:has(.site-footer__runtime)) {
+		min-height: 0;
+	}
+
 	.site-footer__content { padding: 1rem 0.65rem 1.15rem; }
 
 	.site-footer__runtime {
