@@ -117,7 +117,21 @@ const initialStyle = initialHome
 		<div class="floral-bridge" data-floral-bridge aria-hidden="true" hidden></div>
 		<div class="floral-opener" data-floral-opener hidden>
 			<video data-anime-video playsinline muted disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true"></video>
-			<button class="floral-enter" data-floral-enter hidden type="button" aria-label="点击枝桠，开启声音并继续播放"></button>
+			<button class="floral-enter" data-floral-enter hidden type="button" aria-label="点击枝桠，继续播放"></button>
+		</div>
+		<div class="floral-sound-choice" data-floral-sound-choice hidden aria-labelledby="floral-sound-title" aria-describedby="floral-sound-description">
+			<div class="floral-sound-card">
+				<svg class="floral-sound-mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 39V23m0 7C10 31 7 21 8 13c10 0 16 5 16 14m0-4C24 12 31 7 41 7c0 12-6 19-17 19"/></svg>
+				<p class="floral-sound-eyebrow">Alter Ego · 入场邀请</p>
+				<h2 id="floral-sound-title">让故事带着声音开始</h2>
+				<p id="floral-sound-description">开屏有一段音乐与角色对白，<br />想听听吗？</p>
+				<div class="floral-sound-actions">
+					<button data-floral-sound-on type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Zm12-1q4 4 0 8m3-11q7 7 0 14"/></svg>开启声音</button>
+					<button data-floral-sound-off type="button">静音进入</button>
+				</div>
+				<p class="floral-sound-note">稍后也可以在右上角调整音量或跳过</p>
+				<p class="floral-sound-error" data-floral-sound-error role="status" hidden>播放暂未开始，请再点一次，或选择静音进入。</p>
+			</div>
 		</div>
 		<div class="floral-controls">
 			<button data-floral-volume type="button" aria-label="静音" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="sound-on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m16 9 5 6m0-6-5 6"/></svg></button>
@@ -345,6 +359,34 @@ const initialStyle = initialHome
 	.home-portfolio-intro__petals svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 	.floral-controls input { width: clamp(4rem, 12vw, 7rem); min-height: 44px; accent-color: #e3e9a2; cursor: pointer; }
 	.floral-controls { align-items: center; position: absolute; top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); display: flex; gap: .6rem; }
+	.floral-sound-choice {
+		position: absolute; inset: 0; z-index: 3; display: grid; place-items: center;
+		padding: max(5rem, env(safe-area-inset-top)) 1.25rem max(2rem, env(safe-area-inset-bottom));
+		background: radial-gradient(ellipse at 50% 40%, #51765d44, #092e2cdd),
+			#143e38 url("/assets/images/home-truncated/floral-gate.webp") center / cover;
+	}
+	.floral-sound-card {
+		width: min(100%, 27rem); padding: clamp(1.5rem, 5vw, 2.5rem);
+		border: 1px solid #f1e6b17a; border-radius: 2rem .5rem 2rem .5rem;
+		background: #103d36ed; box-shadow: 0 20px 80px #051c294d, inset 0 0 35px #d9e9a309;
+		color: #fff5d2; text-align: center;
+	}
+	.home-portfolio-intro__petals .floral-sound-mark { width: 48px; height: 48px; margin: 0 auto 1rem; color: #e0eab2; }
+	.floral-sound-eyebrow { margin: 0 0 .8rem; font-size: .8rem; letter-spacing: .15em; color: #d3dfb3; }
+	.floral-sound-card h2 { margin: 0; font-size: clamp(1.3rem, 5vw, 1.7rem); font-weight: 600; line-height: 1.5; }
+	#floral-sound-description { margin: .85rem 0 1.5rem; color: #e6e7cf; font-size: 1rem; line-height: 1.8; }
+	.floral-sound-actions { display: grid; gap: .7rem; }
+	.home-portfolio-intro__petals .floral-sound-actions button {
+		display: flex; justify-content: center; gap: .65rem; width: 100%; height: auto; min-height: 48px;
+		padding: .65rem 1rem; border-radius: 2rem; font-size: 1rem;
+	}
+	.home-portfolio-intro__petals [data-floral-sound-on] { background: #f0e6ac; color: #163e34; border-color: #fff4c6; font-weight: 600; }
+	.home-portfolio-intro__petals [data-floral-sound-on]:hover { background: #fff2c3; }
+	.home-portfolio-intro__petals [data-floral-sound-off] { background: transparent; border-color: #e5e5be70; }
+	.floral-sound-note { margin: 1.1rem 0 0; font-size: .75rem; line-height: 1.7; color: #d3ddc4; }
+	.floral-sound-error { margin: .75rem 0 0; font-size: .85rem; color: #ffe6ae; }
+	.home-portfolio-intro__petals[data-opener-phase="sound-choice"] .floral-controls { z-index: 4; }
+	.home-portfolio-intro__petals button:disabled, .floral-controls input:disabled { opacity: .45; cursor: default; }
 	.floral-bridge {
 		position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none;
 		background: #103839 url("/assets/images/home-truncated/floral-gate.webp") center / cover no-repeat;

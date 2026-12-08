@@ -448,7 +448,7 @@ export function initHomePortfolioIntro() {
 		window.addEventListener("keydown", (event) => {
 			if (event.key === "Escape") finish();
 			if (event.key === "Tab") {
-				const buttons = [...intro.querySelectorAll(".home-portfolio-intro__petals :is(button,input)")].filter(button => !button.hidden && !button.disabled);
+				const buttons = [...intro.querySelectorAll(".home-portfolio-intro__petals :is(button,input)")].filter(button => !button.disabled && button.getClientRects().length > 0);
 				const current = buttons.indexOf(document.activeElement);
 				const next = current < 0 ? (event.shiftKey ? buttons.length - 1 : 0) : (current + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
 				event.preventDefault();

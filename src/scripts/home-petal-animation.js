@@ -51,12 +51,16 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	const volume = layer.querySelector("[data-floral-volume]");
 	const level = layer.querySelector("[data-floral-level]");
 	const skip = layer.querySelector("[data-skip-petals]");
+	const choice = layer.querySelector("[data-floral-sound-choice]");
+	const soundOn = choice.querySelector("[data-floral-sound-on]");
+	const soundOff = choice.querySelector("[data-floral-sound-off]");
+	const soundError = choice.querySelector("[data-floral-sound-error]");
 	const clip = chooseOpener();
 	const lightweight =
 		new URLSearchParams(location.search).get("quality") === "720p";
 	const start = lightweight ? 3.2 : 0;
 	const revealTime = lightweight ? 317 / 30 : (437 + 18) / 60;
-	let phase = "intro";
+	let phase = "sound-choice";
 	let amount = 1;
 	let muted = false;
 	let activated = false;
@@ -75,7 +79,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	function audio() {
 		video.volume = ["transition", "main"].includes(phase) ? amount : 0;
 		anime.volume = amount;
-		video.muted = muted;
+		video.muted = !activated || muted;
 		anime.muted = !activated || muted;
 		level.value = String(muted ? 0 : Math.round(amount * 100));
 		level.setAttribute("aria-valuetext", `${level.value}%`);
@@ -109,9 +113,9 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		anime.removeAttribute("src");
 		anime.poster = "/assets/images/home-truncated/floral-gate.webp";
 		hotspot(643, 412, 294);
-		setPhase("waiting");
+		setPhase(activated ? "waiting" : "sound-choice");
 		layer.dataset.openerFallback = "";
-		enter.hidden = false;
+		enter.hidden = !activated;
 		enter.disabled = false;
 		delete layer.dataset.bufferPercent;
 	}
@@ -326,6 +330,44 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		}
 		animeFrame = anime.requestVideoFrameCallback(onAnimeFrame);
 	}
+	function beginWithSound(useSound) {
+		if (signal.aborted || phase !== "sound-choice") return;
+		activated = true;
+		muted = !useSound;
+		choice.hidden = true;
+		volume.disabled = false;
+		level.disabled = false;
+		setPhase("intro");
+		audio();
+		skip.focus({ preventScroll: true });
+		if (layer.hasAttribute("data-opener-fallback")) {
+			fallback();
+			return;
+		}
+		startupTimer = setTimeout(() => {
+			if (phase === "intro" && anime.readyState < 2) fallback();
+		}, 20000);
+		// Keep play() synchronous with this real click; consent alone cannot
+		// grant autoplay permission for a future visit or a different element.
+		anime.play().catch(() => {
+			if (signal.aborted || phase !== "intro") return;
+			if (anime.error) {
+				fallback();
+				return;
+			}
+			clearTimeout(startupTimer);
+			setPhase("sound-choice");
+			activated = false;
+			audio();
+			choice.hidden = false;
+			soundError.hidden = false;
+			volume.disabled = true;
+			level.disabled = true;
+			soundOn.focus({ preventScroll: true });
+		});
+	}
+	soundOn.addEventListener("click", () => beginWithSound(true), events);
+	soundOff.addEventListener("click", () => beginWithSound(false), events);
 	level.addEventListener(
 		"input",
 		() => {
@@ -454,6 +496,10 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 				media.load();
 			}
 			stage.hidden = true;
+			choice.hidden = true;
+			soundError.hidden = true;
+			volume.disabled = false;
+			level.disabled = false;
 			stage.style.removeProperty("opacity");
 			stage.style.removeProperty("transition");
 			enter.hidden = true;
@@ -476,8 +522,13 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	enter.hidden = true;
 	enter.disabled = false;
 	layer.dataset.opener = clip.id;
-	setPhase("intro");
+	setPhase("sound-choice");
+	choice.hidden = false;
+	soundError.hidden = true;
+	volume.disabled = true;
+	level.disabled = true;
 	audio();
+	soundOn.focus({ preventScroll: true });
 	anime.poster = clip.poster;
 	anime.preload = "auto";
 	anime.src = clip.src;
@@ -485,10 +536,4 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		video.preload = "auto";
 		video.src = lightweight ? `${floralVideo720p}#t=3.2` : floralVideo4k;
 	}
-	startupTimer = setTimeout(() => {
-		if (phase === "intro" && anime.readyState < 2) fallback();
-	}, 20000);
-	anime.play().catch(() => {
-		if (!signal.aborted && phase === "intro") waitForClick();
-	});
 }
