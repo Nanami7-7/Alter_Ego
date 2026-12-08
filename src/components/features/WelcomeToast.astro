@@ -1,15 +1,7 @@
 ---
-import { profileConfig } from "@/config/profileConfig";
+import welcomeAvatar from "@/assets/images/welcome-avatar.webp";
 import { siteConfig } from "@/config/siteConfig";
-import { getImagePreview } from "@/utils/image-preview-utils";
 import { url } from "@/utils/url-utils";
-
-const logo = siteConfig.navbar.logo;
-const welcomeAvatar = logo?.type === "url"
-	? logo.value
-	: logo?.type === "image" && logo.value.startsWith("/")
-		? url(logo.value)
-		: profileConfig.avatar && getImagePreview(url(profileConfig.avatar)).src;
 ---
 
 <welcome-toast
@@ -21,9 +13,7 @@ const welcomeAvatar = logo?.type === "url"
 	data-home-path={url("/")}
 	inert
 >
-	{welcomeAvatar && (
-		<img class="welcome-toast-avatar" src={welcomeAvatar} alt="" width="48" height="48" />
-	)}
+	<img class="welcome-toast-avatar" src={welcomeAvatar.src} alt="" width="48" height="48" decoding="async" />
 	<div class="welcome-toast-copy">
 		<strong class="welcome-toast-title">欢迎来到{siteConfig.title}！</strong>
 		<p class="welcome-toast-message">很高兴在这里遇见你。</p>
