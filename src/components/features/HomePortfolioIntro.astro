@@ -117,6 +117,10 @@ const initialStyle = initialHome
 		<div class="floral-bridge" data-floral-bridge aria-hidden="true" hidden></div>
 		<div class="floral-opener" data-floral-opener hidden>
 			<video data-anime-video playsinline muted disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true"></video>
+			<div class="floral-character" data-intro-character aria-hidden="true" hidden>
+				<img alt="" width="576" height="720" decoding="async" />
+				<canvas width="576" height="720"></canvas>
+			</div>
 			<button class="floral-enter" data-floral-enter hidden type="button" aria-label="点击枝桠，继续播放"></button>
 		</div>
 		<div class="floral-sound-choice" data-floral-sound-choice hidden role="group" aria-labelledby="floral-sound-title" aria-describedby="floral-sound-description">
@@ -434,6 +438,28 @@ const initialStyle = initialHome
 	}
 	.home-portfolio-intro__petals .floral-opener video {
 		visibility: visible; object-fit: contain;
+	}
+	.floral-opener[data-composition="character"] {
+		inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none;
+		background: #103839 url("/assets/images/home-truncated/floral-gate.webp") center / cover no-repeat;
+	}
+	.home-portfolio-intro__petals .floral-opener[data-composition="character"] video {
+		visibility: hidden;
+	}
+	.floral-character { position: absolute; bottom: 0; pointer-events: none; }
+	.home-portfolio-intro__petals[data-opener="subaru"] .floral-character {
+		left: 0; height: min(96dvh, 62rem); aspect-ratio: 4 / 5;
+	}
+	.floral-character img, .floral-character canvas {
+		position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+	}
+	.floral-character canvas { visibility: hidden; }
+	.floral-character[data-ready] canvas { visibility: visible; }
+	.floral-character[data-ready] img { visibility: hidden; }
+	@media (max-width: 767px) {
+		.home-portfolio-intro__petals[data-opener="subaru"] .floral-character {
+			left: -6vw; height: min(48dvh, 100vw);
+		}
 	}
 	.home-portfolio-intro__petals .floral-enter {
 		position: absolute; left: var(--branch-x); top: var(--branch-y);

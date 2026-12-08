@@ -1,6 +1,7 @@
 import floralVideo4k from "@/assets/home-intro/floral-playback-4k.webm?url";
 import floralVideo720p from "@/assets/home-intro/floral-petals-clean.webm?url";
 import { homeAnimeOpeners } from "@/config/homeAnimeOpenersConfig";
+import { createIntroCharacterRenderer } from "./intro-character-renderer";
 
 function chooseOpener() {
 	const forced = new URLSearchParams(location.search).get("opener");
@@ -46,6 +47,9 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	}
 	const stage = layer.querySelector("[data-floral-opener]");
 	const anime = stage.querySelector("[data-anime-video]");
+	const character = stage.querySelector("[data-intro-character]");
+	const characterPoster = character.querySelector("img");
+	const characterCanvas = character.querySelector("canvas");
 	const bridge = layer.querySelector("[data-floral-bridge]");
 	const enter = stage.querySelector("[data-floral-enter]");
 	const volume = layer.querySelector("[data-floral-volume]");
@@ -77,6 +81,9 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		}
 	}
 	const clip = chooseOpener();
+	const characterOnly = clip.composition === "character";
+	let characterRenderer;
+	let gateObserver;
 	const lightweight =
 		new URLSearchParams(location.search).get("quality") === "720p";
 	const start = lightweight ? 3.2 : 0;
@@ -119,6 +126,14 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		stage.style.setProperty("--branch-y", `${y / 7.2}%`);
 		stage.style.setProperty("--branch-size", `${size / 12.8}%`);
 	}
+	function fullScreenHotspot() {
+		const { width, height } = layer.getBoundingClientRect();
+		const fit = Math.max(width / 2048, height / 1152);
+		// Same centre/cover geometry as the original gate, including portrait crops.
+		stage.style.setProperty("--branch-x", `${width / 2 + 4 * fit}px`);
+		stage.style.setProperty("--branch-y", `${height / 2 + 84 * fit}px`);
+		stage.style.setProperty("--branch-size", `${470.4 * fit}px`);
+	}
 	function stopAnimeFrame() {
 		if (animeFrame !== undefined) anime.cancelVideoFrameCallback(animeFrame);
 		animeFrame = undefined;
@@ -140,7 +155,10 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		anime.pause();
 		anime.removeAttribute("src");
 		anime.poster = "/assets/images/home-truncated/floral-gate.webp";
-		hotspot(643, 412, 294);
+		characterRenderer?.dispose();
+		character.hidden = true;
+		if (characterOnly) fullScreenHotspot();
+		else hotspot(643, 412, 294);
 		setPhase(activated ? "waiting" : "sound-choice");
 		layer.dataset.openerFallback = "";
 		enter.hidden = !activated;
@@ -166,9 +184,26 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		)
 			mainFrame = video.requestVideoFrameCallback(onMainFrame);
 	}
-	// Both pictures use the same gate image. Match its 2048x1152 source
-	// coordinates before zooming so the branch stays in one continuous place.
+	// Character layers keep the original camera. Legacy composites match the
+	// same 2048x1152 gate coordinates during their transition.
 	async function moveIntoBranch() {
+		if (characterOnly) {
+			// Only the character fades. The gate stays at the main video's framing.
+			bridge.hidden = false;
+			if (character.hidden) return;
+			const effect = character.animate([{ opacity: 1 }, { opacity: 0 }], {
+				duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 120 : 420,
+				easing: "ease-out",
+				fill: "forwards",
+			});
+			transitions.add(effect);
+			try {
+				await effect.finished;
+			} catch {
+				// Skip/route changes use the shared abort cleanup.
+			}
+			return;
+		}
 		const bounds = layer.getBoundingClientRect();
 		const frame = stage.getBoundingClientRect();
 		const fit = Math.max(bounds.width / 2048, bounds.height / 1152);
@@ -321,13 +356,15 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 				throw new Error("Main video frame not presented");
 			if (signal.aborted) return;
 			setPhase("main");
-			stage.hidden = true;
 			bridge.hidden = true;
 			for (const effect of transitions) effect.cancel();
 			transitions.clear();
 			delete layer.dataset.bufferPercent;
 			if (video.requestVideoFrameCallback)
 				mainFrame = video.requestVideoFrameCallback(onMainFrame);
+			characterRenderer?.dispose();
+			character.hidden = true;
+			stage.hidden = true;
 		} catch {
 			if (signal.aborted) return;
 			for (const effect of transitions) effect.cancel();
@@ -521,6 +558,12 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			for (const effect of transitions) effect.cancel();
 			transitions.clear();
 			bridge.hidden = true;
+			characterRenderer?.dispose();
+			gateObserver?.disconnect();
+			character.hidden = true;
+			characterPoster.removeAttribute("src");
+			delete character.dataset.ready;
+			delete stage.dataset.composition;
 			stopAnimeFrame();
 			if (mainFrame !== undefined) video.cancelVideoFrameCallback(mainFrame);
 			for (const media of [video, anime]) {
@@ -553,8 +596,13 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		{ once: true },
 	);
 
-	hotspot(clip.x, clip.y, clip.size);
+	stage.dataset.composition = characterOnly ? "character" : clip.composition || "composite";
 	stage.hidden = false;
+	if (characterOnly) {
+		fullScreenHotspot();
+		gateObserver = new ResizeObserver(fullScreenHotspot);
+		gateObserver.observe(layer);
+	} else hotspot(clip.x, clip.y, clip.size);
 	enter.hidden = true;
 	enter.disabled = false;
 	layer.dataset.opener = clip.id;
@@ -565,9 +613,24 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	level.disabled = true;
 	audio();
 	focusSoundChoice();
-	anime.poster = clip.poster;
-	anime.preload = "auto";
-	anime.src = clip.src;
+	if (characterOnly) {
+		character.hidden = false;
+		characterPoster.src = clip.poster;
+		try {
+			characterRenderer = createIntroCharacterRenderer(anime, characterCanvas, {
+					onFrame: () => { character.dataset.ready = ""; },
+				onError: fallback,
+			});
+		} catch {
+			fallback();
+		}
+	}
+	if (!layer.hasAttribute("data-opener-fallback")) {
+		if (!characterOnly)
+			anime.poster = clip.poster;
+		anime.preload = "auto";
+		anime.src = clip.src;
+	}
 	if (!preloaded) {
 		video.preload = "auto";
 		video.src = lightweight ? `${floralVideo720p}#t=3.2` : floralVideo4k;

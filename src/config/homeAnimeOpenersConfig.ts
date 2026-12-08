@@ -18,6 +18,7 @@ type HomeAnimeOpener = {
 	x: number;
 	y: number;
 	size: number;
+	composition?: "character";
 	// Scale used by build-anime-openers.py to composite the 2048px gate.
 	gateScale: number;
 };
@@ -47,6 +48,7 @@ export const homeAnimeOpeners: HomeAnimeOpener[] = [
 	},
 	{
 		id: "subaru",
+		composition: "character",
 		src: subaru,
 		poster: subaruPoster,
 		pause: null,

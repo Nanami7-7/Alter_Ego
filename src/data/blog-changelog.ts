@@ -25,6 +25,21 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-09",
+		version: "v1.0.30",
+		displayDate: "2026 年 12 月 9 日",
+		kind: "开屏体验",
+		title: "安和昴人物独立定位，枝桠保持原视角",
+		summary: "电脑和手机分别调整人物大小与位置，点击枝桠后人物淡出，再接原有 4K 动画。",
+		details: [
+			"人物独立叠放在原枝桠背景上，播放和点击时保持背景的构图与比例。",
+			"手机端人物缩小并放在左下角，为中间枝桠保留交互空间；表情变化前停留的时机保持原有设置。",
+			"点击后仅淡出人物，待主视频首帧显示后完成交接，继续播放现有花瓣动画。",
+		],
+		tags: ["开屏", "角色", "手机适配"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-09",
 		version: "v1.0.29",
 		displayDate: "2026 年 12 月 9 日",
 		kind: "开屏体验",
