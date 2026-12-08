@@ -24,6 +24,22 @@ export type BlogChangelogEntry = {
  */
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
+		date: "2026-12-09",
+		version: "v1.0.27",
+		displayDate: "2026 年 12 月 9 日",
+		kind: "首页开屏",
+		title: "随机角色引导，点击枝桠继续开屏",
+		summary:
+			"四段角色素材随机轮换，在指定动作停留，点击枝桠后衔接 4K 花瓣动画。",
+		details: [
+			"角色素材预先压缩并替换绿幕，每次只加载选中的一段；原有圆形开始按钮改为直接点击枝桠。",
+			"阿尼亚与派蒙点击后先播完剩余动作；康娜从原素材第三秒开始，安和昴在表情变化前停留。",
+			"保留音量、跳过和首页预加载；角色出场自动静音播放，点击枝桠后开启声音。",
+		],
+		tags: ["首页", "开屏动画"],
+		tone: "feature",
+	},
+	{
 		date: "2026-12-08",
 		version: "v1.0.26",
 		displayDate: "2026 年 12 月 8 日",

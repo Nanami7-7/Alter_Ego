@@ -114,9 +114,10 @@ const initialStyle = initialHome
 	</div>
 	<div class="home-portfolio-intro__petals" role="dialog" aria-modal="true" aria-label="开屏动画">
 		<video data-floral-video playsinline disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true"></video>
-		<button class="floral-enter" data-floral-enter disabled type="button" aria-label="开启声音并继续播放">
-			<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9c-8 4-11 11 0 19 11-8 8-15 0-19Z M23 30C13 31 9 24 9 18c8 0 14 4 14 12Zm2 0c10 1 14-6 14-12-8 0-14 4-14 12Z M24 28v10"/></svg>
-		</button>
+		<div class="floral-opener" data-floral-opener hidden>
+			<video data-anime-video playsinline muted disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true"></video>
+			<button class="floral-enter" data-floral-enter hidden type="button" aria-label="点击枝桠，开启声音并继续播放"></button>
+		</div>
 		<div class="floral-controls">
 			<button data-floral-volume type="button" aria-label="静音" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="sound-on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m16 9 5 6m0-6-5 6"/></svg></button>
 			<input data-floral-level type="range" min="0" max="100" value="100" aria-label="开屏音量" />
@@ -312,6 +313,9 @@ const initialStyle = initialHome
 	@media (max-width: 767px) {
 		.home-portfolio-intro__petals::before { background-image: url("/assets/images/home-truncated/floral-gate-mobile.webp"); }
 	}
+	.home-portfolio-intro__petals[data-opener-phase]:not([data-opener-phase="main"])::before {
+		background: radial-gradient(ellipse at 50% 60%, #789d72, #193e3a 70%);
+	}
 	.home-portfolio-intro__petals[data-playing]::before { display: none; }
 	.home-portfolio-intro__petals[data-reveal] { background-color: transparent; }
 	.home-portfolio-intro__petals video {
@@ -323,7 +327,7 @@ const initialStyle = initialHome
 		visibility: hidden;
 		pointer-events: none;
 	}
-	.home-portfolio-intro__petals[data-playing] video { visibility: visible; }
+	.home-portfolio-intro__petals[data-playing] > [data-floral-video] { visibility: visible; }
 	.home-portfolio-intro__petals button {
 		display: grid;
 		place-items: center;
@@ -340,16 +344,33 @@ const initialStyle = initialHome
 	.home-portfolio-intro__petals svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 	.floral-controls input { width: clamp(4rem, 12vw, 7rem); min-height: 44px; accent-color: #e3e9a2; cursor: pointer; }
 	.floral-controls { align-items: center; position: absolute; top: max(1rem, env(safe-area-inset-top)); right: max(1rem, env(safe-area-inset-right)); display: flex; gap: .6rem; }
-	.home-portfolio-intro__petals .floral-enter {
-		position: absolute; top: 76%; left: 50%; transform: translate(-50%, -50%);
-		width: 60px; height: 60px; background: radial-gradient(circle at 50% 25%, #497e60, #173e39);
-		box-shadow: 0 0 0 4px #fcf6c32c, 0 0 24px #fff5a680;
+	.floral-opener {
+		position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+		width: min(100vw, 177.7778dvh); aspect-ratio: 16 / 9;
+		background: #103839; isolation: isolate;
 	}
-	.floral-enter svg { width: 40px; }
-	.home-portfolio-intro__petals[data-buffer-percent]::after { content: attr(data-buffer-percent); position: absolute; left: 50%; top: calc(76% + 40px); transform: translateX(-50%); color: white; background: #173f39; border-radius: 1rem; padding: .15rem .6rem; font-variant-numeric: tabular-nums; pointer-events: none; }
+	.home-portfolio-intro__petals .floral-opener video {
+		visibility: visible; object-fit: contain;
+	}
+	.home-portfolio-intro__petals .floral-enter {
+		position: absolute; left: var(--branch-x); top: var(--branch-y);
+		transform: translate(-50%, -50%); width: var(--branch-size); height: auto; aspect-ratio: 1;
+		min-width: 44px; min-height: 44px;
+		border: 0; border-radius: 50%; background: transparent;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.home-portfolio-intro__petals .floral-enter:hover { background: #fff5b714; box-shadow: 0 0 30px #fff5b72b; }
 	.floral-enter:disabled { cursor: progress; }
-	.floral-enter::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid #fff4b8; animation: floral-ripple 2.2s ease-out infinite; }
-	@keyframes floral-ripple { from { transform: scale(.94); opacity: .8; } to { transform: scale(1.35); opacity: 0; } }
+	.floral-enter::before {
+		content: ""; position: absolute; inset: 4%; border-radius: 50%;
+		border: 1px solid #fff4b899; animation: floral-ripple 2.2s ease-out infinite;
+	}
+	.home-portfolio-intro__petals[data-buffer-percent]::after {
+		content: attr(data-buffer-percent); position: absolute; left: 50%; bottom: max(1.5rem, env(safe-area-inset-bottom));
+		transform: translateX(-50%); color: white; background: #173f39;
+		border-radius: 1rem; padding: .15rem .6rem; font-variant-numeric: tabular-nums; pointer-events: none;
+	}
+	@keyframes floral-ripple { from { transform: scale(.94); opacity: .8; } to { transform: scale(1.15); opacity: 0; } }
 	@media (prefers-reduced-motion: reduce) { .floral-enter::before { animation: none; } }
 	.home-portfolio-intro__petals [hidden], .sound-off, [data-floral-volume][aria-pressed="true"] .sound-on { display: none; }
 	[data-floral-volume][aria-pressed="true"] .sound-off { display: block; }
