@@ -54,7 +54,7 @@ python 'D:\MyWeb\Aemeath\scripts\backup\workstation.py' backup
 
 配置在仓库外的 `D:\MyWeb\Backups\backup-config.json`。恢复身份密钥位于 `D:\MyWeb-Recovery\age-identity.txt`，同目录保存恢复脚本、工具与说明；此目录已限制为当前 Windows 用户和 SYSTEM。密钥不打印、不进入 Git、不发到网站；本轮只临时放入私有 Linux 演练环境进行解密，已移除。
 
-**还需人工将 `D:\MyWeb-Recovery` 复制到 U 盘或另一台可信设备。** 单独的文件夹不能抵御整块 D 盘损坏；密钥和密文都仅在这块硬盘上时，仍有共同故障风险。恢复包含解密密钥，应独立保管。程序不能验证用户是否已将密钥保存在另一设备，因此不把“已异地保管密钥”记为完成。
+**U 盘恢复密钥验收已通过。** 2026-12-08 确认 `E:\MyWeb-Recovery` 位于 USB 设备上，8 个恢复文件与 D 盘副本的 SHA-256 一致。已用 U 盘上的 age 和密钥完整解密本机 2026-12-07 的最新输入包和整站快照，并核对两份加密包的校验值。U 盘保存恢复工具与密钥，加密备份保存在 `D:\MyWeb\Backups\Portable`。如果需要在服务器和 D 盘同时丢失时恢复，还需要另外保留加密备份副本。
 
 恢复新包（示例，目标必须是全新目录，放在受权限保护的恢复目录中）：
 

@@ -10,8 +10,8 @@
 | --- | --- |
 | `pnpm release:check` | 门禁测试 → Waline 补丁检查 → Astro 检查 → TypeScript 检查 → 完整构建 → 私有路径与本地资源检查 → SHA-256 文件清单；任何阶段失败返回非零 |
 | `pnpm release:assets` | 检查现有 dist，不重新构建；修改源码后须先完整检查 |
-| `pnpm release:online --base http://121.37.223.223` | 只读线上冒烟：8 个页面、视频 Range、留言读取、状态 JSON 和私有路径拒绝；记录 HTML 是否与本机一致，但不强制一致 |
-| `pnpm release:online --base http://121.37.223.223 --match-build` | 发布同一份 dist 后使用；除冒烟外，要求 8 个页面逐字节匹配本机构建清单 |
+| `pnpm release:online --base <访问地址>` | 只读线上冒烟：8 个页面、视频 Range、留言读取、状态 JSON 和私有路径拒绝；记录 HTML 是否与本机一致，但不强制一致 |
+| `pnpm release:online --base <访问地址> --match-build` | 发布同一份 dist 后使用；除冒烟外，要求 8 个页面逐字节匹配本机构建清单 |
 | `pnpm release:deps` | 保存网站 pnpm audit、outdated 及独立 Waline 服务 audit 的完整结果；有漏洞或命令异常时返回非零，正常发现可更新版本不单独视为失败 |
 
 每次运行在 `.artifacts/release/<UTC时间>/` 保存 `report.json` 和相关日志；资源检查还生成 `manifest.json`，记录每个文件的路径、大小、SHA-256。报告同时记录源码提交、工作区是否有未提交改动、锁文件摘要。报告不放入 dist，也不提交 Git。资源清单只标识本次构建，并不证明浏览器交互或服务端配置正确。
@@ -28,7 +28,7 @@
 4. 发布前通过 `ssh hw /usr/local/sbin/nanami-backup health` 确认备份健康，并确认有本次切换前的可回滚站点快照。若需要新快照，按 [备份说明](backup-recovery.md) 的现有命令执行，不直接改数据库文件。
 5. 将 dist 上传至独立暂存目录，不直接解包覆盖线上。将 `manifest.json` 留在站点目录之外；在服务器对暂存内容核对路径、文件数、大小和 SHA-256，拒绝符号链接、绝对路径、`..` 及未知文件。不可把整个源码、`.env.local` 或 private-gallery 上传到公开目录。
 6. 复用经过审核的部署过程：内容哈希资源先到位，再切换 HTML，首页最后切换；保留旧哈希资产以兼容已打开页面。覆盖前验证线上文件未被其他会话改动。不要运行 `rsync --delete` 或按新清单直接删旧目录，也不要覆盖 Nginx 配置、Waline 数据与备份目录。
-7. 执行 `pnpm release:online --base http://121.37.223.223 --match-build`，再核对回归表。域名可用后将 base 换成实际正式 HTTPS 地址。检查失败保留日志，修复或回滚；未经验证不宣布发布成功。
+7. 执行 `pnpm release:online --base <实际可访问的预览或正式地址> --match-build`，再核对回归表。备案暂停公网期间，通过 SSH 转发服务器 `127.0.0.1:18391` 进行只读验收，并核对公网 IP 仍返回 403；不要为了发布检查开放公网。域名可用后将 base 换成实际正式 HTTPS 地址。检查失败保留日志，修复或回滚；未经验证不宣布发布成功。
 
 现有历史专用上传脚本位于 `.artifacts`，不适合作为可复用发布工具：其中包含固定备份路径和旧文件摘要。本轮统一的是检查与操作流程，**没有新增自动覆盖线上文件的一键部署器**。
 

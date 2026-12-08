@@ -21,18 +21,69 @@
 | 旧手工备份 | 等新的 Portable 完整包、日包与恢复密钥校验成功后，逐项核对去重；未完成时保留 |
 | 旧哈希网页资产 | 不在本轮自动清理，避免破坏已打开页面及现用回滚 |
 
-## 本机待执行清单
+## 本机核查结果（2026-12-07）
 
-本轮本机批量删除遭自动审批检查 `blocked by policy` 拦截，未执行、未改道删除。随后准备含清理逻辑的 PowerShell 脚本和只读预览，也被相同检查拦截；脚本没有生成，不能提供不存在的执行入口。
+- 旧清单约 915.6 MiB 的 19 处路径已不存在，不再计入待清理空间；不要按那份历史清单重跑删除。
+- 从 D 盘回收站恢复了试验相册的 201 个文件（约 191.9 MiB）至 `D:/MyWeb/Originals/pre-avif-20261207`，按 `.artifacts/cleanup/originals-move.json` 逐一核对 SHA-256，全部吻合。原素材目录不属于网站部署产物，也不自动纳入站点备份。
+- 本机两份 Portable 完整包已实际解密并校验归档散列，最新输入包已通过 ZIP 完整性检查。旧手工网站包约 393.8 MiB，共 1559 个文件；对比两份完整包及最新日包，1532 个文件内容完全一致，其余 27 个是旧 HTML、JSON 或 XML，无独有图片或视频。2026-12-08 已删除该旧手工网站包。
 
-可供人工核对的精确清单位于 `.artifacts/cleanup/local-plan.json`，原图逐文件散列位于 `.artifacts/cleanup/originals-move.json`。先把试验目录 `site-image-backup` 归档并核对，再清其上级目录；在原图未归档前，不能直接删整个 `illustration-compression-review`。旧手工备份、Portable/Automatic、密钥及当前 dist 不在这份删除清单中。
+## 本机清理结果（2026-12-08）
+
+删除已去重的旧手工整站包及 114 个过期截图、日志和临时诊断页，共 447871881 字节（约 427.1 MiB）。保留 Portable 轮换备份、尚未逐项比对的旧配置与留言备份、相册原素材、现行性能报告及发布验收记录。
+
+## 旧备份与原素材复核（2026-12-08）
+
+- 可移出日常备份目录的旧副本包括 `Backups/Automatic` 的三个旧 DPAPI 包及其状态文件、`Backups/Waline` 的旧 SQLite 副本和空的 `Backups/Website`。DPAPI 包的内容差异是旧清单、Git 已保留的旧站点配置及早期备份脚本。旧 SQLite 与 Portable 日包内的副本散列一致。两个计划任务均由 `run-portable.ps1` 启动。
+- 暂留 `Backups/ServerConfig`：手工配置包包含现有 Portable 完整包和已核对日包未覆盖的旧 Waline 管理入口配置，独立 DPAPI 环境配置也未确认内容重复。
+- 用户已移除原素材归档的 `thumbs` 目录。另核对 `wallpapers` 内的 `Carlotta1.webp` 和 `Carlotta5.webp` 是同一画面的两个尺寸（1200 × 488 和 1920 × 780）；两份壁纸归档目前都在。`gallery/.gitkeep` 仍在，是零字节占位文件。
+- 批量删除被自动审批拦截后，用户已手动清理 `Backups/Automatic`、`Backups/Waline` 和 `Backups/Website`。复查确认 `Portable` 和 `ServerConfig` 仍在。
+
+## 服务器清理结果（2026-12-08）
+
+通过 `ssh hw` 清理 3 个 12 月 5 日的部署暂存目录、1 个旧备份安装暂存目录，以及 pip 下载、node-gyp 头文件和 pnpm 元数据缓存。系统盘可用空间实测增加 327732 KiB（约 320 MiB）。保留包存储、宝塔 AI 浏览器组件、线上资源、定时备份和回滚副本。
+
+清理后核对 Nginx、Waline、站点统计、状态采集和备份定时器。首页、关于页、公开与隐藏相册页面、状态接口及携带本站 Origin 的留言读取均返回 HTTP 200。最近一次定时备份状态为成功。
+
+随后单独清理了 Waline 用户的 pnpm 包存储 `/var/lib/nanami-waline/.local/share/pnpm/store`。当前程序和回滚副本均无符号链接指向该存储。系统盘可用空间实测再增加 385096 KiB（约 376 MiB），Waline 公开留言读取返回 HTTP 200。root 的 pnpm 存储和宝塔 AI 浏览器组件仍保留。
 
 ## 本轮结果（2026-12-07）
 
 服务器新完整快照 `/var/backups/nanami/full-20261207T124409291426Z/snapshot.tar.gz` 已校验。服务器清理 45 个精确目标，被清理目录按 du 合计 2025296 KiB（约 1.93 GiB，含硬链接时不等于实际新增空闲空间）；保留当前站点/留言程序及各一套回滚，标准备份和宝塔备份保留。详细已删路径记录位于当前站点私有回滚目录的 cleanup.json。
 
-本机待清理约 915.6 MiB；另约 191.9 MiB 原素材将先移动归档，不能计入删除量。清单位于 `.artifacts/cleanup/local-plan.json` 与 `originals-move.json`。本轮没有本机删除成功记录，不能声称本机已完成清理。
-
 此轮只整理文件、文档与私有部署材料，不更改网站页面，不提高站点版本或新增访客公告。
 
 整理后线上 15 项只读检查通过：`.artifacts/release/20261207T125347744969Z/report.json`；34 个文档相对链接核对通过。本轮未改渲染代码，因此没有重新构建或重新上传网站。
+
+## 服务器历史残留清理（2026-12-09）
+
+已删除 16 个验收完成的历史网站部署目录、当前首页发布的 `staged` / `rehearsal` / `release.tar.gz` 中间产物、root 下废弃的宝塔安装及恢复演练脚本和 Python 缓存，以及 `/root/.local/share/pnpm/store`。退役壁纸目录的 175 个文件已逐一核对，在保留的标准完整备份中均有内容完全一致的副本。清理前后，现行 Waline 程序和回滚程序的全部文件散列一致。
+
+核查期间有新的实用链接发布，因此重新生成并校验了包含该更新的完整快照：`/var/backups/nanami/full-20261208T164324499861Z/snapshot.tar.gz`，590090894 字节（约 563 MiB），SHA-256 为 `9c2d713d2be71cb192d94a185d3cfdb19b9d31b0e4fa007e5d12f324ec03e7c4`。本次任务早前生成、尚未包含该更新的临时完整快照已删除，避免重复保留。
+
+历史部署、缓存等实际释放约 1.5 GiB；扣除本次新增并保留的完整快照，与任务开始相比净增加空闲约 0.94 GiB。最终系统盘可用 29816311808 字节（约 27.8 GiB）。部署回滚目录合计约 16.8 MiB。原始删除计数还包含本任务自己生成的临时快照，不能全部计作历史垃圾。
+
+保留以下恢复材料和组件：
+
+- 网站回滚：`/var/backups/nanami-site/home-card-20261208T160348Z` 和 `/var/backups/nanami-site/build-security-custom-links-20261209`。两次发布有覆盖关系，先回滚实用链接，再回滚首页；不修改它们的 manifest 来绕过当前文件核对。
+- Waline 回滚：`/opt/nanami-waline-rollback-20261207T122542Z` 及 `/var/backups/nanami-waline/deps-20261207T122542Z`。
+- 标准备份当前有 11 份日备份、3 份完整备份，健康检查通过；`/www/backup` 的宝塔备份保留。
+- `/var/lib/bt-ai-browser` 约 415 MiB，尚未确认是否会被宝塔按需调用，本次保留。已打开页面和回滚可能引用的线上旧哈希资源也继续保留。
+
+最终 17 项只读 HTTP 检查全部通过：SSH 预览页面、状态和留言读取正常，4K 视频分段请求返回 206，私有文件探测返回 404；公网 IP 维持备案期间的 403 限制。Nginx 配置检查、网站/留言/统计/状态服务和备份定时器均正常。82 个现用发布文件及 29 个回滚文件散列核对通过。
+
+精确删除清单保存在服务器现行回滚目录的 `cleanup.json`；本地证据为 `.artifacts/cleanup/server-20261209-after.json`。本次仅清理服务器历史文件并补记本文档，不重建、不发布、不提高网站版本。
+
+
+## 临时产物复核（2026-12-09）
+
+本轮核对旧测试、构建、录屏与部署目录的内容。`.artifacts` 共有 5315 个文件、1816654872 字节；`OpenAnime/.work` 原有 1008 个文件、613599703 字节。旧相册部署包里的 58 张原图均已找到散列完全一致的正式素材副本，无需继续保存该部署包。
+
+两份阿尼亚抠图模型从临时目录移至 `D:/MyWeb/OpenAnime/models/`，移动前后 SHA-256 一致：`anime-isnet.onnx`（176069933 字节）与 `u2netp.onnx`（4574861 字节）。重新生成素材时，将这两个位置分别传给 `scripts/media/build-anya-layers.py` 的 `--anime-model` 和 `--model`。四份角色原视频、额外音轨、用户要求的电脑/手机效果录屏、`Intro-UI-Test` 早期视频母版与测试实现继续保留。
+
+**删除尚未执行**：自动审批拒绝了删除旧 checkout 的目录链接，以及递归删除 `OpenAnime/.work` 的操作，返回原因仅为 `blocked by policy`；本轮不计入任何已释放空间。旧的 4396 压缩预览和 OpenAnime 对照预览进程已停止，当前网站预览保留。
+
+后续可清理范围为旧 `.artifacts` 内容、移出模型后的 `OpenAnime/.work`（432954909 字节）及 `Intro-UI-Test` 内五张对照 JPG；保留本轮发布产生的唯一一套检查记录。尤其注意 `.artifacts/intro-speed/checkout/node_modules` 是指向当前 `Aemeath/node_modules` 的目录链接，不能跟随链接删除当前依赖。不要将整棵 `.artifacts` 或源码目录上传至网站。
+
+本轮发布已完成：服务器已更新至 `v1.0.31`，92 个变更文件散列与上传清单一致；公开相册原图未改动。完整发布检查（构建、类型与安全回归）通过，电脑/手机四种开场及内页共 18 项浏览器检查通过，SSH 预览下 15 项线上只读检查通过；新增 4K 色彩/透明视频均返回正确的 206 分段响应。公网 IP 仍返回 403，Nginx 配置检查通过。
+
+本轮构建/浏览器记录为 `.artifacts/release/20261208T214935304949Z`，线上记录为 `.artifacts/release/20261208T220147418972Z`。发布回滚材料位于服务器 `/var/backups/nanami-site/cleanup-publish-20261208T215841Z`，切换前完整快照为 `/var/backups/nanami/full-20261208T215138490867Z/snapshot.tar.gz`。这些记录只用于本轮验收和恢复，后续按上方保留规则轮换。**发布成功不代表清理成功；上述旧临时目录仍未删除。**
