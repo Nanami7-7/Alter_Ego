@@ -19,10 +19,11 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	const skip = layer.querySelector("[data-skip-petals]");
 	let starting = false;
 	const lightweight = new URLSearchParams(location.search).get("quality") === "720p";
-	const startOffset = lightweight ? 0 : 3.2;
+	// The 4K cut joins the revised tail at frame 437. Its first 18 frames cover the page.
+	const revealTime = lightweight ? 317 / 30 : (437 + 18) / 60;
 	let frame;
 	function reveal(time) {
-		if (time + startOffset < 317 / 30 || layer.hasAttribute("data-reveal")) return;
+		if (time < revealTime || layer.hasAttribute("data-reveal")) return;
 		layer.dataset.reveal = "";
 		document.documentElement.removeAttribute("data-floral-loading");
 	}

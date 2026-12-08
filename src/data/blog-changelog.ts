@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.21",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "首页开屏",
+		title: "花瓣散开时逐渐露出首页",
+		summary: "默认 4K 开屏沿用原片开头，结尾接上重新制作的花瓣转场。",
+		details: ["大花掠过后，首页从花朵之间露出，零散花瓣继续飘过页面。"],
+		tags: ["首页", "开屏动画"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.20",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "体验修复",
