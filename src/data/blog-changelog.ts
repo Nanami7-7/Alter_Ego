@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.18",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "站点外观",
+		title: "使用透明底的 Alter Ego 人像",
+		summary: "导航、浏览器标签页和欢迎弹窗改用移除绿底的人像。",
+		details: [],
+		tags: ["外观", "图标"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.17",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "站点外观",

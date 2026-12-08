@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "零落成泥碾作尘，只有香如故",
 
 	// 博客版本
-	blogVersion: "Nanami v1.0.17",
+	blogVersion: "Nanami v1.0.18",
 
 	// Aemeath 主题版本
 	themeVersion: "V4.3.0",
@@ -60,8 +60,8 @@ export const siteConfig: SiteConfig = {
 
 	// Favicon 配置
 	favicon: [
-		{ src: "/favicon/alter-ego-16.png", sizes: "16x16" },
-		{ src: "/favicon/alter-ego-32.png", sizes: "32x32" },
+		{ src: "/favicon/alter-ego-16.png?v=2", sizes: "16x16" },
+		{ src: "/favicon/alter-ego-32.png?v=2", sizes: "32x32" },
 	],
 
 	// 导航栏配置
@@ -74,7 +74,7 @@ export const siteConfig: SiteConfig = {
 		// 4. 网络图片: { type: "url", value: "https://example.com/logo.png", alt: "Logo" }
 		logo: {
 			type: "image",
-			value: "/assets/alter-ego-avatar.webp",
+			value: "/assets/alter-ego-avatar.webp?v=2",
 		},
 		// 全宽导航栏，导航栏是否占满屏幕宽度
 		widthFull: false,
