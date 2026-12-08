@@ -25,6 +25,21 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-09",
+		version: "v1.0.29",
+		displayDate: "2026 年 12 月 9 日",
+		kind: "开屏体验",
+		title: "声音入场弹窗与直接进入",
+		summary: "开场提供有声、静音和直接进入三个选项，记住上次声音偏好。",
+		details: [
+			"采用花枝背景与浅色提示卡；有声或静音进入后，保留角色指引、枝桠交互和 4K 花瓣动画。",
+			"直接进入可跳过本次全部开场；同一标签页内不重复提示，新访问仍通过点击开始播放。",
+			"声音偏好仅保存于当前浏览器，不代表获得永久自动播放权限；清理网站数据后恢复默认。",
+		],
+		tags: ["开屏", "声音", "交互"],
+		tone: "feature",
+	},
+	{
+		date: "2026-12-09",
 		version: "v1.0.28",
 		displayDate: "2026 年 12 月 9 日",
 		kind: "首页外观",

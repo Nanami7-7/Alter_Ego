@@ -55,6 +55,27 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	const soundOn = choice.querySelector("[data-floral-sound-on]");
 	const soundOff = choice.querySelector("[data-floral-sound-off]");
 	const soundError = choice.querySelector("[data-floral-sound-error]");
+	const directEntry = choice.querySelector("[data-floral-direct-entry]");
+	const soundPreferenceKey = "ae:intro-sound:v1";
+	let preferredSound = "on";
+	try {
+		if (localStorage.getItem(soundPreferenceKey) === "off") preferredSound = "off";
+	} catch {
+		/* Storage may be blocked; every entry still works without it. */
+	}
+	choice.dataset.soundPreference = preferredSound;
+	const focusSoundChoice = () => {
+		(preferredSound === "off" ? soundOff : soundOn).focus({ preventScroll: true });
+	};
+	function rememberSound() {
+		preferredSound = muted ? "off" : "on";
+		choice.dataset.soundPreference = preferredSound;
+		try {
+			localStorage.setItem(soundPreferenceKey, preferredSound);
+		} catch {
+			/* Remembering a preference is optional, never a playback requirement. */
+		}
+	}
 	const clip = chooseOpener();
 	const lightweight =
 		new URLSearchParams(location.search).get("quality") === "720p";
@@ -62,7 +83,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	const revealTime = lightweight ? 317 / 30 : (437 + 18) / 60;
 	let phase = "sound-choice";
 	let amount = 1;
-	let muted = false;
+	let muted = preferredSound === "off";
 	let activated = false;
 	let busy = false;
 	let mainPrimed = Promise.resolve();
@@ -75,6 +96,13 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	function setPhase(next) {
 		phase = next;
 		layer.dataset.openerPhase = next;
+		if (next === "sound-choice") {
+			layer.setAttribute("aria-labelledby", "floral-sound-title");
+			layer.setAttribute("aria-describedby", "floral-sound-description");
+		} else {
+			layer.removeAttribute("aria-labelledby");
+			layer.removeAttribute("aria-describedby");
+		}
 	}
 	function audio() {
 		video.volume = ["transition", "main"].includes(phase) ? amount : 0;
@@ -334,6 +362,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		if (signal.aborted || phase !== "sound-choice") return;
 		activated = true;
 		muted = !useSound;
+		rememberSound();
 		choice.hidden = true;
 		volume.disabled = false;
 		level.disabled = false;
@@ -363,17 +392,21 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			soundError.hidden = false;
 			volume.disabled = true;
 			level.disabled = true;
-			soundOn.focus({ preventScroll: true });
+			focusSoundChoice();
 		});
 	}
 	soundOn.addEventListener("click", () => beginWithSound(true), events);
 	soundOff.addEventListener("click", () => beginWithSound(false), events);
+	// Reuse the normal completion/abort path. Skipping must not persist a
+	// permanent opt-out or overwrite the sound preference.
+	directEntry.addEventListener("click", onComplete, events);
 	level.addEventListener(
 		"input",
 		() => {
 			const value = Number(level.value) / 100;
 			if (value > 0) amount = value;
 			muted = value === 0;
+			rememberSound();
 			audio();
 		},
 		events,
@@ -382,6 +415,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		"click",
 		() => {
 			muted = !muted;
+			rememberSound();
 			audio();
 		},
 		events,
@@ -496,6 +530,8 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 				media.load();
 			}
 			stage.hidden = true;
+			layer.removeAttribute("aria-labelledby");
+			layer.removeAttribute("aria-describedby");
 			choice.hidden = true;
 			soundError.hidden = true;
 			volume.disabled = false;
@@ -528,7 +564,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	volume.disabled = true;
 	level.disabled = true;
 	audio();
-	soundOn.focus({ preventScroll: true });
+	focusSoundChoice();
 	anime.poster = clip.poster;
 	anime.preload = "auto";
 	anime.src = clip.src;
