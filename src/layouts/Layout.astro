@@ -1,6 +1,5 @@
 ---
-import floralVideo4k from "@/assets/home-intro/floral-playback-4k.webm?url";
-import floralVideo720p from "@/assets/home-intro/floral-petals-clean.webm?url";
+import { floralVideoSources } from "@/scripts/floral-video-sources";
 import GoogleAnalytics from "@components/analytics/GoogleAnalytics.astro";
 import La51Analytics from "@components/analytics/La51Analytics.astro";
 import MicrosoftClarity from "@components/analytics/MicrosoftClarity.astro";
@@ -135,7 +134,7 @@ const canonicalUrl = new URL(
     <ThemeBootstrap
       pureStylesheets={pureStylesheets}
     />
-    {isHomePageCheck && <script is:inline define:vars={{ floralVideo4k, floralVideo720p }}>
+    {isHomePageCheck && <script is:inline define:vars={{ floralVideoSources }}>
       (() => {
         const params = new URLSearchParams(location.search);
         const variant = params.get("intro");
@@ -156,7 +155,25 @@ const canonicalUrl = new URL(
         const video = document.createElement("video");
         video.preload = "auto";
         video.playsInline = true;
-        video.src = params.get("quality") === "720p" ? `${floralVideo720p}#t=3.2` : floralVideo4k;
+        const lightweight = params.get("quality") === "720p";
+        const split = !lightweight && params.get("renderer") !== "original" &&
+          typeof WebGLRenderingContext !== "undefined" && !!video.requestVideoFrameCallback;
+        video.src = lightweight ? `${floralVideoSources.lightweight}#t=3.2` :
+          split ? floralVideoSources.color : floralVideoSources.original;
+        if (split) {
+          video.dataset.floralSplitSource = "1";
+          const alpha = document.createElement("video");
+          alpha.preload = "auto";
+          alpha.playsInline = true;
+          alpha.muted = true;
+          alpha.src = floralVideoSources.alpha;
+          window.__floralAlphaPreload = alpha;
+          window.addEventListener("home-portfolio-intro-complete", () => {
+            if (window.__floralAlphaPreload !== alpha) return;
+            delete window.__floralAlphaPreload;
+            alpha.pause(); alpha.removeAttribute("src"); alpha.load();
+          }, { once: true });
+        }
         window.__floralPreload = video;
         // The player takes ownership once it initializes. Release unused media on an early skip.
         window.addEventListener("home-portfolio-intro-complete", () => {

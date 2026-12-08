@@ -114,9 +114,14 @@ const initialStyle = initialHome
 	</div>
 	<div class="home-portfolio-intro__petals" role="dialog" aria-modal="true" aria-label="开屏动画">
 		<video data-floral-video playsinline disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true"></video>
+		<canvas class="floral-main-canvas" data-floral-canvas aria-hidden="true" hidden></canvas>
 		<div class="floral-bridge" data-floral-bridge aria-hidden="true" hidden></div>
 		<div class="floral-opener" data-floral-opener hidden>
 			<video data-anime-video playsinline muted disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true"></video>
+			<div class="floral-room" data-anya-room aria-hidden="true" hidden>
+				<canvas data-anya-screen width="1280" height="720"></canvas>
+				<canvas data-anya-foreground width="1280" height="720"></canvas>
+			</div>
 			<div class="floral-character" data-intro-character aria-hidden="true" hidden>
 				<img alt="" width="576" height="720" decoding="async" />
 				<canvas width="576" height="720"></canvas>
@@ -348,6 +353,9 @@ const initialStyle = initialHome
 		pointer-events: none;
 	}
 	.home-portfolio-intro__petals[data-playing] > [data-floral-video] { visibility: visible; }
+	.floral-main-canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
+	.home-portfolio-intro__petals[data-playing][data-floral-compositing] > [data-floral-canvas] { visibility: visible; }
+	.home-portfolio-intro__petals[data-floral-compositing] > [data-floral-video] { visibility: hidden; }
 	.home-portfolio-intro__petals button {
 		display: grid;
 		place-items: center;
@@ -436,6 +444,10 @@ const initialStyle = initialHome
 		width: min(100vw, 177.7778dvh); aspect-ratio: 16 / 9;
 		background: #103839; isolation: isolate; transform-origin: 0 0;
 	}
+	/* Same centred cover geometry as the 4K video, including portrait screens. */
+	.home-portfolio-intro__petals[data-opener="paimon"] .floral-opener {
+		width: max(100%, 177.777778dvh);
+	}
 	.home-portfolio-intro__petals .floral-opener video {
 		visibility: visible; object-fit: contain;
 	}
@@ -446,6 +458,15 @@ const initialStyle = initialHome
 	.home-portfolio-intro__petals .floral-opener[data-composition="character"] video {
 		visibility: hidden;
 	}
+	.floral-opener[data-composition="anya-room"] {
+		background: #103839 var(--anya-room-poster) center / contain no-repeat;
+	}
+	.floral-opener[data-composition="character"][data-main-underlay] { background: transparent; }
+	.home-portfolio-intro__petals .floral-opener[data-composition="anya-room"] > video { visibility: hidden; }
+	.floral-room { position: absolute; inset: 0; pointer-events: none; }
+	.floral-room canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+	.home-portfolio-intro__petals .floral-opener[data-room-ready] > video { visibility: hidden; }
+	.home-portfolio-intro__petals[data-opener="anya"][data-anya-room-playing]:not([data-room-released]) > :is([data-floral-video], [data-floral-canvas]) { visibility: hidden; }
 	.floral-character { position: absolute; bottom: 0; pointer-events: none; }
 	.home-portfolio-intro__petals[data-opener="subaru"] .floral-character {
 		left: 0; height: min(96dvh, 62rem); aspect-ratio: 4 / 5;
@@ -460,6 +481,22 @@ const initialStyle = initialHome
 		.home-portfolio-intro__petals[data-opener="subaru"] .floral-character {
 			left: -6vw; height: min(48dvh, 100vw);
 		}
+	}
+	/* Kanna is an independent cutout; these rules never transform the gate. */
+	.home-portfolio-intro__petals[data-opener="kanna"] .floral-character {
+		left: auto; right: 0; bottom: 0;
+		height: min(72dvh, 44rem); aspect-ratio: 13 / 10;
+	}
+	@media (max-width: 767px) {
+		.home-portfolio-intro__petals[data-opener="kanna"] .floral-character {
+			right: 0; bottom: 0; height: min(36dvh, 72vw);
+		}
+	}
+	/* Anya's mobile matte is independent of the unchanged cover projection. */
+	.home-portfolio-intro__petals[data-opener="anya"] .floral-character {
+		left: -7vw; bottom: 15dvh; height: min(44dvh, 88vw); aspect-ratio: 32 / 25;
+		/* Keep the head and pointing hand in view without moving the gate camera. */
+		mask-image: linear-gradient(#000 0 86%, transparent 100%);
 	}
 	.home-portfolio-intro__petals .floral-enter {
 		position: absolute; left: var(--branch-x); top: var(--branch-y);

@@ -1,8 +1,8 @@
-/** Composite side-by-side RGB/alpha video without a CPU pixel loop. */
+/** Composite packed alpha or a keyed TV without a CPU pixel loop. */
 export function createIntroCharacterRenderer(
 	video,
 	canvas,
-	{ onFrame, onError },
+	{ onFrame, onError, layout = "horizontal" },
 ) {
 	const gl = canvas.getContext("webgl", {
 		alpha: true,
@@ -81,12 +81,28 @@ export function createIntroCharacterRenderer(
 			uniform vec2 texel;
 			varying vec2 uv;
 			void main() {
+				${layout === "room" ? `
+				vec3 rgb = texture2D(frame, uv).rgb;
+				vec2 p = vec2(uv.x, 1.0 - uv.y);
+				float screen = step(0.27, p.x) * step(p.x, 0.70)
+					* step(0.10, p.y) * step(p.y, 0.68);
+				float key = smoothstep(0.25, 0.55, rgb.g - max(rgb.r, rgb.b)) * screen;
+				float alpha = 1.0 - key;
+				rgb.g = mix(rgb.g, min(rgb.g, max(rgb.r, rgb.b)), key);
+				` : layout === "vertical" ? `
+				float x = mix(texel.x * 0.5, 1.0 - texel.x * 0.5, uv.x);
+				float y = mix(texel.y * 0.5, 0.5 - texel.y * 0.5, uv.y);
+				vec3 rgb = texture2D(frame, vec2(x, y + 0.5)).rgb;
+				float mask = texture2D(frame, vec2(x, y)).r;
+				float alpha = clamp((mask - 0.015) / 0.97, 0.0, 1.0);
+				` : `
 				// Bilinear filtering must not cross the packed RGB/alpha seam.
 				float x = mix(texel.x * 0.5, 0.5 - texel.x * 0.5, uv.x);
 				float y = mix(texel.y * 0.5, 1.0 - texel.y * 0.5, uv.y);
 				vec3 rgb = texture2D(frame, vec2(x, y)).rgb;
 				float mask = texture2D(frame, vec2(x + 0.5, y)).r;
 				float alpha = clamp((mask - 0.015) / 0.97, 0.0, 1.0);
+				`}
 				gl_FragColor = vec4(rgb * alpha, alpha);
 			}
 		`,
@@ -124,8 +140,8 @@ export function createIntroCharacterRenderer(
 	function draw() {
 		if (disposed || video.readyState < 2 || !video.videoWidth) return;
 		try {
-			const width = video.videoWidth / 2;
-			const height = video.videoHeight;
+			const width = video.videoWidth / (layout === "horizontal" ? 2 : 1);
+			const height = video.videoHeight / (layout === "vertical" ? 2 : 1);
 			if (canvas.width !== width || canvas.height !== height) {
 				canvas.width = width;
 				canvas.height = height;
@@ -134,8 +150,8 @@ export function createIntroCharacterRenderer(
 			gl.texImage2D(
 				gl.TEXTURE_2D,
 				0,
-				gl.RGBA,
-				gl.RGBA,
+				gl.RGB,
+				gl.RGB,
 				gl.UNSIGNED_BYTE,
 				video,
 			);

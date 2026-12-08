@@ -1,4 +1,6 @@
 import anya from "@/assets/home-intro/openers/anya.mp4?url";
+import anyaCharacter from "@/assets/home-intro/openers/anya-character.mp4?url";
+import anyaCharacterPoster from "@/assets/home-intro/openers/anya-character.webp?url";
 import anyaPoster from "@/assets/home-intro/openers/anya.webp?url";
 import kanna from "@/assets/home-intro/openers/kanna.mp4?url";
 import kannaPoster from "@/assets/home-intro/openers/kanna.webp?url";
@@ -6,6 +8,8 @@ import subaru from "@/assets/home-intro/openers/subaru.mp4?url";
 import subaruPoster from "@/assets/home-intro/openers/subaru.webp?url";
 import paimon from "@/assets/home-intro/openers/paimon.mp4?url";
 import paimonPoster from "@/assets/home-intro/openers/paimon.webp?url";
+import paimonMobile from "@/assets/home-intro/openers/paimon-mobile.mp4?url";
+import paimonMobilePoster from "@/assets/home-intro/openers/paimon-mobile.webp?url";
 
 // Times refer to the compressed clips. Kanna already starts at source 00:03;
 // Subaru is cut before the expression change. Coordinates use a 1280×720 frame.
@@ -18,7 +22,9 @@ type HomeAnimeOpener = {
 	x: number;
 	y: number;
 	size: number;
-	composition?: "character";
+	composition?: "character" | "fixed-gate" | "anya-room";
+	mobileSrc?: string;
+	mobilePoster?: string;
 	// Scale used by build-anime-openers.py to composite the 2048px gate.
 	gateScale: number;
 };
@@ -26,9 +32,13 @@ type HomeAnimeOpener = {
 export const homeAnimeOpeners: HomeAnimeOpener[] = [
 	{
 		id: "anya",
+		composition: "anya-room",
 		src: anya,
+		mobileSrc: anyaCharacter,
+		mobilePoster: anyaCharacterPoster,
 		poster: anyaPoster,
-		pause: 3,
+		// The last syllable of “suki” finishes around 3.35 seconds.
+		pause: 3.4,
 		resume: true,
 		x: 650,
 		y: 280,
@@ -37,14 +47,15 @@ export const homeAnimeOpeners: HomeAnimeOpener[] = [
 	},
 	{
 		id: "kanna",
+		composition: "character",
 		src: kanna,
 		poster: kannaPoster,
 		pause: null,
 		resume: false,
-		x: 550,
-		y: 310,
-		size: 258,
-		gateScale: 0.55,
+		x: 643,
+		y: 412,
+		size: 294,
+		gateScale: 0.625,
 	},
 	{
 		id: "subaru",
@@ -60,12 +71,15 @@ export const homeAnimeOpeners: HomeAnimeOpener[] = [
 	},
 	{
 		id: "paimon",
+		composition: "fixed-gate",
+		mobileSrc: paimonMobile,
+		mobilePoster: paimonMobilePoster,
 		src: paimon,
 		poster: paimonPoster,
 		pause: 8.76,
 		resume: true,
-		x: 850,
-		y: 300,
+		x: 643,
+		y: 412,
 		size: 294,
 		gateScale: 0.625,
 	},

@@ -1,7 +1,8 @@
-import floralVideo4k from "@/assets/home-intro/floral-playback-4k.webm?url";
-import floralVideo720p from "@/assets/home-intro/floral-petals-clean.webm?url";
+import { floralVideoSources } from "./floral-video-sources";
+import { createFloralVideoRenderer } from "./floral-video-renderer";
 import { homeAnimeOpeners } from "@/config/homeAnimeOpenersConfig";
 import { createIntroCharacterRenderer } from "./intro-character-renderer";
+import { createAnyaRoomCompositor } from "./home-anya-compositor";
 
 function chooseOpener() {
 	const forced = new URLSearchParams(location.search).get("opener");
@@ -81,12 +82,41 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		}
 	}
 	const clip = chooseOpener();
-	const characterOnly = clip.composition === "character";
+	const mobileComposition = matchMedia("(max-width: 767px)").matches;
+	const anya = clip.composition === "anya-room";
+	const stationaryRoom = anya && !mobileComposition;
+	const characterOnly = clip.composition === "character" || (anya && mobileComposition);
+	let anyaRoom;
 	let characterRenderer;
 	let gateObserver;
 	const lightweight =
 		new URLSearchParams(location.search).get("quality") === "720p";
 	const start = lightweight ? 3.2 : 0;
+	let mainRenderer;
+	let alpha = window.__floralAlphaPreload;
+	delete window.__floralAlphaPreload;
+	const splitPlayback = !lightweight && new URLSearchParams(location.search).get("renderer") !== "original"
+		&& typeof WebGLRenderingContext !== "undefined" && !!video.requestVideoFrameCallback;
+	if (splitPlayback) {
+		alpha ||= document.createElement("video");
+		alpha.preload = "auto";
+		alpha.playsInline = true;
+		alpha.muted = true;
+		try {
+			mainRenderer = createFloralVideoRenderer(video, layer.querySelector("[data-floral-canvas]"), alpha, {
+				signal, original: floralVideoSources.original,
+			});
+			if (!alpha.getAttribute("src")) alpha.src = floralVideoSources.alpha;
+		} catch { /* The original transparent video remains the compatibility path. */ }
+	}
+	if (!mainRenderer && alpha) {
+		alpha.pause(); alpha.removeAttribute("src"); alpha.load();
+	}
+	if (!preloaded || (!mainRenderer && video.dataset.floralSplitSource === "1")) {
+		video.preload = "auto";
+		video.src = lightweight ? `${floralVideoSources.lightweight}#t=3.2`
+			: mainRenderer ? floralVideoSources.color : floralVideoSources.original;
+	}
 	const revealTime = lightweight ? 317 / 30 : (437 + 18) / 60;
 	let phase = "sound-choice";
 	let amount = 1;
@@ -143,6 +173,9 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		clearTimeout(startupTimer);
 		stopAnimeFrame();
 		anime.pause();
+		// Prepare the hidden homepage while the character is stationary. Avoid
+		// starting font/layout work at the first transparent 4K video frame.
+		document.documentElement.removeAttribute("data-floral-loading");
 		setPhase("waiting");
 		delete layer.dataset.bufferPercent;
 		enter.hidden = false;
@@ -156,16 +189,43 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		anime.removeAttribute("src");
 		anime.poster = "/assets/images/home-truncated/floral-gate.webp";
 		characterRenderer?.dispose();
+		anyaRoom?.dispose();
+		anyaRoom = undefined;
+		delete layer.dataset.anyaRoomPlaying;
+		delete layer.dataset.roomReleased;
 		character.hidden = true;
-		if (characterOnly) fullScreenHotspot();
+		if (anya) stage.dataset.composition = "character";
+		if (characterOnly || anya) fullScreenHotspot();
 		else hotspot(643, 412, 294);
+		if (activated) document.documentElement.removeAttribute("data-floral-loading");
 		setPhase(activated ? "waiting" : "sound-choice");
 		layer.dataset.openerFallback = "";
 		enter.hidden = !activated;
 		enter.disabled = false;
 		delete layer.dataset.bufferPercent;
 	}
+	function releaseRoom() {
+		if (!anyaRoom || layer.hasAttribute("data-room-released")) return;
+		layer.dataset.roomReleased = "";
+		const effect = stage.animate([{ opacity: 1 }, { opacity: 0 }], {
+			duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 120 : 550,
+			easing: "ease-in-out",
+			fill: "forwards",
+		});
+		transitions.add(effect);
+		effect.finished.then(() => {
+			if (signal.aborted) return;
+			anyaRoom?.dispose();
+			anyaRoom = undefined;
+			stage.hidden = true;
+			effect.cancel();
+			transitions.delete(effect);
+		}).catch(() => { /* Shared skip/abort cleanup cancels this fade. */ });
+	}
 	function reveal(time) {
+		// Flowers cover the camera change. Until this point the room never zooms.
+		if (phase === "main" && stationaryRoom && time >= revealTime - 0.55)
+			releaseRoom();
 		if (
 			phase !== "main" ||
 			time < revealTime ||
@@ -187,6 +247,29 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	// Character layers keep the original camera. Legacy composites match the
 	// same 2048x1152 gate coordinates during their transition.
 	async function moveIntoBranch() {
+		if (anya) {
+			// Desktop plays inside the stationary TV. Mobile keeps its character
+			// until a real main frame is underneath; neither path scales the gate.
+			if (!stationaryRoom || !anyaRoom) bridge.hidden = false;
+			return;
+		}
+		if (clip.composition === "fixed-gate") {
+			// The clip and bridge share the main video's centred cover projection.
+			// Only the character fades away: no camera movement at the handoff.
+			bridge.hidden = false;
+			const effect = stage.animate([{ opacity: 1 }, { opacity: 0 }], {
+				duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 120 : 380,
+				easing: "ease-out",
+				fill: "forwards",
+			});
+			transitions.add(effect);
+			try {
+				await effect.finished;
+			} catch {
+				// Skip or route change uses the shared abort cleanup.
+			}
+			return;
+		}
 		if (characterOnly) {
 			// Only the character fades. The gate stays at the main video's framing.
 			bridge.hidden = false;
@@ -278,10 +361,13 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			};
 			const check = () => {
 				if (signal.aborted || video.error) done(false);
-				else if (primed && video.readyState >= 2 && !video.seeking) done(true);
+				else if (primed && video.readyState >= 2 && !video.seeking && (!mainRenderer || mainRenderer.ready())) done(true);
 			};
 			for (const event of ["loadeddata", "canplay", "seeked", "error"])
-				video.addEventListener(event, check, { signal: readyEvents.signal });
+				{
+					video.addEventListener(event, check, { signal: readyEvents.signal });
+					alpha?.addEventListener(event, check, { signal: readyEvents.signal });
+				}
 			signal.addEventListener("abort", () => done(false), {
 				once: true,
 				signal: readyEvents.signal,
@@ -350,7 +436,11 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			// Start its clock only here, instead of losing the opening during a fade.
 			audio();
 			layer.dataset.playing = "";
-			await video.play();
+			if (stationaryRoom && anyaRoom) {
+				layer.dataset.anyaRoomPlaying = "";
+				anyaRoom.playMain();
+			}
+			await (mainRenderer ? mainRenderer.play() : video.play());
 			if (signal.aborted) return;
 			if (!(await waitForPresentedFrame()))
 				throw new Error("Main video frame not presented");
@@ -362,6 +452,20 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			delete layer.dataset.bufferPercent;
 			if (video.requestVideoFrameCallback)
 				mainFrame = video.requestVideoFrameCallback(onMainFrame);
+			if (stationaryRoom && anyaRoom) return;
+			if (anya && characterOnly && !character.hidden) {
+				stage.dataset.mainUnderlay = "";
+				const effect = character.animate([{ opacity: 1 }, { opacity: 0 }], {
+					duration: matchMedia("(prefers-reduced-motion: reduce)").matches ? 120 : 350,
+					easing: "ease-out",
+					fill: "forwards",
+				});
+				transitions.add(effect);
+				try { await effect.finished; } catch { return; }
+				if (signal.aborted) return;
+				effect.cancel();
+				transitions.delete(effect);
+			}
 			characterRenderer?.dispose();
 			character.hidden = true;
 			stage.hidden = true;
@@ -370,9 +474,12 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			for (const effect of transitions) effect.cancel();
 			transitions.clear();
 			bridge.hidden = true;
-			video.pause();
-			video.currentTime = start;
+			if (mainRenderer) mainRenderer.reset(start);
+			else { video.pause(); video.currentTime = start; }
 			delete layer.dataset.playing;
+			delete layer.dataset.anyaRoomPlaying;
+			delete layer.dataset.roomReleased;
+			delete stage.dataset.mainUnderlay;
 			busy = false;
 			setPhase("waiting-main");
 			enter.hidden = false;
@@ -475,12 +582,10 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			if (phase !== "waiting-main") {
 				// Unlock playback without leaking the main soundtrack under the character tail.
 				video.volume = 0;
-				mainPrimed = video
-					.play()
+				mainPrimed = (mainRenderer ? mainRenderer.prime(start) : video.play())
 					.then(() => {
 						if (signal.aborted) return;
-						video.pause();
-						video.currentTime = start;
+						if (!mainRenderer) { video.pause(); video.currentTime = start; }
 					})
 					.catch(() => {
 						/* startMain retries; a rejected play never blocks the character tail. */
@@ -558,12 +663,17 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			for (const effect of transitions) effect.cancel();
 			transitions.clear();
 			bridge.hidden = true;
+			mainRenderer?.dispose();
 			characterRenderer?.dispose();
+			anyaRoom?.dispose();
+			anyaRoom = undefined;
 			gateObserver?.disconnect();
 			character.hidden = true;
 			characterPoster.removeAttribute("src");
 			delete character.dataset.ready;
 			delete stage.dataset.composition;
+			delete stage.dataset.mainUnderlay;
+			stage.style.removeProperty("--anya-room-poster");
 			stopAnimeFrame();
 			if (mainFrame !== undefined) video.cancelVideoFrameCallback(mainFrame);
 			for (const media of [video, anime]) {
@@ -590,6 +700,8 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 				"opener",
 				"openerPhase",
 				"openerFallback",
+				"anyaRoomPlaying",
+				"roomReleased",
 			])
 				delete layer.dataset[key];
 		},
@@ -615,11 +727,26 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	focusSoundChoice();
 	if (characterOnly) {
 		character.hidden = false;
-		characterPoster.src = clip.poster;
+		characterPoster.src = (mobileComposition && clip.mobilePoster) || clip.poster;
 		try {
 			characterRenderer = createIntroCharacterRenderer(anime, characterCanvas, {
-					onFrame: () => { character.dataset.ready = ""; },
+				layout: anya ? "vertical" : "horizontal",
+				onFrame: () => {
+					if (!character.hasAttribute("data-ready")) character.dataset.ready = "";
+				},
 				onError: fallback,
+			});
+		} catch {
+			fallback();
+		}
+	}
+	if (stationaryRoom) {
+		stage.style.setProperty("--anya-room-poster", `url("${clip.poster}")`);
+		try {
+			anyaRoom = createAnyaRoomCompositor(anime, video, stage, {
+				...clip,
+				onReady: () => {},
+				onError: () => { if (phase === "main") releaseRoom(); else fallback(); },
 			});
 		} catch {
 			fallback();
@@ -627,12 +754,8 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	}
 	if (!layer.hasAttribute("data-opener-fallback")) {
 		if (!characterOnly)
-			anime.poster = clip.poster;
+			anime.poster = (mobileComposition && clip.mobilePoster) || clip.poster;
 		anime.preload = "auto";
-		anime.src = clip.src;
-	}
-	if (!preloaded) {
-		video.preload = "auto";
-		video.src = lightweight ? `${floralVideo720p}#t=3.2` : floralVideo4k;
+		anime.src = (mobileComposition && clip.mobileSrc) || clip.src;
 	}
 }

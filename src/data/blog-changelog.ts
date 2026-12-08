@@ -25,6 +25,21 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-09",
+		version: "v1.0.31",
+		displayDate: "2026 年 12 月 9 日",
+		kind: "开屏性能",
+		title: "优化 4K 花瓣视频解码与转场流畅度",
+		summary: "保留现有 4K 画面和角色构图，将颜色与透明遮罩分开解码，仅在花瓣散去阶段合成。",
+		details: [
+			"复用原视频压缩画面与时间戳，保持 3840 × 2160、60 fps；总传输量增加约 136 KB，以换取支持设备上的硬件解码。",
+			"角色到达点击位置时提前准备首页壁纸和字体，减少花瓣散去时集中加载。",
+			"保留原透明视频兼容回退，暂停后台播放，并在跳过时释放遮罩与图形资源。",
+		],
+		tags: ["开屏", "性能", "4K"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-09",
 		version: "v1.0.30",
 		displayDate: "2026 年 12 月 9 日",
 		kind: "开屏体验",
