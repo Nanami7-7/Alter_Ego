@@ -71,16 +71,12 @@ const mobileIllustrationWallpapers = mobileIllustrationFiles.map((file) =>
 const mobileFullSources = new Map(
 	mobileIllustrationFiles.flatMap((file) => {
 		const preview = (mobileWallpaperPreviews as Record<string, string>)[file];
-		// Use a same-size AVIF copy for the one illustration with a JPEG source.
-		const fullFile = file === "IUNO4.jpg" ? "wallpaper/IUNO4.avif" : file;
-		return preview && /\.(avif|webp)$/i.test(fullFile)
-			? [[preview, `${illustrationWallpaperPath}${fullFile}`] as const]
-			: [];
+		return preview ? [[preview, `${illustrationWallpaperPath}${file}`] as const] : [];
 	}),
 );
 
 export function getIllustrationWallpaperOriginal(src: string): string | undefined {
-	if (src.startsWith(illustrationWallpaperPath) && /\.(avif|webp)$/i.test(src)) return src;
+	if (src.startsWith(illustrationWallpaperPath) && /\.(avif|webp|png|jpe?g)$/i.test(src)) return src;
 	return mobileFullSources.get(src);
 }
 

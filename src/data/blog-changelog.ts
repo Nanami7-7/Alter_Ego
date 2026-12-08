@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.11",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "壁纸优化",
+		title: "壁纸复用已处理的插画文件",
+		summary: "高清壁纸直接使用插画目录里已经处理过的文件，移除了 IUNO4 的重复转码副本。",
+		details: ["IUNO4 加载原有的 JPEG，首张和轮播壁纸继续先显示缩略图。"],
+		tags: ["壁纸", "性能"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.10",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "壁纸优化",
