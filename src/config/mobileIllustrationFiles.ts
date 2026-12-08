@@ -11,4 +11,5 @@ export const mobileIllustrationFiles: readonly string[] = [
 	"Phrolova4.avif",
 	"Shorekeeper1.avif",
 	"Shu1.avif",
+	"Jinxi1.avif",
 ];

@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.25",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "首页壁纸",
+		title: "首页首张壁纸换为 Jinxi1",
+		summary: "桌面和手机先显示 Jinxi1 的展示图，再随机轮播插画。",
+		details: [],
+		tags: ["首页", "壁纸"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.24",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "首页开屏",
