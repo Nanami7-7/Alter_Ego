@@ -418,6 +418,11 @@ html[data-national-day-theme="true"] #wallpaper-wrapper {
     }
 }
 
+/* The opaque floral intro hides the wallpaper until the petal transition. */
+html[data-floral-loading] #wallpaper-wrapper {
+    background-image: none;
+}
+
 /* Overlay the decoded original without replacing the thumbnail or its cache key. */
 .wallpaper-full-image {
     position: absolute;

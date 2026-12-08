@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "零落成泥碾作尘，只有香如故",
 
 	// 博客版本
-	blogVersion: "Nanami v1.0.11",
+	blogVersion: "Nanami v1.0.13",
 
 	// Aemeath 主题版本
 	themeVersion: "V4.3.0",
@@ -60,18 +60,6 @@ export const siteConfig: SiteConfig = {
 
 	// Favicon 配置
 	favicon: [
-		{
-			src: "/favicon/xiaoai-avatar-512.png?v=20261028",
-			sizes: "512x512",
-		},
-		{
-			src: "/favicon/xiaoai-avatar-192.png?v=20261028",
-			sizes: "192x192",
-		},
-		{
-			src: "/favicon/xiaoai-avatar-180.png?v=20261028",
-			sizes: "180x180",
-		},
 		{
 			src: "/favicon/xiaoai-avatar-32.png?v=20261028",
 			sizes: "32x32",

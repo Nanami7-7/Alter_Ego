@@ -142,11 +142,20 @@ const canonicalUrl = new URL(
           if (localStorage.getItem("rainzt.home-portfolio-intro-enabled.v1") === "0" ||
               (!variant && sessionStorage.getItem("rainzt.home-portfolio-intro-seen.v1") === "1")) return;
         } catch { /* Storage is optional. */ }
+        document.documentElement.setAttribute("data-floral-loading", "");
         const video = document.createElement("video");
         video.preload = "auto";
         video.playsInline = true;
         video.src = params.get("quality") === "720p" ? `${floralVideo720p}#t=3.2` : floralVideo4k;
         window.__floralPreload = video;
+        // The player takes ownership once it initializes. Release unused media on an early skip.
+        window.addEventListener("home-portfolio-intro-complete", () => {
+          document.documentElement.removeAttribute("data-floral-loading");
+          if (window.__floralPreload !== video) return;
+          delete window.__floralPreload;
+          video.removeAttribute("src");
+          video.load();
+        }, { once: true });
       })();
     </script>}
     {analyticsConfig?.googleAnalyticsId && (

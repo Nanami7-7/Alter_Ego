@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.13",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "开屏优化",
+		title: "首页优先加载 4K 开屏",
+		summary: "壁纸延后到花瓣转场时加载，手机版开屏封面和标签页图标也缩小了。",
+		details: ["开屏视频从 2.61 MB 压缩到 1.88 MB，保留 4K 60 帧、透明花瓣和原音轨。跳过时开始加载当前壁纸。"],
+		tags: ["开屏", "性能"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.11",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "壁纸优化",

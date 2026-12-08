@@ -301,6 +301,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 			wallpaperWrapper?.classList.contains("non-home-wallpaper-hidden")
 		)
 			return null;
+		if (document.documentElement.hasAttribute("data-floral-loading")) return null;
 		var img = getSlideImage(slide);
 		if (!img) return null;
 		var deferredSrc = img.getAttribute("data-src");
@@ -674,6 +675,8 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 	// 国庆桌面默认壁纸已在首次初始化时随机选择，后续设置恢复会保留当前图片。
 
 	window.addEventListener("home-portfolio-intro-complete", () => {
+		var slides = getVisibleSlides();
+		loadSlideImage(slides[getCurrentIndex(slides)]);
 		startAutoPlay();
 	});
 	window.addEventListener("pagehide", () => {

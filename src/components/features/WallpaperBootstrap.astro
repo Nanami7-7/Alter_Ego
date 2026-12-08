@@ -79,6 +79,7 @@ const wallpaperConfig = {
 		]) {
 			if (!source) continue;
 			root.style.setProperty(`--wallpaper-initial-${variant}-${device}`, `url(${JSON.stringify(source)})`);
+			if (root.hasAttribute("data-floral-loading")) continue;
 			const preload = document.createElement("link");
 			preload.rel = "preload";
 			preload.as = "image";

@@ -307,6 +307,9 @@ const initialStyle = initialHome
 		inset: 0;
 		background: #103839 url("/assets/images/home-truncated/floral-gate.webp") center / cover no-repeat;
 	}
+	@media (max-width: 767px) {
+		.home-portfolio-intro__petals::before { background-image: url("/assets/images/home-truncated/floral-gate-mobile.webp"); }
+	}
 	.home-portfolio-intro__petals[data-playing]::before { display: none; }
 	.home-portfolio-intro__petals[data-reveal] { background-color: transparent; }
 	.home-portfolio-intro__petals video {

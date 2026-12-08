@@ -22,7 +22,9 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	const startOffset = lightweight ? 0 : 3.2;
 	let frame;
 	function reveal(time) {
-		if (time + startOffset >= 317 / 30) layer.dataset.reveal = "";
+		if (time + startOffset < 317 / 30 || layer.hasAttribute("data-reveal")) return;
+		layer.dataset.reveal = "";
+		document.documentElement.removeAttribute("data-floral-loading");
 	}
 	function onFrame(_, metadata) {
 		reveal(metadata.mediaTime);

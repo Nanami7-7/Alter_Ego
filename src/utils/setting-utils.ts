@@ -1264,7 +1264,8 @@ export function applyStoredSelectedWallpaper(): void {
 }
 
 function loadWallpaperSlideImage(slide: HTMLElement | null): void {
-	if (document.documentElement.dataset.siteTheme === "pure" || document.documentElement.dataset.wallpaperMode === "none") return;
+	const root = document.documentElement;
+	if (root.dataset.siteTheme === "pure" || root.dataset.wallpaperMode === "none" || root.hasAttribute("data-floral-loading")) return;
 	const image = slide?.querySelector<HTMLImageElement>("img");
 	if (!image) return;
 	const deferredSrc = image.getAttribute("data-src");
