@@ -301,7 +301,6 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 			wallpaperWrapper?.classList.contains("non-home-wallpaper-hidden")
 		)
 			return null;
-		if (document.documentElement.hasAttribute("data-floral-loading")) return null;
 		var img = getSlideImage(slide);
 		if (!img) return null;
 		var deferredSrc = img.getAttribute("data-src");

@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.24",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "首页开屏",
+		title: "花瓣散开时显示首页首屏",
+		summary: "开屏期间提前加载首张壁纸并显示底层的个人卡片，让花瓣直接散落在首页上。",
+		details: [],
+		tags: ["首页", "开屏动画"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.23",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "首页壁纸",
