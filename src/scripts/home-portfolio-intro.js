@@ -458,6 +458,8 @@ export function initHomePortfolioIntro() {
 		window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (event) => {
 			if (event.matches) finish();
 		}, { signal });
+		// Focus an available control while the play button is buffering.
+		skip.focus({ preventScroll: true });
 		playPetalAnimation(video, { signal, onComplete: finish });
 	};
 

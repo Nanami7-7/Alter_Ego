@@ -34,7 +34,13 @@ function loadButtonScript() {
 		menuButton?.classList.toggle("active", open);
 		menuButton?.setAttribute("aria-expanded", String(open));
 		document.body.style.overflow = open ? "hidden" : "";
-		if (open) menuPanel.querySelector<HTMLElement>(".mobile-nav-close")?.focus();
+		if (open) {
+			requestAnimationFrame(() => {
+				if (menuPanel.classList.contains("active")) {
+					menuPanel.querySelector<HTMLElement>(".mobile-content")?.focus({ preventScroll: true });
+				}
+			});
+		}
 	}
 
 	(

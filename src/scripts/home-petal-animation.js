@@ -36,7 +36,6 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		level.value = String(muted ? 0 : Math.round(video.volume * 100));
 		level.setAttribute("aria-valuetext", `${level.value}%`);
 		volume.setAttribute("aria-pressed", String(muted));
-		volume.setAttribute("aria-label", muted ? "开启声音" : "静音");
 		enter.setAttribute("aria-label", muted ? "静音继续播放" : "开启声音并继续播放");
 	}
 	enter.hidden = false;

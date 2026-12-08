@@ -857,10 +857,13 @@ onMount(() => {
 	const panel = document.getElementById("display-setting");
 	if (!panel) return;
 
-	const syncMobileScrollLock = () => {
-		const shouldLock =
-			window.innerWidth < 780 &&
-			!panel.classList.contains("float-panel-closed");
+	const button = document.getElementById("display-settings-switch");
+	const syncPanelState = () => {
+		const open = !panel.classList.contains("float-panel-closed");
+		if (!open && panel.contains(document.activeElement)) button?.focus();
+		panel.toggleAttribute("inert", !open);
+		button?.setAttribute("aria-expanded", String(open));
+		const shouldLock = window.innerWidth < 780 && open;
 		document.documentElement.classList.toggle(
 			"display-settings-open",
 			shouldLock,
@@ -868,14 +871,14 @@ onMount(() => {
 		document.body.classList.toggle("display-settings-open", shouldLock);
 	};
 
-	const observer = new MutationObserver(syncMobileScrollLock);
+	const observer = new MutationObserver(syncPanelState);
 	observer.observe(panel, { attributes: true, attributeFilter: ["class"] });
-	window.addEventListener("resize", syncMobileScrollLock);
-	syncMobileScrollLock();
+	window.addEventListener("resize", syncPanelState);
+	syncPanelState();
 
 	return () => {
 		observer.disconnect();
-		window.removeEventListener("resize", syncMobileScrollLock);
+		window.removeEventListener("resize", syncPanelState);
 		document.documentElement.classList.remove("display-settings-open");
 		document.body.classList.remove("display-settings-open");
 	};
@@ -921,6 +924,7 @@ $effect(() => {
 {#if hasAnyContent}
 <div
     id="display-setting"
+    inert
     class="float-panel float-panel-closed hide-scrollbar absolute transition-all w-80 max-h-[calc(100vh-6rem)] right-4 overflow-y-auto overscroll-contain px-4 py-2"
 >
     <nav class="mobile-settings-nav" aria-label="显示设置分类">

@@ -112,7 +112,7 @@ const initialStyle = initialHome
 			<button type="button" data-skip-door>跳过动画</button>
 		</div>
 	</div>
-	<div class="home-portfolio-intro__petals">
+	<div class="home-portfolio-intro__petals" role="dialog" aria-modal="true" aria-label="开屏动画">
 		<video data-floral-video playsinline disablepictureinpicture disableRemotePlayback preload="none" aria-hidden="true"></video>
 		<button class="floral-enter" data-floral-enter disabled type="button" aria-label="开启声音并继续播放">
 			<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9c-8 4-11 11 0 19 11-8 8-15 0-19Z M23 30C13 31 9 24 9 18c8 0 14 4 14 12Zm2 0c10 1 14-6 14-12-8 0-14 4-14 12Z M24 28v10"/></svg>
@@ -335,7 +335,7 @@ const initialStyle = initialHome
 		color: #fff5c7;
 		cursor: pointer;
 	}
-	.home-portfolio-intro__petals button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+	.home-portfolio-intro__petals :is(button, input):focus-visible { outline: 3px solid white; outline-offset: 4px; }
 	.home-portfolio-intro__petals button:hover { background-color: #276156; }
 	.home-portfolio-intro__petals svg { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 	.floral-controls input { width: clamp(4rem, 12vw, 7rem); min-height: 44px; accent-color: #e3e9a2; cursor: pointer; }
