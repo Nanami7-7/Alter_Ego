@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.22",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "首页开屏",
+		title: "4K 花瓣开屏缩小至 3.94 MB",
+		summary: "重新压缩花瓣散开的尾段，整段视频的下载量减少约 12%。",
+		details: ["保留前 7.28 秒的画面与完整音轨。"],
+		tags: ["首页", "开屏动画"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.21",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "首页开屏",
