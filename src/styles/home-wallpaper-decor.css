@@ -107,17 +107,6 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 	}
 }
 
-@keyframes home-wallpaper-note-enter-mobile {
-	from {
-		opacity: 0;
-		transform: translate(-50%, -14px) rotate(8deg) scale(0.86);
-	}
-	to {
-		opacity: 1;
-		transform: translateX(-50%) rotate(4deg) scale(1);
-	}
-}
-
 @keyframes home-wallpaper-tag-enter {
 	from {
 		opacity: 0;
@@ -277,6 +266,7 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 }
 
 .home-wallpaper-card::before {
+	opacity: var(--home-wallpaper-card-opacity, 1);
 	position: absolute;
 	inset: 0;
 	z-index: -1;
@@ -904,8 +894,11 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 }
 
 .home-wallpaper-sticker--note {
-	top: 79%;
-	left: 53%;
+	top: auto;
+	right: 20px;
+	bottom: -10px;
+	left: auto;
+	z-index: 3;
 	width: 84px;
 	min-height: 63px;
 	padding: 14px 9px 9px;
@@ -978,6 +971,10 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 	.home-wallpaper-card__bookmark-link {
 		padding-bottom: 7px;
 		font-size: 0.88rem;
+	}
+
+	.home-wallpaper-sticker--note {
+		right: 4px;
 	}
 }
 
@@ -1097,19 +1094,34 @@ html.is-page-transitioning #wallpaper-wrapper.homepage-fullscreen-decor {
 	}
 
 	.home-wallpaper-sticker--note.home-wallpaper-sticker--fixed {
-		display: grid;
-		inset: 8% auto auto 50% !important;
-		width: min(116px, 31vw);
-		min-height: 54px;
-		padding: 12px 8px 8px;
-		font-size: 0.65rem;
-		transform: translateX(-50%) rotate(4deg);
+		right: -2px;
+		bottom: -20px;
+		width: 58px;
+		min-height: 44px;
+		padding: 11px 6px 7px;
+		font-size: 0.625rem;
 	}
 
-	.home-wallpaper-decor.is-ready .home-wallpaper-sticker--note {
-		animation-name: home-wallpaper-note-enter-mobile;
+	.home-wallpaper-sticker--note::before {
+		width: 30px;
+		height: 10px;
+	}
+}
+
+/* Leave room for the note beside the bookmarks on narrow phones. */
+@media (max-width: 360px) {
+	.home-wallpaper-card__bookmarks {
+		gap: 6px;
 	}
 
+	.home-wallpaper-sticker--note.home-wallpaper-sticker--fixed {
+		right: -8px;
+		bottom: -44px;
+		width: 46px;
+		min-height: 40px;
+		padding: 10px 4px 6px;
+		font-size: 0.5625rem;
+	}
 }
 
 /* Keep the scroll cue below the bookmark row on short mobile screens. */

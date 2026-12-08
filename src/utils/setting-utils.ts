@@ -9,6 +9,10 @@ import {
 	WALLPAPER_NONE,
 	WALLPAPER_OVERLAY,
 } from "@constants/constants";
+import {
+	DEFAULT_HOME_CARD_OPACITY,
+	HOME_CARD_OPACITY_KEY,
+} from "@/constants/home-card";
 import type { LIGHT_DARK_MODE, WALLPAPER_MODE } from "@/types/config";
 import {
 	backgroundWallpaper,
@@ -164,6 +168,39 @@ export function setCardDecorationMode(mode: CardDecorationMode): void {
 		}
 	} catch {
 		// The appearance change still applies for this page when storage is unavailable.
+	}
+}
+
+export function getStoredHomeCardOpacity(): number {
+	if (typeof window === "undefined") return DEFAULT_HOME_CARD_OPACITY;
+	try {
+		const stored = window.localStorage.getItem(HOME_CARD_OPACITY_KEY);
+		if (stored === null || stored.trim() === "") return DEFAULT_HOME_CARD_OPACITY;
+		const value = Number(stored);
+		return Number.isFinite(value)
+			? Math.min(100, Math.max(0, value))
+			: DEFAULT_HOME_CARD_OPACITY;
+	} catch {
+		return DEFAULT_HOME_CARD_OPACITY;
+	}
+}
+
+export function setHomeCardOpacity(value: number): void {
+	const opacity = Number.isFinite(value)
+		? Math.min(100, Math.max(0, value))
+		: DEFAULT_HOME_CARD_OPACITY;
+	if (typeof document !== "undefined") {
+		document.documentElement.style.setProperty(
+			"--home-wallpaper-card-opacity",
+			String(opacity / 100),
+		);
+	}
+	try {
+		if (typeof window !== "undefined") {
+			window.localStorage.setItem(HOME_CARD_OPACITY_KEY, String(opacity));
+		}
+	} catch {
+		// Keep the selected opacity active even when storage is unavailable.
 	}
 }
 

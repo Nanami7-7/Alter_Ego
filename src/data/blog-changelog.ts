@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.26",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "首页外观",
+		title: "手机便签随卡片定位，磨砂背景可调",
+		summary: "欢迎便签移到个人卡片右下角，显示设置增加首页卡片不透明度。",
+		details: ["调整即时生效并在本机保存，文字、头像和书签保持清晰。"],
+		tags: ["首页", "显示设置"],
+		tone: "feature",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.25",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "首页壁纸",

@@ -33,6 +33,7 @@ import {
 	BANNER_HEIGHT_HOME,
 	PAGE_WIDTH,
 } from "@/constants/constants";
+import { DEFAULT_HOME_CARD_OPACITY, HOME_CARD_OPACITY_KEY } from "@/constants/home-card";
 import { defaultFavicons } from "@/constants/icon";
 import type { Favicon } from "@/types/config";
 import { isHomePage } from "@/utils/layout-utils";
@@ -336,8 +337,25 @@ const canonicalUrl = new URL(
         lightTheme: expressiveCodeConfig.lightTheme,
         baseUrl: import.meta.env.BASE_URL,
         cardTransparentOpacity: backgroundWallpaper.overlay?.cardOpacity ?? 0.6,
+        homeCardOpacityKey: HOME_CARD_OPACITY_KEY,
+        defaultHomeCardOpacity: DEFAULT_HOME_CARD_OPACITY,
       }}
     >
+      let homeCardOpacity = defaultHomeCardOpacity;
+      try {
+        const stored = localStorage.getItem(homeCardOpacityKey);
+        const value = stored === null || stored.trim() === ""
+          ? defaultHomeCardOpacity : Number(stored);
+        if (Number.isFinite(value)) {
+          homeCardOpacity = Math.min(100, Math.max(0, value));
+        }
+      } catch {
+        // Preserve the default appearance when browser storage is unavailable.
+      }
+      document.documentElement.style.setProperty(
+        "--home-wallpaper-card-opacity", String(homeCardOpacity / 100)
+      );
+
       try {
         const storedCardDecorationMode = localStorage.getItem("cardDecorationMode");
         document.documentElement.setAttribute(

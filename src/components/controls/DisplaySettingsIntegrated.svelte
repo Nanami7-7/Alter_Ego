@@ -25,6 +25,7 @@ import {
 	getStoredBannerTitleEnabled,
 	getStoredCardDecorationMode,
 	getStoredGradientEnabled,
+	getStoredHomeCardOpacity,
 	getStoredNavbarBehavior,
 	getStoredOverlayBlur,
 	getStoredOverlayCardOpacity,
@@ -37,6 +38,7 @@ import {
 	setBannerTitleEnabled,
 	setCardDecorationMode,
 	setGradientEnabled,
+	setHomeCardOpacity,
 	setHue,
 	setNavbarBehavior,
 	setOverlayBlur,
@@ -57,6 +59,7 @@ import {
 	homepageWallpaper,
 	mobileHomepageWallpaper,
 } from "@/config/backgroundWallpaper";
+import { DEFAULT_HOME_CARD_OPACITY } from "@/constants/home-card";
 import { homePortfolioIntroSettings } from "@/config/homePortfolioIntro";
 import type { WALLPAPER_MODE } from "@/types/config";
 
@@ -143,6 +146,7 @@ let builtInWallpapers: WallpaperOption[] = $derived.by(() => {
 	});
 });
 let cardDecorationMode = $state(getStoredCardDecorationMode());
+let homeCardOpacity = $state(getStoredHomeCardOpacity());
 let navbarBehavior = $state(getStoredNavbarBehavior());
 const defaultHue = getDefaultHue();
 let wallpaperMode: WALLPAPER_MODE = $state(backgroundWallpaper.mode);
@@ -776,6 +780,7 @@ onMount(() => {
 	// 从localStorage读取保存的壁纸模式
 	wallpaperMode = getStoredWallpaperMode();
 	cardDecorationMode = getStoredCardDecorationMode();
+	homeCardOpacity = getStoredHomeCardOpacity();
 	navbarBehavior = getStoredNavbarBehavior();
 
 	// 从localStorage读取水波纹动画状态
@@ -904,6 +909,10 @@ $effect(() => {
 	if (hue || hue === 0) {
 		setHue(hue);
 	}
+});
+
+$effect(() => {
+	if (mounted) setHomeCardOpacity(homeCardOpacity);
 });
 
 $effect(() => {
@@ -1096,6 +1105,49 @@ $effect(() => {
                 <span class="card-decoration-description">浅色边框，不加阴影</span>
             </button>
         </div>
+    </div>
+
+    <!-- Homepage frosted card: keep foreground content fully opaque. -->
+    <div
+        class="mt-2 mb-2 mobile-settings-section"
+        class:mobile-settings-section-hidden={mobileSettingsTab !== "appearance"}
+    >
+        <div class="flex items-center justify-between gap-2 mb-2">
+            <label for="homeCardOpacity" class="font-bold text-lg text-neutral-900 dark:text-neutral-100 relative ml-3
+                before:w-1 before:h-4 before:rounded-md before:bg-(--primary)
+                before:absolute before:-left-3 before:top-1/2 before:-translate-y-1/2">
+                首页卡片不透明度
+            </label>
+            <button
+                type="button"
+                aria-label="恢复首页卡片默认不透明度"
+                class="btn-regular w-9 h-9 rounded-md active:scale-90 disabled:opacity-40"
+                disabled={homeCardOpacity === DEFAULT_HOME_CARD_OPACITY}
+                onclick={() => homeCardOpacity = DEFAULT_HOME_CARD_OPACITY}
+            >
+                <Icon icon="fa7-solid:arrow-rotate-left" class="text-[0.875rem]"></Icon>
+            </button>
+        </div>
+        <div class="flex items-center gap-3">
+            <input
+                id="homeCardOpacity"
+                type="range"
+                min="0"
+                max="100"
+                step="1"
+                bind:value={homeCardOpacity}
+                aria-describedby="homeCardOpacityHelp"
+                aria-valuetext={`${homeCardOpacity}%`}
+                class="slider home-card-opacity-slider w-full min-w-0"
+                style={`--range-progress: ${homeCardOpacity}%`}
+            >
+            <output for="homeCardOpacity" class="text-sm font-bold text-(--btn-content) bg-(--btn-regular-bg) rounded-md min-w-12 h-8 flex items-center justify-center">
+                {homeCardOpacity}%
+            </output>
+        </div>
+        <p id="homeCardOpacityHelp" class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+            越低越通透；仅调节磨砂底板，文字、头像和书签保持清晰。
+        </p>
     </div>
 
     <!-- Navbar Behavior Section -->
@@ -2033,6 +2085,34 @@ $effect(() => {
             border-radius 999px
             background-image unquote("linear-gradient(90deg, var(--primary) 0 var(--range-progress, 50%), hsla(var(--hue), 22%, 28%, 0.18) var(--range-progress, 50%) 100%)")
             transition background-image 0.15s ease-in-out
+
+        input[type="range"].home-card-opacity-slider
+            height 2.75rem
+            background-size 100% 0.5rem
+            background-repeat no-repeat
+            background-position center
+            cursor pointer
+
+            &:focus-visible
+                outline 2px solid var(--primary)
+                outline-offset 3px
+
+            &::-webkit-slider-thumb
+                -webkit-appearance none
+                width 1.125rem
+                height 1.125rem
+                border 2px solid white
+                border-radius 50%
+                background var(--primary)
+                box-shadow 0 1px 4px rgba(0, 0, 0, 0.18)
+
+            &::-moz-range-thumb
+                width 1.125rem
+                height 1.125rem
+                border 2px solid white
+                border-radius 50%
+                background var(--primary)
+                box-shadow 0 1px 4px rgba(0, 0, 0, 0.18)
 
         input[type="range"].overlay-slider
             height 0.85rem

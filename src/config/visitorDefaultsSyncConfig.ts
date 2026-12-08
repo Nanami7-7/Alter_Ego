@@ -1,3 +1,4 @@
+import { HOME_CARD_OPACITY_KEY } from "@/constants/home-card";
 import type { VisitorDefaultsSyncConfig } from "@/types/visitorDefaultsSyncConfig";
 import { homePortfolioIntroSettings } from "./homePortfolioIntro";
 
@@ -15,6 +16,7 @@ export const visitorDefaultsSyncConfig: VisitorDefaultsSyncConfig = {
 		"nationalDayThemeEnabled",
 		"firefly-font-mode",
 		"cardDecorationMode",
+		HOME_CARD_OPACITY_KEY,
 		"navbarBehaviorV2",
 		"wallpaperMode",
 		"selectedWallpaperIndex",
