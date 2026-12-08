@@ -1,8 +1,15 @@
 ---
-import { getImagePreview } from "@/utils/image-preview-utils";
 import { profileConfig } from "@/config/profileConfig";
 import { siteConfig } from "@/config/siteConfig";
+import { getImagePreview } from "@/utils/image-preview-utils";
 import { url } from "@/utils/url-utils";
+
+const logo = siteConfig.navbar.logo;
+const welcomeAvatar = logo?.type === "url"
+	? logo.value
+	: logo?.type === "image" && logo.value.startsWith("/")
+		? url(logo.value)
+		: profileConfig.avatar && getImagePreview(url(profileConfig.avatar)).src;
 ---
 
 <welcome-toast
@@ -14,8 +21,8 @@ import { url } from "@/utils/url-utils";
 	data-home-path={url("/")}
 	inert
 >
-	{profileConfig.avatar && (
-		<img class="welcome-toast-avatar" src={getImagePreview(url(profileConfig.avatar)).src} alt="" width="48" height="48" />
+	{welcomeAvatar && (
+		<img class="welcome-toast-avatar" src={welcomeAvatar} alt="" width="48" height="48" />
 	)}
 	<div class="welcome-toast-copy">
 		<strong class="welcome-toast-title">欢迎来到{siteConfig.title}！</strong>
@@ -63,6 +70,7 @@ import { url } from "@/utils/url-utils";
 		display: block;
 		width: 3rem;
 		height: 3rem;
+		border-radius: 0.5rem;
 		object-fit: contain;
 	}
 

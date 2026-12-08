@@ -432,8 +432,12 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
 }
 
 #navbar.firefly-navbar .brand-name {
-    color: var(--nav-accent-primary);
+    color: #006b48;
     letter-spacing: 0;
+}
+
+:root.dark #navbar.firefly-navbar .brand-name {
+    color: #50e2a9;
 }
 
 #navbar.firefly-navbar .nav-links {

@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.17",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "站点外观",
+		title: "更新 Alter Ego 站点图标",
+		summary: "将导航、浏览器标签页及欢迎弹窗的图标换成 Alter Ego 游戏立绘。",
+		details: ["导航站名采用适配明暗模式的翠绿色。"],
+		tags: ["外观", "图标"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.16",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "壁纸和相册",
