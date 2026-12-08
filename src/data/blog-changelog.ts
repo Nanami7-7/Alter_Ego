@@ -24,6 +24,17 @@ export type BlogChangelogEntry = {
  */
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
+		date: "2026-12-08",
+		version: "v1.0.7",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "相册修复",
+		title: "插画相册放大显示原图",
+		summary: "点开插画后直接加载原图，放大时保留原始细节。",
+		details: ["列表按需加载缩略图，58 张曾经转码的插画已接回归档原图。"],
+		tags: ["相册"],
+		tone: "fix",
+	},
+	{
 		date: "2026-12-07",
 		version: "v1.0.6",
 		displayDate: "2026 年 12 月 7 日",

@@ -5,7 +5,7 @@ import "@/styles/fancybox-custom.css";
 ---
 
 <script>
-  import type { CarouselSlide, FancyboxInstance } from "@fancyapps/ui";
+  import type { FancyboxInstance } from "@fancyapps/ui";
 
   let Fancybox: any;
   const IMG_SELECTOR = ".custom-md img, #post-cover img, .moment-images img";
@@ -150,77 +150,6 @@ import "@/styles/fancybox-custom.css";
     await Promise.allSettled(promises);
   }
 
-  function bindGalleryEvents(instance: FancyboxInstance) {
-    let active: { slide: CarouselSlide; request: AbortController } | undefined;
-    const originals = new Map<CarouselSlide, { image: HTMLImageElement; url: string; preview: string }>();
-
-    function cancel() {
-      active?.request.abort();
-      active = undefined;
-    }
-
-    function release(slide: CarouselSlide) {
-      const original = originals.get(slide);
-      if (!original) return;
-      original.image.src = original.preview;
-      URL.revokeObjectURL(original.url);
-      originals.delete(slide);
-    }
-
-    async function loadCurrent() {
-      const slide = instance.getSlide();
-      if (slide === active?.slide) return;
-      cancel();
-      const src = slide?.triggerEl?.dataset.galleryFullSrc;
-      const image = slide?.panzoomRef?.getContent();
-      if (!slide || !src || !(image instanceof HTMLImageElement) || !image.complete || !image.naturalWidth || originals.has(slide)) return;
-      const request = new AbortController();
-      active = { slide, request };
-      let objectUrl: string | undefined;
-      try {
-        const response = await fetch(src, { signal: request.signal });
-        if (!response.ok) return;
-        objectUrl = URL.createObjectURL(await response.blob());
-        const decoded = new Image();
-        decoded.src = objectUrl;
-        await decoded.decode();
-        if (request.signal.aborted || !instance.isCurrentSlide(slide) || !image.isConnected) return;
-        originals.set(slide, { image, url: objectUrl, preview: image.src });
-        image.src = objectUrl;
-        objectUrl = undefined;
-      } catch {
-        // Keep the working preview if the original fails or the visitor moves on.
-      } finally {
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-        if (active?.request === request) active = undefined;
-      }
-    }
-
-    instance.on("initSlides", (_instance, slides) => {
-      for (const slide of slides) {
-        const trigger = slide.triggerEl;
-        const full = trigger?.dataset.galleryFullSrc;
-        if (!full) continue;
-        const preview = trigger.querySelector("img");
-        if (preview?.complete && preview.naturalWidth && preview.currentSrc) slide.src = preview.currentSrc;
-        slide.downloadSrc = full;
-      }
-    });
-    instance.on("ready", loadCurrent);
-    instance.on("Carousel.change", loadCurrent);
-    instance.on("Carousel.contentReady", loadCurrent);
-    instance.on("Carousel.detachSlideEl", (_instance, _carousel, slide) => {
-      if (active?.slide === slide) cancel();
-      release(slide);
-    });
-    instance.on("close", cancel);
-    instance.on("destroy", () => {
-      cancel();
-      for (const slide of originals.keys()) release(slide);
-      instance.getOptions().triggerEl?.focus({ preventScroll: true });
-    });
-  }
-
   async function setup() {
     if (
       !document.querySelector(IMG_SELECTOR) &&
@@ -252,7 +181,11 @@ import "@/styles/fancybox-custom.css";
       ...commonOptions,
       Carousel: { Lazyload: { preload: 0 } },
       placeFocusBack: false,
-      on: { init: bindGalleryEvents },
+      on: {
+        destroy: (instance: FancyboxInstance) => {
+          instance.getOptions().triggerEl?.focus({ preventScroll: true });
+        },
+      },
     });
 
     await bindFriendReviewImages();

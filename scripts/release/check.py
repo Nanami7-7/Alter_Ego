@@ -136,11 +136,12 @@ def inspect(root=ROOT):
         if file.is_file() and not file.is_symlink():
             files.append({'path': file.relative_to(dist).as_posix(), 'bytes': file.stat().st_size, 'sha256': digest(file)})
     by_path = {f['path']: f for f in files}
-    for original in (root / 'public/gallery/illustrations').rglob('*'):
-        if original.is_file() and not original.is_symlink():
-            key = original.relative_to(root / 'public').as_posix()
-            if key not in by_path or digest(original) != by_path[key]['sha256']:
-                errors.append(f'Public gallery original missing or changed in output: {key}')
+    for directory in ('public/gallery/illustrations', 'public/gallery-originals/illustrations'):
+        for original in (root / directory).rglob('*'):
+            if original.is_file() and not original.is_symlink():
+                key = original.relative_to(root / 'public').as_posix()
+                if key not in by_path or digest(original) != by_path[key]['sha256']:
+                    errors.append(f'Public gallery original missing or changed in output: {key}')
     videos = [f for f in files if 'floral-playback-4k' in f['path'] and f['path'].endswith('.webm')]
     if not videos:
         errors.append('4K intro playback asset is missing')

@@ -6,7 +6,7 @@
 
 把图片放进 `public/gallery/illustrations/`。支持 JPG、PNG、WebP、AVIF 和 GIF，重新构建并部署后出现在 `/gallery/illustrations/`。
 
-列表优先加载自动生成的预览，点开才请求原图。原始文件不被改写；公开原图本来就允许直接访问。封面优先使用配置的 `cover`，否则使用 `cover.*` 或第一张图片。
+列表按需加载预览图。点击后，大图窗口优先加载 `public/gallery-originals/illustrations/` 中同名（扩展名可不同）的公开原图，找不到时使用插画目录里的文件。两组图片按不区分大小写的文件名主干配对。新增或更换原图后需要重新构建并部署。封面优先使用配置的 `cover`，否则使用 `cover.*` 或第一张图片。
 
 ## 隐藏相册
 

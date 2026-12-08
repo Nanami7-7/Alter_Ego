@@ -14,6 +14,7 @@ const IGNORE_DIRS = [
 	"public/favicon/**",
 	"public/pio/**",
 	"public/assets/previews/**",
+	"public/gallery-originals/**",
 	"public/assets/images/effects/**",
 	"public/assets/music/**",
 ];
