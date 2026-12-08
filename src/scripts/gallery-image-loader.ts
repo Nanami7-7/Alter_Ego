@@ -6,6 +6,7 @@ import type {
 
 const PREFETCH_LIMIT = 1024 * 1024;
 const PREFETCH_DELAY = 1500;
+const DOWNLOAD_IDLE_TIMEOUT = 30_000;
 type Sources = { original: string; preview: string; bytes: number };
 type GallerySlide = Partial<CarouselSlide> & {
 	originalBytes?: string | number;
@@ -28,38 +29,50 @@ async function download(
 	signal: AbortSignal,
 	onProgress?: (percent: number) => void,
 ) {
-	const response = await fetch(src, {
-		signal,
-		priority: onProgress ? "high" : "low",
-	});
-	const size = Number(response.headers.get("content-length"));
-	if (!response.ok || !response.body)
-		throw new Error("Image response unavailable");
-	if (!onProgress && (!size || size > PREFETCH_LIMIT)) {
-		await response.body.cancel();
-		return;
-	}
-	if (!onProgress) {
-		// Consume the whole response so the normal HTTP cache can serve the next click.
-		await response.arrayBuffer();
-		return;
-	}
-	const chunks: Uint8Array<ArrayBuffer>[] = [];
-	let received = 0;
-	const reader = response.body.getReader();
+	const timeout = new AbortController();
+	const downloadSignal = AbortSignal.any([signal, timeout.signal]);
+	let timer: number | undefined;
+	const resetIdleTimeout = () => {
+		window.clearTimeout(timer);
+		timer = window.setTimeout(() => timeout.abort(), DOWNLOAD_IDLE_TIMEOUT);
+	};
+	resetIdleTimeout();
 	try {
-		for (;;) {
-			const { done, value } = await reader.read();
-			if (done) break;
-			chunks.push(new Uint8Array(value));
-			received += value.byteLength;
-			if (size > 0)
-				onProgress(Math.min(99, Math.floor((received * 100) / size)));
+		const response = await fetch(src, {
+			signal: downloadSignal,
+			priority: onProgress ? "high" : "low",
+		});
+		const size = Number(response.headers.get("content-length"));
+		if (!response.ok || !response.body)
+			throw new Error("Image response unavailable");
+		if (!onProgress && (!size || size > PREFETCH_LIMIT)) {
+			await response.body.cancel();
+			return;
 		}
+		const chunks: Uint8Array<ArrayBuffer>[] = [];
+		let received = 0;
+		const reader = response.body.getReader();
+		try {
+			resetIdleTimeout();
+			for (;;) {
+				const { done, value } = await reader.read();
+				if (done) break;
+				resetIdleTimeout();
+				// Prefetch only consumes the response for the HTTP cache.
+				if (!onProgress) continue;
+				chunks.push(new Uint8Array(value));
+				received += value.byteLength;
+				if (size > 0)
+					onProgress(Math.min(99, Math.floor((received * 100) / size)));
+			}
+		} finally {
+			reader.releaseLock();
+		}
+		if (onProgress)
+			return new Blob(chunks, { type: response.headers.get("content-type") || "" });
 	} finally {
-		reader.releaseLock();
+		window.clearTimeout(timer);
 	}
-	return new Blob(chunks, { type: response.headers.get("content-type") || "" });
 }
 
 class GalleryImages {

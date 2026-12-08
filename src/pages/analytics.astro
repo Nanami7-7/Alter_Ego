@@ -1233,7 +1233,7 @@ const walineServerUrl =
 			const frame = requestAnimationFrame(tick);
 			sourceAnimationFrames.set(card, frame);
 		};
-		const renderTrafficSources = (root, rows, range = 30) => {
+		const renderTrafficSources = (root, rows, range, emptyMessage = "暂无来源数据") => {
 			const card = root.querySelector("[data-traffic-sources]");
 			const list = card?.querySelector("[data-source-list]");
 			const svg = card?.querySelector("[data-source-donut] svg");
@@ -1260,10 +1260,10 @@ const walineServerUrl =
 
 			if (!total) {
 				totalElement.textContent = "—";
-				card.querySelector("[data-source-donut]")?.setAttribute("aria-label", `流量来源分布，近 ${range} 天暂无数据`);
+				card.querySelector("[data-source-donut]")?.setAttribute("aria-label", `流量来源分布，近 ${range} 天：${emptyMessage}`);
 				const empty = document.createElement("li");
 				empty.className = "analytics-sources__empty";
-				empty.textContent = "暂无来源数据";
+				empty.textContent = emptyMessage;
 				list.replaceChildren(empty);
 				return;
 			}
@@ -3045,7 +3045,7 @@ const walineServerUrl =
 							key: "sources",
 							request: requests.sources,
 							render: (payload) => renderTrafficSources(root, readRows(payload), range),
-							fallback: () => renderTrafficSources(root, [], range),
+							fallback: () => renderTrafficSources(root, [], range, "流量来源暂不可用"),
 						},
 					];
 					const successful = new Set();
@@ -3100,14 +3100,14 @@ const walineServerUrl =
 					if (successful.size === 0 && failed.size > 0) {
 						setStatus(root, "offline", "暂不可用");
 						root.querySelector("[data-analytics-last-update]").textContent = "公开接口暂时没有响应 · 可稍后重试";
-						renderTrafficSources(root, [], range);
+						renderTrafficSources(root, [], range, "流量来源暂不可用");
 					}
 				} catch (error) {
 					if (error?.name !== "AbortError") {
 						setStatus(root, "offline", "暂不可用");
 						root.querySelector("[data-analytics-last-update]").textContent = "公开接口暂时没有响应 · 可稍后重试";
 						showUnavailableSections(root, "公开数据接口响应较慢，请稍后刷新重试。");
-						renderTrafficSources(root, [], range);
+						renderTrafficSources(root, [], range, "流量来源暂不可用");
 					}
 				} finally {
 					refreshInFlight = false;
