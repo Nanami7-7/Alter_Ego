@@ -29,6 +29,11 @@ const subscribedFriendUrls = new Set(
 const unsubscribedFriends = friends.filter(
 	(friend) => !subscribedFriendUrls.has(normalizeFriendUrl(friend.siteurl)),
 );
+const emptyFeed = friends.length === 0
+	? { title: "还没有订阅源", description: "添加 RSS 订阅源后，这里会显示博客的最新文章。" }
+	: feed.freshSources === 0
+		? { title: "暂时无法读取订阅", description: "当前没有可显示的更新，晚些时候再来看看吧。" }
+		: { title: "暂时没有新文章", description: "已读取订阅，当前没有可显示的文章。" };
 const randomArticleItems = JSON.stringify(
 	feed.items.map((item) => {
 		const isOwnSite = normalizeFriendUrl(item.friendUrl) === ownSiteUrl;
@@ -246,8 +251,8 @@ const randomArticleItems = JSON.stringify(
 		) : (
 			<div class="moments-empty card-base">
 				<Icon is:inline name="material-symbols:rss-feed-rounded" aria-hidden="true" />
-				<h2>暂时还没有读到更新</h2>
-				<p>{friends.length === 0 ? "添加友链后，这里会收录朋友们发布的文章。" : "友链站点的订阅暂时没有更新。"}</p>
+				<h2>{emptyFeed.title}</h2>
+				<p>{emptyFeed.description}</p>
 			</div>
 		)}
 	</section>

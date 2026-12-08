@@ -25,6 +25,20 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.20",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "体验修复",
+		title: "改进导航、欢迎弹窗和朋友圈提示",
+		summary: "桌面下拉支持键盘展开与收起，手机导航关闭后会把焦点交还给菜单开关。",
+		details: [
+			"鼠标停在欢迎弹窗上或键盘聚焦其中时，暂停自动关闭。",
+			"朋友圈区分尚未设置订阅源、暂时无法读取和没有可显示文章。",
+		],
+		tags: ["导航", "键盘操作", "朋友圈"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.19",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "站点外观",

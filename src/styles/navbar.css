@@ -946,25 +946,19 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
     transform: translateY(-8px) !important;
     transition:
         opacity 160ms ease,
-        transform 160ms ease,
-        visibility 0s linear 160ms !important;
+        transform 160ms ease !important;
 }
 
-#navbar.firefly-navbar.scrolled .nav-links.is-active-submenu-open > .dropdown-container.nav-submenu-open .dropdown-menu {
+#navbar.firefly-navbar.scrolled .nav-links.is-hover-expanded > .dropdown-container[data-open] .dropdown-menu {
     opacity: 1 !important;
     visibility: visible !important;
     pointer-events: auto !important;
     translate: 0 0;
     transform: translateY(0) !important;
     transition:
-        opacity 140ms ease var(--nav-submenu-reveal-delay, 0ms),
-        translate 140ms ease var(--nav-submenu-reveal-delay, 0ms),
-        transform 140ms ease var(--nav-submenu-reveal-delay, 0ms),
-        visibility 0s linear var(--nav-submenu-reveal-delay, 0ms) !important;
-}
-
-#navbar.firefly-navbar.scrolled .nav-links.is-active-submenu-open > .dropdown-container.nav-submenu-open .dropdown-trigger .dropdown-arrow {
-    transform: rotate(180deg);
+        opacity 140ms ease,
+        translate 140ms ease,
+        transform 140ms ease !important;
 }
 
 #navbar.firefly-navbar.scrolled .nav-links.is-hover-expanded .dropdown-arrow {

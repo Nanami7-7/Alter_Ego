@@ -196,9 +196,15 @@ const welcomeAvatar = logo?.type === "url"
 	class WelcomeToast extends HTMLElement {
 		private showTimer?: number;
 		private closeTimer?: number;
+		private pointerInside = false;
 		private abortController?: AbortController;
 
 		connectedCallback() {
+			this.addEventListener("pointerenter", this.pauseOnHover);
+			this.addEventListener("pointerleave", this.resumeAfterHover);
+			this.addEventListener("focusin", this.pauseDismissal);
+			this.addEventListener("focusout", this.resumeAfterFocus);
+			this.addEventListener("keydown", this.handleKeydown);
 			this.querySelector(".welcome-toast-close")?.addEventListener("click", this.close);
 			document.addEventListener("swup:page:view", this.syncPage);
 			window.addEventListener("home-portfolio-intro-complete", this.showWhenReady);
@@ -207,6 +213,11 @@ const welcomeAvatar = logo?.type === "url"
 
 		disconnectedCallback() {
 			this.close();
+			this.removeEventListener("pointerenter", this.pauseOnHover);
+			this.removeEventListener("pointerleave", this.resumeAfterHover);
+			this.removeEventListener("focusin", this.pauseDismissal);
+			this.removeEventListener("focusout", this.resumeAfterFocus);
+			this.removeEventListener("keydown", this.handleKeydown);
 			this.querySelector(".welcome-toast-close")?.removeEventListener("click", this.close);
 			document.removeEventListener("swup:page:view", this.syncPage);
 			window.removeEventListener("home-portfolio-intro-complete", this.showWhenReady);
@@ -273,8 +284,38 @@ const welcomeAvatar = logo?.type === "url"
 			}
 			if (this.dataset.state !== "visible") return;
 			this.updatePosition();
-			this.closeTimer = window.setTimeout(this.close, 6500);
+			this.scheduleDismissal();
 		}
+
+		private pauseDismissal = () => window.clearTimeout(this.closeTimer);
+
+		private scheduleDismissal = () => {
+			this.pauseDismissal();
+			if (this.dataset.state === "visible" && !this.pointerInside && !this.matches(":focus-within")) {
+				this.closeTimer = window.setTimeout(this.close, 6500);
+			}
+		};
+
+		private resumeAfterFocus = () => queueMicrotask(this.scheduleDismissal);
+
+		private pauseOnHover = (event: PointerEvent) => {
+			if (event.pointerType !== "mouse") return;
+			this.pointerInside = true;
+			this.pauseDismissal();
+		};
+
+		private resumeAfterHover = (event: PointerEvent) => {
+			if (event.pointerType !== "mouse") return;
+			this.pointerInside = false;
+			this.scheduleDismissal();
+		};
+
+		private handleKeydown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				event.preventDefault();
+				this.close();
+			}
+		};
 
 		private async updateLocation(message: HTMLElement) {
 			const controller = new AbortController();

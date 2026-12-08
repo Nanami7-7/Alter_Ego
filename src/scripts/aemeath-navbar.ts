@@ -4,7 +4,9 @@ function loadButtonScript() {
 	function setMobileMenuOpen(open: boolean) {
 		const menuPanel = document.getElementById("nav-menu-panel");
 		const menuButton = document.getElementById("nav-menu-switch");
-		if (!menuPanel) return;
+		if (!menuPanel || (!open && !menuPanel.classList.contains("active"))) return;
+
+		if (!open && menuPanel.contains(document.activeElement)) menuButton?.focus();
 
 		if (!open) {
 			menuPanel
@@ -25,12 +27,14 @@ function loadButtonScript() {
 		menuPanel.classList.toggle("float-panel-closed", !open);
 		menuPanel.classList.toggle("active", open);
 		menuPanel.setAttribute("aria-hidden", String(!open));
+		menuPanel.toggleAttribute("inert", !open);
 		document
 			.getElementById("top-row")
 			?.classList.toggle("mobile-nav-open", open);
 		menuButton?.classList.toggle("active", open);
 		menuButton?.setAttribute("aria-expanded", String(open));
 		document.body.style.overflow = open ? "hidden" : "";
+		if (open) menuPanel.querySelector<HTMLElement>(".mobile-nav-close")?.focus();
 	}
 
 	(
@@ -386,52 +390,17 @@ function navPathMatches(currentPath: string, candidatePath: string) {
 	);
 }
 
-function setCompactNavbarExpanded(
-	navbar: HTMLElement,
-	expand: boolean,
-	revealSubmenu = false,
-) {
+function setCompactNavbarExpanded(navbar: HTMLElement, expand: boolean) {
 	if (!navbar.classList.contains("scrolled")) return;
 	const navLinks = navbar.querySelector<HTMLElement>(".nav-links");
 	if (!navLinks || !navLinks.querySelector(".nav-compact-active .nav-link"))
 		return;
 
-	if (expand) {
-		if (!navLinks.classList.contains("is-hover-expanded")) {
-			compactNavbarMotionUntil =
-				performance.now() + compactNavbarTransitionDuration;
-			prepareCompactNavbarReveal(navLinks);
-			transitionCompactNavbarModules(navLinks, true, () =>
-				navLinks.classList.add("is-hover-expanded"),
-			);
-		}
-		if (revealSubmenu) {
-			const submenuDelay = Math.max(
-				0,
-				compactNavbarMotionUntil - performance.now(),
-			);
-			navLinks.style.setProperty(
-				"--nav-submenu-reveal-delay",
-				`${submenuDelay}ms`,
-			);
-			navLinks.classList.remove("is-scroll-revealed");
-			navLinks.classList.add("is-active-submenu-open");
-		} else {
-			navLinks.classList.add("is-scroll-revealed");
-			navLinks.classList.remove("is-active-submenu-open");
-		}
-	} else {
-		compactNavbarMotionUntil = 0;
-		navLinks.style.removeProperty("--nav-submenu-reveal-delay");
-		setCompactNavbarSubmenu(navLinks, null);
-		transitionCompactNavbarModules(navLinks, false, () => {
-			navLinks.classList.remove(
-				"is-hover-expanded",
-				"is-active-submenu-open",
-				"is-scroll-revealed",
-			);
-		});
-	}
+	if (navLinks.classList.contains("is-hover-expanded") === expand) return;
+	if (expand) prepareCompactNavbarReveal(navLinks);
+	transitionCompactNavbarModules(navLinks, expand, () => {
+		navLinks.classList.toggle("is-hover-expanded", expand);
+	});
 }
 
 function updateNavbarMenuSizing() {
@@ -627,30 +596,6 @@ const navbarForHover = document.getElementById("navbar");
 const navLinksForHover =
 	navbarForHover?.querySelector<HTMLElement>(".nav-links");
 let compactNavbarHoldTimer: number | undefined;
-let compactNavbarPointerActive = false;
-let compactNavbarMotionUntil = 0;
-function setCompactNavbarSubmenu(
-	navLinks: HTMLElement,
-	item: HTMLElement | null,
-) {
-	const dropdown =
-		item?.matches(".dropdown-container") &&
-		navLinks.contains(item) &&
-		item.querySelector(".dropdown-menu")
-			? item
-			: null;
-	const openDropdown = navLinks.querySelector<HTMLElement>(
-		":scope > .dropdown-container.nav-submenu-open",
-	);
-	if (openDropdown === dropdown) return;
-
-	openDropdown?.classList.remove("nav-submenu-open");
-	if (!dropdown) return;
-
-	const delay = Math.max(0, compactNavbarMotionUntil - performance.now());
-	navLinks.style.setProperty("--nav-submenu-reveal-delay", `${delay}ms`);
-	dropdown.classList.add("nav-submenu-open");
-}
 function clearCompactNavbarHold() {
 	if (compactNavbarHoldTimer !== undefined) {
 		window.clearTimeout(compactNavbarHoldTimer);
@@ -658,14 +603,10 @@ function clearCompactNavbarHold() {
 	}
 }
 
-function keepCompactNavbarExpanded(navbar: HTMLElement, revealSubmenu = false) {
+function keepCompactNavbarExpanded(navbar: HTMLElement) {
 	if (!navbar.classList.contains("scrolled")) return;
 
-	setCompactNavbarExpanded(
-		navbar,
-		true,
-		revealSubmenu || compactNavbarPointerActive,
-	);
+	setCompactNavbarExpanded(navbar, true);
 	clearCompactNavbarHold();
 	compactNavbarHoldTimer = window.setTimeout(() => {
 		compactNavbarHoldTimer = undefined;
@@ -684,10 +625,6 @@ function collapseCompactNavbarWhenPointerLeaves(navbar: HTMLElement) {
 		return;
 	if (navLinks.matches(":hover, :focus-within")) return;
 
-	compactNavbarPointerActive = false;
-	setCompactNavbarSubmenu(navLinks, null);
-	navLinks.classList.add("is-scroll-revealed");
-	navLinks.classList.remove("is-active-submenu-open");
 	clearCompactNavbarHold();
 	compactNavbarHoldTimer = window.setTimeout(() => {
 		compactNavbarHoldTimer = undefined;
@@ -699,49 +636,16 @@ function collapseCompactNavbarWhenPointerLeaves(navbar: HTMLElement) {
 
 if (navbarForHover && navLinksForHover) {
 	navLinksForHover.addEventListener("pointerenter", () => {
-		keepCompactNavbarExpanded(navbarForHover, false);
+		keepCompactNavbarExpanded(navbarForHover);
 	});
 	navLinksForHover.addEventListener("pointerleave", () => {
-		setCompactNavbarSubmenu(navLinksForHover, null);
 		collapseCompactNavbarWhenPointerLeaves(navbarForHover);
 	});
-	navLinksForHover.addEventListener("pointermove", (event) => {
-		const target = event.target;
-		if (!(target instanceof Element)) return;
-
-		if (!compactNavbarPointerActive) {
-			compactNavbarPointerActive = true;
-			keepCompactNavbarExpanded(navbarForHover, true);
-		}
-		if (!navbarForHover.classList.contains("scrolled")) return;
-		setCompactNavbarSubmenu(
-			navLinksForHover,
-			target.closest<HTMLElement>(".dropdown-container"),
-		);
-	});
-	navLinksForHover.addEventListener("focusin", (event) => {
-		keepCompactNavbarExpanded(navbarForHover, true);
-		const target = event.target;
-		if (target instanceof Element) {
-			setCompactNavbarSubmenu(
-				navLinksForHover,
-				target.closest<HTMLElement>(".dropdown-container"),
-			);
-		}
+	navLinksForHover.addEventListener("focusin", () => {
+		keepCompactNavbarExpanded(navbarForHover);
 	});
 	navLinksForHover.addEventListener("focusout", () => {
-		requestAnimationFrame(() => {
-			if (!compactNavbarPointerActive) {
-				const focused = document.activeElement;
-				setCompactNavbarSubmenu(
-					navLinksForHover,
-					focused instanceof Element
-						? focused.closest<HTMLElement>(".dropdown-container")
-						: null,
-				);
-			}
-			collapseCompactNavbarWhenPointerLeaves(navbarForHover);
-		});
+		requestAnimationFrame(() => collapseCompactNavbarWhenPointerLeaves(navbarForHover));
 	});
 }
 
@@ -795,15 +699,7 @@ function initSemifullScrollDetection() {
 
 	clearCompactNavbarHold();
 	const navLinks = navbar.querySelector<HTMLElement>(".nav-links");
-	if (navLinks) setCompactNavbarSubmenu(navLinks, null);
-	navLinks?.classList.remove(
-		"is-hover-expanded",
-		"is-active-submenu-open",
-		"is-scroll-revealed",
-	);
-	navLinks?.style.removeProperty("--nav-submenu-reveal-delay");
-	compactNavbarPointerActive = false;
-	compactNavbarMotionUntil = 0;
+	navLinks?.classList.remove("is-hover-expanded");
 
 	// 顶部与滚动态共用相同定位，切换时只改变横向偏移和可见性。
 	navbar.classList.remove("scrolled");
@@ -825,16 +721,8 @@ function initSemifullScrollDetection() {
 			cancelCompactNavbarModuleMotion();
 			navbar!.classList.remove("scrolled");
 			const navLinks = navbar!.querySelector<HTMLElement>(".nav-links");
-			if (navLinks) setCompactNavbarSubmenu(navLinks, null);
-			navLinks?.classList.remove(
-				"is-hover-expanded",
-				"is-active-submenu-open",
-				"is-scroll-revealed",
-			);
-			navLinks?.style.removeProperty("--nav-submenu-reveal-delay");
+			navLinks?.classList.remove("is-hover-expanded");
 			clearCompactNavbarHold();
-			compactNavbarPointerActive = false;
-			compactNavbarMotionUntil = 0;
 			lastScrollTop = window.pageYOffset || document.documentElement.scrollTop;
 			ticking = false;
 			return;
@@ -849,16 +737,8 @@ function initSemifullScrollDetection() {
 		if (shouldCollapse !== isCollapsed) {
 			if (!shouldCollapse && navLinks) prepareCompactNavbarReveal(navLinks);
 			clearCompactNavbarHold();
-			compactNavbarPointerActive = false;
-			compactNavbarMotionUntil = 0;
-			if (navLinks) setCompactNavbarSubmenu(navLinks, null);
 			const changeState = () => {
-				navLinks?.classList.remove(
-					"is-hover-expanded",
-					"is-active-submenu-open",
-				);
-				navLinks?.classList.toggle("is-scroll-revealed", shouldCollapse);
-				navLinks?.style.removeProperty("--nav-submenu-reveal-delay");
+				navLinks?.classList.remove("is-hover-expanded");
 				navbar!.classList.toggle("scrolled", shouldCollapse);
 			};
 			if (navLinks)
@@ -867,7 +747,7 @@ function initSemifullScrollDetection() {
 		}
 
 		if (navbar!.classList.contains("scrolled") && scrollDelta < -2) {
-			keepCompactNavbarExpanded(navbar!, false);
+			keepCompactNavbarExpanded(navbar!);
 		}
 		lastScrollTop = scrollTop;
 

@@ -99,7 +99,7 @@ const activePaths = [
 				isActive && "active",
 			]}
 			aria-expanded="false"
-			aria-haspopup="true"
+			type="button"
 			aria-current={isActive ? "page" : undefined}
 			data-dropdown-trigger
 		>
@@ -122,7 +122,7 @@ const activePaths = [
 			</span>
 			<Icon is:inline name="material-symbols:keyboard-arrow-down-rounded" class="dropdown-arrow" />
 		</button>
-		<div class="dropdown-menu" data-dropdown-menu>
+		<div class="dropdown-menu" data-dropdown-menu inert>
 			<DropdownPanel class="dropdown-content">
 				{processedLink.children?.map((child, index) => (
 					<DropdownItem
@@ -283,16 +283,14 @@ const activePaths = [
 	}
 
 	.dropdown-menu {
-		@apply absolute top-full left-0 pt-2 opacity-0 invisible pointer-events-none transition-all duration-200 ease-out transform translate-y-[-8px] z-50;
+		@apply absolute top-full left-0 pt-2 opacity-0 invisible pointer-events-none transition-[opacity,translate] duration-200 ease-out transform translate-y-[-8px] z-50;
 	}
 
-	.dropdown-container:hover .dropdown-menu,
-	.dropdown-container:focus-within .dropdown-menu {
+	.dropdown-container[data-open] .dropdown-menu {
 		@apply opacity-100 visible pointer-events-auto translate-y-0;
 	}
 
-	.dropdown-container:hover .dropdown-arrow,
-	.dropdown-container:focus-within .dropdown-arrow {
+	.dropdown-container[data-open] .dropdown-arrow {
 		@apply rotate-180;
 	}
 
@@ -309,84 +307,81 @@ const activePaths = [
 </style>
 
 <script>
-	// 键盘导航支持
-	document.addEventListener('DOMContentLoaded', function() {
-		const dropdowns = document.querySelectorAll('[data-dropdown]');
-		
-		dropdowns.forEach(dropdown => {
-			const trigger = dropdown.querySelector('[data-dropdown-trigger]') as HTMLElement | null;
-			const menu = dropdown.querySelector('[data-dropdown-menu]');
-			const items = dropdown.querySelectorAll('.dropdown-item') as NodeListOf<HTMLElement>;
-			
-			if (!trigger || !menu) return;
-			
-			// 键盘事件处理
-			trigger.addEventListener('keydown', function(e: KeyboardEvent) {
-				if (e.key === 'Enter' || e.key === ' ') {
-					e.preventDefault();
-					toggleDropdown(dropdown, trigger, menu);
-				} else if (e.key === 'ArrowDown') {
-					e.preventDefault();
-					openDropdown(dropdown, trigger, menu);
-					if (items.length > 0) {
-						items[0].focus();
-					}
-				} else if (e.key === 'Escape') {
-					closeDropdown(dropdown, trigger, menu);
-				}
-			});
-			
-			// 菜单项键盘导航
-			items.forEach((item, index) => {
-				item.addEventListener('keydown', function(e: KeyboardEvent) {
-					if (e.key === 'ArrowDown') {
-						e.preventDefault();
-						const nextIndex = (index + 1) % items.length;
-						items[nextIndex].focus();
-					} else if (e.key === 'ArrowUp') {
-						e.preventDefault();
-						const prevIndex = (index - 1 + items.length) % items.length;
-						items[prevIndex].focus();
-					} else if (e.key === 'Escape') {
-						closeDropdown(dropdown, trigger, menu);
-						trigger.focus();
-					}
-				});
-			});
-		});
-		
-		// 点击外部关闭下拉菜单
-		document.addEventListener('click', function(e) {
-			dropdowns.forEach(dropdown => {
-				if (!dropdown.contains(e.target as Node)) {
-					const trigger = dropdown.querySelector('[data-dropdown-trigger]');
-					const menu = dropdown.querySelector('[data-dropdown-menu]');
-					if (trigger && menu) {
-						closeDropdown(dropdown, trigger, menu);
-					}
-				}
-			});
-		});
-	});
-	
-	function toggleDropdown(_dropdown: Element, trigger: Element, menu: Element) {
-		const isOpen = trigger.getAttribute('aria-expanded') === 'true';
-		if (isOpen) {
-			closeDropdown(_dropdown, trigger, menu);
-		} else {
-			openDropdown(_dropdown, trigger, menu);
+	function setupDesktopDropdowns() {
+		const navWindow = window as Window & { __fireflyDesktopDropdownsBound?: boolean };
+		if (navWindow.__fireflyDesktopDropdownsBound) return;
+		navWindow.__fireflyDesktopDropdownsBound = true;
+
+		let openMenu: HTMLElement | null = null;
+
+		function closeMenu(restoreFocus = true) {
+			if (!openMenu) return;
+			const trigger = openMenu.querySelector<HTMLButtonElement>("[data-dropdown-trigger]");
+			const menu = openMenu.querySelector<HTMLElement>("[data-dropdown-menu]");
+			if (restoreFocus && menu?.contains(document.activeElement)) trigger?.focus();
+			trigger?.setAttribute("aria-expanded", "false");
+			menu?.setAttribute("inert", "");
+			openMenu.removeAttribute("data-open");
+			openMenu = null;
 		}
+
+		function showMenu(dropdown: HTMLElement) {
+			if (openMenu === dropdown) return;
+			const trigger = dropdown.querySelector("[data-dropdown-trigger]");
+			const menu = dropdown.querySelector("[data-dropdown-menu]");
+			if (!trigger || !menu) return;
+			closeMenu();
+			dropdown.setAttribute("data-open", "");
+			trigger.setAttribute("aria-expanded", "true");
+			menu.removeAttribute("inert");
+			openMenu = dropdown;
+		}
+
+		document.addEventListener("pointerover", (event) => {
+			if (event.pointerType !== "mouse" || !(event.target instanceof Element)) return;
+			const dropdown = event.target.closest<HTMLElement>("[data-dropdown]");
+			if (dropdown && !dropdown.contains(event.relatedTarget as Node | null)) showMenu(dropdown);
+		});
+
+		document.addEventListener("pointerout", (event) => {
+			if (event.pointerType !== "mouse" || !openMenu?.contains(event.target as Node)) return;
+			if (!openMenu.contains(event.relatedTarget as Node | null) && !openMenu.contains(document.activeElement)) closeMenu();
+		});
+
+		document.addEventListener("focusout", (event) => {
+			if (openMenu?.contains(event.target as Node) && !openMenu.contains(event.relatedTarget as Node | null)) closeMenu(false);
+		});
+
+		document.addEventListener("click", (event) => {
+			if (!(event.target instanceof Element)) return;
+			const dropdown = event.target.closest("[data-dropdown-trigger]")?.closest<HTMLElement>("[data-dropdown]");
+			if (dropdown && openMenu !== dropdown) showMenu(dropdown);
+			else if (dropdown || !openMenu?.contains(event.target)) closeMenu();
+		});
+
+		document.addEventListener("keydown", (event) => {
+			if (!(event.target instanceof Element)) return;
+			if (!event.defaultPrevented && event.key === "Escape" && openMenu) {
+				event.preventDefault();
+				closeMenu();
+				return;
+			}
+			if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+			const dropdown = event.target.closest<HTMLElement>("[data-dropdown]");
+			if (!dropdown) return;
+			const items = Array.from(dropdown.querySelectorAll<HTMLElement>("[data-dropdown-menu] a"));
+			if (!items.length) return;
+			event.preventDefault();
+			showMenu(dropdown);
+			const index = items.indexOf(event.target as HTMLElement);
+			const next = event.key === "ArrowDown"
+				? (index + 1) % items.length
+				: (index < 0 ? items.length - 1 : (index - 1 + items.length) % items.length);
+			items[next].focus();
+		});
+
+		document.addEventListener("swup:page:view", () => closeMenu(false));
 	}
-	
-	function openDropdown(_dropdown: Element, trigger: Element, menu: Element) {
-		trigger.setAttribute('aria-expanded', 'true');
-		menu.classList.remove('opacity-0', 'invisible', 'pointer-events-none', 'translate-y-[-8px]');
-		menu.classList.add('opacity-100', 'visible', 'pointer-events-auto', 'translate-y-0');
-	}
-	
-	function closeDropdown(_dropdown: Element, trigger: Element, menu: Element) {
-		trigger.setAttribute('aria-expanded', 'false');
-		menu.classList.add('opacity-0', 'invisible', 'pointer-events-none', 'translate-y-[-8px]');
-		menu.classList.remove('opacity-100', 'visible', 'pointer-events-auto', 'translate-y-0');
-	}
+
+	setupDesktopDropdowns();
 </script>

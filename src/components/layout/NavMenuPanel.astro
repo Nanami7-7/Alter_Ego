@@ -62,8 +62,8 @@ const getLinkIcon = (item: NavBarLink, fallback: string) =>
 	item.icon || fallback;
 ---
 
-<div id="nav-menu-panel" class="mobile-nav float-panel-closed transition-all fixed" aria-hidden="true">
-	<button class="mobile-bg" type="button" aria-label="关闭导航菜单" data-mobile-menu-close></button>
+<div id="nav-menu-panel" class="mobile-nav float-panel-closed transition-all fixed" aria-hidden="true" inert>
+	<button class="mobile-bg" tabindex="-1" type="button" aria-label="关闭导航菜单" data-mobile-menu-close></button>
 	<aside class="mobile-content" role="dialog" aria-modal="true" aria-label="网站导航" tabindex="-1">
 		<header class="mobile-nav-header">
 			<a class="mobile-profile" href={url("/about/")} aria-label={`${mobileProfileName}个人主页`} data-mobile-menu-close>
@@ -238,7 +238,10 @@ const getLinkIcon = (item: NavBarLink, fallback: string) =>
 
 		const menuPanel = document.getElementById("nav-menu-panel");
 		const menuBtn = document.getElementById("nav-menu-switch");
-		menuPanel?.classList.add("float-panel-closed");
+		if (!menuPanel?.classList.contains("active")) return;
+		if (menuPanel.contains(document.activeElement)) menuBtn?.focus();
+		menuPanel.setAttribute("inert", "");
+		menuPanel.classList.add("float-panel-closed");
 		menuPanel?.classList.remove("active");
 		menuPanel?.setAttribute("aria-hidden", "true");
 		document.getElementById("top-row")?.classList.remove("mobile-nav-open");
@@ -292,6 +295,22 @@ const getLinkIcon = (item: NavBarLink, fallback: string) =>
 	}, { signal: menuEvents.signal });
 
 	document.addEventListener("keydown", function(event) {
-		if (event.key === "Escape") closeMobileMenu();
+		const dialog = document.querySelector<HTMLElement>("#nav-menu-panel.active .mobile-content");
+		if (!dialog) return;
+		if (event.key === "Escape") {
+			event.preventDefault();
+			closeMobileMenu();
+		} else if (event.key === "Tab") {
+			const controls = Array.from(dialog.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)"))
+				.filter((element) => element.tabIndex >= 0 && !element.closest("[inert]") && element.checkVisibility({ visibilityProperty: true }));
+			const active = document.activeElement;
+			const first = controls[0];
+			const last = controls.at(-1);
+			if (!first || !last) return;
+			if (!controls.some((element) => element === active) || active === (event.shiftKey ? first : last)) {
+				event.preventDefault();
+				(event.shiftKey ? last : first).focus();
+			}
+		}
 	}, { signal: menuEvents.signal });
 </script>

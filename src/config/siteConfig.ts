@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "零落成泥碾作尘，只有香如故",
 
 	// 博客版本
-	blogVersion: "Nanami v1.0.19",
+	blogVersion: "Nanami v1.0.20",
 
 	// Aemeath 主题版本
 	themeVersion: "V4.3.0",
