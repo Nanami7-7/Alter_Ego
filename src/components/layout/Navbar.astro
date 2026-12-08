@@ -25,6 +25,11 @@ interface Props {
 	hasPosts: boolean;
 }
 const { class: className, hasPosts } = Astro.props;
+const backgroundVideoSource = typeof backgroundWallpaper.src === "object" &&
+	!Array.isArray(backgroundWallpaper.src) ? backgroundWallpaper.src.playerUrl : undefined;
+const hasBackgroundVideo = (Array.isArray(backgroundVideoSource)
+	? backgroundVideoSource : [backgroundVideoSource]).some((source) => source?.trim());
+const backgroundVideoLabel = hasBackgroundVideo ? i18n(I18nKey.videoPlay) : "视频：暂未开放";
 const wallpapers = getBackgroundImages();
 const wallpaperPreviews = Object.fromEntries(
 	[...new Set([...wallpapers.desktop, ...wallpapers.mobile])]
@@ -159,9 +164,12 @@ if (isLocalSrcLogo) {
                 )}
                 {backgroundWallpaper.playerEnable && backgroundWallpaper.mode !== "none" && (
                     <button
-                        aria-label={i18n(I18nKey.videoPlay)}
+                        aria-label={backgroundVideoLabel}
+                        title={backgroundVideoLabel}
+                        type="button"
                         class="theme-btn btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90"
                         id="bg-player-toggle"
+                        data-video-available={String(hasBackgroundVideo)}
                         data-i18n-play={i18n(I18nKey.videoPlay)}
                         data-i18n-pause={i18n(I18nKey.videoPause)}
                     >
@@ -191,6 +199,13 @@ if (isLocalSrcLogo) {
     <!-- Keep the drawer outside the glass shell: backdrop-filter creates a
          containing block for fixed descendants on mobile. -->
     <NavMenuPanel links={links}></NavMenuPanel>
+    <output
+        id="bg-player-unavailable-toast"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        class="fixed bottom-20 left-1/2 -translate-x-1/2 z-100 px-4 py-2 rounded-lg bg-black/70 text-white text-sm backdrop-blur-sm opacity-0 transition-opacity duration-300 pointer-events-none"
+    ></output>
 </div>
 
 <script>

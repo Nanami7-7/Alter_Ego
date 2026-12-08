@@ -80,10 +80,26 @@ function loadButtonScript() {
 	// 背景视频播放器控制按钮
 	const bgPlayerBtn = document.getElementById("bg-player-toggle");
 	if (bgPlayerBtn) {
+		const hasBackgroundVideo = bgPlayerBtn.dataset.videoAvailable === "true";
+		let unavailableToastTimer: number | undefined;
 		bgPlayerBtn.onclick = () => {
+			if (!hasBackgroundVideo) {
+				const toast = document.getElementById("bg-player-unavailable-toast");
+				if (!toast) return;
+				toast.textContent = "暂未开放";
+				toast.classList.remove("opacity-0");
+				toast.classList.add("opacity-100");
+				window.clearTimeout(unavailableToastTimer);
+				unavailableToastTimer = window.setTimeout(() => {
+					toast.classList.remove("opacity-100");
+					toast.classList.add("opacity-0");
+				}, 2400);
+				return;
+			}
 			window.dispatchEvent(new CustomEvent("bg-player-toggle"));
 		};
 		window.addEventListener("bg-player-state-change", (e) => {
+			if (!hasBackgroundVideo) return;
 			var ce = e as CustomEvent;
 			var playing = ce.detail && ce.detail.playing;
 			var i18nPlay = bgPlayerBtn!.getAttribute("data-i18n-play") ?? "";
@@ -103,6 +119,7 @@ function loadButtonScript() {
 		});
 		// Swup 导航时同步播放按钮状态（BackgroundPlayer 可能被重建，也可能持久存在）
 		function syncBgPlayerBtn() {
+			if (!hasBackgroundVideo) return;
 			var playing = document.documentElement.hasAttribute(
 				"data-bg-video-playing",
 			);

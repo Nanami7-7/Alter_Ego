@@ -25,6 +25,21 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-09",
+		version: "v1.0.28",
+		displayDate: "2026 年 12 月 9 日",
+		kind: "首页外观",
+		title: "卡片默认半透明，视频入口暂未开放",
+		summary: "电脑和手机首页卡片默认不透明度改为 50%，保留设置调节与重置。",
+		details: [
+			"仅调整磨砂底板，文字、头像和书签保持清晰；已保存的个人透明度设置继续生效。",
+			"移除主题随附的背景视频，导航栏保留播放图标，点击提示暂未开放。",
+			"首页 4K 花瓣开屏及其播放、音量和跳过功能保持原有行为。",
+		],
+		tags: ["首页", "显示设置"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-09",
 		version: "v1.0.27",
 		displayDate: "2026 年 12 月 9 日",
 		kind: "首页开屏",
