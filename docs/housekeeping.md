@@ -80,10 +80,40 @@
 
 两份阿尼亚抠图模型从临时目录移至 `D:/MyWeb/OpenAnime/models/`，移动前后 SHA-256 一致：`anime-isnet.onnx`（176069933 字节）与 `u2netp.onnx`（4574861 字节）。重新生成素材时，将这两个位置分别传给 `scripts/media/build-anya-layers.py` 的 `--anime-model` 和 `--model`。四份角色原视频、额外音轨、用户要求的电脑/手机效果录屏、`Intro-UI-Test` 早期视频母版与测试实现继续保留。
 
-**删除尚未执行**：自动审批拒绝了删除旧 checkout 的目录链接，以及递归删除 `OpenAnime/.work` 的操作，返回原因仅为 `blocked by policy`；本轮不计入任何已释放空间。旧的 4396 压缩预览和 OpenAnime 对照预览进程已停止，当前网站预览保留。
+**目录删除仍未执行**：首轮自动审批拒绝了删除旧 checkout 的目录链接，以及递归删除 `OpenAnime/.work` 的操作，返回原因仅为 `blocked by policy`。本轮续做时，34 个独立旧测试目录、72 处旧发布记录目录和 3 个已空的 Python 缓存目录也被自动审批拦截；没有改用其他删除方式。旧的 4396 压缩预览和 OpenAnime 对照预览进程已停止，当前网站预览保留。零散文件的实际删除结果见下文，不能将整个旧目录的大小算作已释放空间。
 
 后续可清理范围为旧 `.artifacts` 内容、移出模型后的 `OpenAnime/.work`（432954909 字节）及 `Intro-UI-Test` 内五张对照 JPG；保留本轮发布产生的唯一一套检查记录。尤其注意 `.artifacts/intro-speed/checkout/node_modules` 是指向当前 `Aemeath/node_modules` 的目录链接，不能跟随链接删除当前依赖。不要将整棵 `.artifacts` 或源码目录上传至网站。
 
 本轮发布已完成：服务器已更新至 `v1.0.31`，92 个变更文件散列与上传清单一致；公开相册原图未改动。完整发布检查（构建、类型与安全回归）通过，电脑/手机四种开场及内页共 18 项浏览器检查通过，SSH 预览下 15 项线上只读检查通过；新增 4K 色彩/透明视频均返回正确的 206 分段响应。公网 IP 仍返回 403，Nginx 配置检查通过。
 
-本轮构建/浏览器记录为 `.artifacts/release/20261208T214935304949Z`，线上记录为 `.artifacts/release/20261208T220147418972Z`。发布回滚材料位于服务器 `/var/backups/nanami-site/cleanup-publish-20261208T215841Z`，切换前完整快照为 `/var/backups/nanami/full-20261208T215138490867Z/snapshot.tar.gz`。这些记录只用于本轮验收和恢复，后续按上方保留规则轮换。**发布成功不代表清理成功；上述旧临时目录仍未删除。**
+本轮构建/浏览器记录为 `.artifacts/release/20261208T214935304949Z`，线上记录为 `.artifacts/release/20261208T220147418972Z`。发布回滚材料位于服务器 `/var/backups/nanami-site/cleanup-publish-20261208T215841Z`，切换前完整快照为 `/var/backups/nanami/full-20261208T215138490867Z/snapshot.tar.gz`。这些记录只用于本轮验收和恢复，后续按上方保留规则轮换。**网站发布已完成；上述旧目录仍在，零散文件清理结果如下。**
+
+
+### 续做后的实际清理结果
+
+已删除并核对不存在的零散临时文件共 **31 个、13947371 字节（约 13.3 MiB）**：
+
+| 位置 | 删除内容 | 文件数 | 字节数 |
+| --- | --- | --- | --- |
+| `D:/MyWeb/Intro-UI-Test` | 五张旧花瓣/衔接对照 JPG；测试实现和视频母版保留 | 5 | 864614 |
+| `D:/MyWeb/Aemeath/.artifacts` 根目录 | 两张旧相册截图、四份旧日志、一份旧资产清单 | 7 | 1365875 |
+| `scripts/backup`、`scripts/media`、`scripts/release` 下的 `__pycache__` | 自动生成的 `.pyc` 文件；三个空目录尚在 | 8 | 120963 |
+| `C:/Users/59745/AppData/Local/Temp/alter-ego-clean-publish-20261209` | 已验收发布的本地打包文件、临时脚本、日志与清单；服务器保有发布恢复材料 | 11 | 11595919 |
+
+该 Temp 目录仅余 `tunnel-pid.txt`（7 字节），用于当前 SSH 预览隧道的进程记录。
+
+仍需手动处理的目录：
+
+- `D:/MyWeb/Aemeath/.artifacts/`：当前普通文件共 5327 个、1819801839 字节（约 1.69 GiB），大小不含目录链接的目标。旧测试构建、部署包和过期发布记录尚未删除；下方列出的当前验收记录，以及 `performance`、`cleanup`、`migration`、`backup` 中保留的核查证据继续留存。
+- `D:/MyWeb/OpenAnime/.work/`：模型已移出后的处理中间产物，共 1006 个文件、432954909 字节（约 413 MiB）。
+- `D:/MyWeb/Aemeath/scripts/backup/__pycache__/`、`D:/MyWeb/Aemeath/scripts/media/__pycache__/`、`D:/MyWeb/Aemeath/scripts/release/__pycache__/`：三个空目录，内容已删除，目录本身的删除被拦截。
+
+当前版本保留的检查记录：
+
+- `.artifacts/release/20261208T214935304949Z/`：v1.0.31 构建、检查和电脑/手机浏览器验收。
+- `.artifacts/release/20261208T214957300258Z/`：本轮依赖安全检查，仍含未解决告警。
+- `.artifacts/release/20261208T220147418972Z/`：v1.0.31 线上只读验收。
+
+`.artifacts/intro-speed/checkout/node_modules` 仍是指向 `D:/MyWeb/Aemeath/node_modules` 的目录链接；不要进入链接目标清理当前项目依赖。正式 `src`、`public`、`dist`、`node_modules`、`Backups`、`Originals`、`OpenAnime/models` 和 `Intro-UI-Test` 的源码/母版目录均复核存在。
+
+这次续做只删除本机临时文件并更新本文档，没有修改网页和线上资源，不重复构建、发布或提高网站版本。
