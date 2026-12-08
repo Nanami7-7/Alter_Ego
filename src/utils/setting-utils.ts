@@ -19,6 +19,7 @@ import {
 import {
 	alternateHomepageWallpaper,
 	homepageWallpaper,
+	legacyDesktopWallpaperOrder,
 	legacyNationalDayWallpapers,
 	illustrationWallpaperPath,
 	mobileHomepageWallpaper,
@@ -185,7 +186,7 @@ function migrateSelectedWallpaperIndex(): void {
 		const storedIndex = localStorage.getItem(SELECTED_WALLPAPER_INDEX_KEY);
 		const parsedIndex = storedIndex === null ? null : Number.parseInt(storedIndex, 10);
 		if (parsedIndex !== null && Number.isInteger(parsedIndex) && parsedIndex >= 0) {
-			const desktopImages = getBackgroundImages().desktop;
+			const desktopImages = legacyDesktopWallpaperOrder;
 			const firstNormalIndex = desktopImages.findIndex(
 				(source) => !isNationalDayWallpaperSource(source),
 			);
