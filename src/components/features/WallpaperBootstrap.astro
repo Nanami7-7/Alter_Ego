@@ -4,6 +4,8 @@ import {
 	alternateHomepageWallpaper,
 	homepageWallpaper,
 	legacyNationalDayWallpapers,
+	openingDesktopWallpaper,
+	openingMobileWallpaper,
 	mobileHomepageWallpaper,
 } from "@/config/backgroundWallpaper";
 import { getImagePreview } from "@/utils/image-preview-utils";
@@ -27,6 +29,8 @@ const wallpaperConfig = {
 	...images,
 	previewSources,
 	legacyNationalDayWallpapers,
+	openingDesktopWallpaper,
+	openingMobileWallpaper,
 	base: import.meta.env.BASE_URL.replace(/\/$/, ""),
 	nationalSources: [
 		homepageWallpaper,
@@ -71,11 +75,12 @@ const wallpaperConfig = {
 		if (ordinal < 0 && storedSource === "/gallery/illustrations/IUNO7.webp") {
 			ordinal = desktop.indexOf("/gallery/illustrations/IUNO7.avif");
 		}
+		const useOpening = !national && ordinal < 0;
 		if (ordinal < 0) ordinal = national && desktop.length > 1 ? Math.floor(Math.random() * desktop.length) : 0;
 		const displaySource = (src) => wallpaperConfig.previewSources[src] ??
 			(src.startsWith("/") && !src.startsWith("//") ? wallpaperConfig.base + src : src);
-		const desktopSource = displaySource(desktop[ordinal] || desktop[0] || "");
-		const mobileSource = displaySource(mobile[Math.min(ordinal, mobile.length - 1)] || mobile[0] || "");
+		const desktopSource = displaySource(useOpening ? wallpaperConfig.openingDesktopWallpaper : desktop[ordinal] || desktop[0] || "");
+		const mobileSource = displaySource(useOpening ? wallpaperConfig.openingMobileWallpaper : mobile[Math.min(ordinal, mobile.length - 1)] || mobile[0] || "");
 		root.dataset.initialWallpaperDesktop = desktopSource;
 		root.dataset.initialWallpaperMobile = mobileSource;
 		root.dataset.initialWallpaperNational = String(national);

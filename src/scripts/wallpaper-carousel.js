@@ -260,7 +260,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		prepareIdle = 0;
 	}
 
-	function prepareNextSlide() {
+	function prepareNextSlide(nextSlide) {
 		cancelNextSlidePreparation();
 		if (!isWallpaperVisible()) return;
 		var generation = prepareGeneration;
@@ -279,7 +279,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 				var prepare = () => {
 					prepareIdle = 0;
 					if (generation === prepareGeneration && isWallpaperVisible())
-						loadNextSlide();
+						loadSlideImage(nextSlide);
 				};
 				if (window.requestIdleCallback) {
 					prepareIdle = window.requestIdleCallback(prepare, { timeout: 1000 });
@@ -402,15 +402,6 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		});
 	}
 
-	function loadNextSlide() {
-		if (!isWallpaperVisible()) return;
-		var slides = getVisibleSlides();
-		if (slides.length <= 1) return;
-		var nextIndex = getCurrentIndex(slides) + 1;
-		if (nextIndex >= slides.length) nextIndex = 0;
-		loadSlideImage(slides[nextIndex]);
-	}
-
 	function whenSlideImageReady(slide, callback) {
 		var img = loadSlideImage(slide);
 		if (!img || img.complete) {
@@ -511,7 +502,10 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		if (slides.length <= 1) return;
 
 		appState.isPlaying = true;
-		prepareNextSlide();
+		var currentIndex = getCurrentIndex(slides);
+		var offset = 1 + Math.floor(Math.random() * (slides.length - 1));
+		var nextSlide = slides[(currentIndex + offset) % slides.length];
+		prepareNextSlide(nextSlide);
 		var generation = appState.autoPlayGeneration;
 		var image = loadSlideImage(slides[getCurrentIndex(slides)]);
 		var ready = image?.decode ? image.decode().catch(() => {}) : Promise.resolve();
@@ -520,7 +514,8 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 			if (generation !== appState.autoPlayGeneration || !isWallpaperVisible()) return;
 			appState.autoPlayTimer = setTimeout(() => {
 				var visibleSlides = getVisibleSlides();
-				changeToSlide(getCurrentIndex(visibleSlides) + 1);
+				var index = visibleSlides.indexOf(nextSlide);
+				if (index >= 0) changeToSlide(index);
 			}, interval);
 		});
 	}

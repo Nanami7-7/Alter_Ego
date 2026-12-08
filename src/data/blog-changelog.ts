@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.23",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "首页壁纸",
+		title: "从 Carlotta6 开始随机轮播",
+		summary: "默认首页先显示 Carlotta6，再随机切换插画。",
+		details: ["移除了首页背景上的十张角色贴纸。"],
+		tags: ["首页", "壁纸"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.22",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "首页开屏",

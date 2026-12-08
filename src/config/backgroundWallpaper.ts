@@ -5,6 +5,11 @@ import type { BackgroundWallpaperConfig } from "@/types/backgroundWallpaper";
 // 首页轮播与插画相册共用图片。
 export const illustrationWallpaperPath = "/gallery/illustrations/";
 
+// Smallest published illustration by file size. Use it for the first normal-theme slide.
+const openingIllustration = "Carlotta6.avif";
+export const openingDesktopWallpaper: string = `${illustrationWallpaperPath}${openingIllustration}`;
+export const openingMobileWallpaper: string = (mobileWallpaperPreviews as Record<string, string>)[openingIllustration] ?? openingDesktopWallpaper;
+
 // Distinguish seasonal selections from the same files in the regular wallpaper pool.
 export const homepageWallpaper: string = `${illustrationWallpaperPath}Aemeath3.avif?theme=national-day`;
 export const alternateHomepageWallpaper: string = `${illustrationWallpaperPath}Carlotta2.avif?theme=national-day`;
@@ -130,7 +135,7 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 	 */
 	src: {
 		// 桌面背景图片（第一张作为默认壁纸）
-		desktop: [homepageWallpaper, alternateHomepageWallpaper, ...desktopIllustrationWallpapers],
+		desktop: [homepageWallpaper, alternateHomepageWallpaper, ...desktopIllustrationWallpapers, openingDesktopWallpaper],
 		// 移动背景图片（第一张作为默认壁纸）
 		mobile: [mobileHomepageWallpaper, ...mobileIllustrationWallpapers],
 		// 背景视频播放地址

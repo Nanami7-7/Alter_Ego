@@ -1379,11 +1379,10 @@ export function clearSelectedWallpaperFromDocument(
 			(slide.dataset.originalWallpaper === "true") === isNationalDay,
 	);
 	const root = document.documentElement;
-	const initialSource = preserveCurrentWallpaper &&
+	const useInitialSources = preserveCurrentWallpaper &&
 		wallpaperWrapper.dataset.initialWallpaperApplied !== "true" &&
-		root.dataset.initialWallpaperNational === String(isNationalDay)
-		? root.dataset.initialWallpaperDesktop
-		: undefined;
+		root.dataset.initialWallpaperNational === String(isNationalDay);
+	const initialSource = useInitialSources ? root.dataset.initialWallpaperDesktop : undefined;
 	const currentDesktopSlide = desktopSlides.find((slide) => {
 		const image = slide.querySelector<HTMLImageElement>("img");
 		return initialSource
@@ -1404,7 +1403,13 @@ export function clearSelectedWallpaperFromDocument(
 		desktopSlides[desktopOrdinal] ??
 		desktopSlides[0] ??
 		null;
-	const mobileSlide =
+	const currentMobileSlide = preserveCurrentWallpaper ? mobileSlides.find((slide) => {
+		const image = slide.querySelector<HTMLImageElement>("img");
+		return useInitialSources && root.dataset.initialWallpaperMobile
+			? (image?.getAttribute("data-src") || image?.getAttribute("src")) === root.dataset.initialWallpaperMobile
+			: slide.classList.contains("active");
+	}) : undefined;
+	const mobileSlide = currentMobileSlide ??
 		mobileSlides[Math.min(Math.max(desktopOrdinal, 0), mobileSlides.length - 1)] ??
 		mobileSlides[0] ??
 		null;

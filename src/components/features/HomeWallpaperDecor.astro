@@ -1,7 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
 import { getImage } from "astro:assets";
-import type { ImageMetadata } from "astro";
+import quoteArt from "../../../public/images/home-stickers/claudecode.webp";
+import anniversaryArt from "../../../public/images/home-stickers/anniversary-77.webp";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import { backgroundWallpaper, profileConfig, siteConfig } from "@/config";
 import { url } from "@/utils/url-utils";
@@ -42,152 +43,22 @@ const bookmarkLinks = [
 
 const heroTitle = backgroundWallpaper.common?.homeText?.title || siteConfig.title;
 
-const stickerImages = [
-	{
-		key: "quote",
-		src: url("/images/home-stickers/claudecode.webp"),
-	},
-	{
-		key: "anniversary-77",
-		src: url("/images/home-stickers/anniversary-77.webp"),
-		initialStyle: "inset: 23.4649% auto auto 29.8958%;",
-		nationalDayStyle: "inset: 23.4649% auto auto 29.8958%;",
-		mobileAnchor: "home-wallpaper-card",
-	},
-	{
-		key: "blonde",
-		src: url("/images/home-stickers/blonde-idol.webp"),
-		initialStyle: "inset: 42.073794% auto auto 56.985938%;",
-		defaultStyle: "inset: 42.073794% auto auto 56.985938%;",
-		nationalDayStyle: "inset: 42.1053% auto auto 59.4271%;",
-		mobileStyle: "inset: auto auto 3% 55.5%;",
-	},
-	{
-		key: "dark",
-		src: url("/images/home-stickers/dark-haired-girl.webp"),
-		initialStyle: "inset: 36.321820% auto auto 36.997969%;",
-	},
-	{
-		key: "pink-bows",
-		src: url("/images/home-stickers/pink-bows.webp"),
-		initialStyle: "inset: 85.879934% auto auto 67.690625%;",
-	},
-	{
-		key: "aqua-singer",
-		src: url("/images/home-stickers/aqua-singer.webp"),
-		initialStyle: "inset: 85.100877% auto auto 60.510937%;",
-	},
-	{
-		key: "blue-witch",
-		src: url("/images/home-stickers/blue-witch.webp"),
-		initialStyle: "inset: 84.791667% auto auto 28.275156%;",
-		mobileStyle: "inset: auto auto 3% 4.5%;",
-	},
-	{
-		key: "white-haired-reader",
-		src: url("/images/home-stickers/white-haired-reader.webp"),
-		initialStyle: "inset: 85.243092% auto auto 34.902135%;",
-	},
-	{
-		key: "brown-lightning",
-		src: url("/images/home-stickers/brown-lightning.webp"),
-		initialStyle: "inset: 84.653289% auto auto 74.681250%;",
-		mobileStyle: "inset: auto auto 3% 80.5%;",
-	},
-	{
-		key: "pink-cat",
-		src: url("/images/home-stickers/pink-cat.webp"),
-		initialStyle: "inset: 86.495175% auto auto 81.020312%;",
-	},
-	{
-		key: "bamboo-girl",
-		src: url("/images/home-stickers/bamboo-girl.webp"),
-		initialStyle: "inset: 86.281360% auto auto 53.490625%;",
-	},
-	{
-		key: "pink-uniform",
-		src: url("/images/home-stickers/pink-uniform.webp"),
-		initialStyle: "inset: 86.343640% auto auto 41.756979%;",
-	},
-];
-
-// Keep the original assets, but ship a 360px rendition for these small stickers.
-// This remains sharp at 3x pixel density without downloading the full artwork.
-const stickerModules = import.meta.glob<ImageMetadata>(
-	[
-		"../../../public/images/home-stickers/*.webp",
-	],
-	{ import: "default" },
+const [quoteSticker, anniversarySticker] = await Promise.all(
+	[quoteArt, anniversaryArt].map((src) => getImage({ src, width: Math.min(360, src.width), format: "webp", quality: 85 })),
 );
-const optimizedStickers = await Promise.all(stickerImages.map(async (sticker) => {
-	const sourcePath = `../../../public${sticker.src.replace(import.meta.env.BASE_URL, "/")}`;
-	const loadSource = stickerModules[sourcePath];
-	if (!loadSource) return { ...sticker, width: undefined, height: undefined };
-	const source = await loadSource();
-	const image = await getImage({
-		src: source,
-		width: Math.min(360, source.width),
-		format: "webp",
-		quality: 85,
-	});
-	return {
-		...sticker,
-		src: image.src,
-		width: image.attributes.width,
-		height: image.attributes.height,
-	};
-}));
-
-const quoteSticker = optimizedStickers.find((sticker) => sticker.key === "quote");
-const floatingStickerImages = optimizedStickers.filter(
-	(sticker) => sticker.key !== "quote",
-);
-const mobileStickerKeys = [
-	"blonde",
-	"brown-lightning",
-	"blue-witch",
-	"anniversary-77",
-];
+const anniversaryPosition = "inset: 23.4649% auto auto 29.8958%;";
 ---
 
 <div class="home-wallpaper-decor" data-home-wallpaper-decor>
 	<div class="home-wallpaper-decor__stickers" aria-hidden="true">
-		{floatingStickerImages.map((sticker) => (
-			<div
-				class:list={[
-					"home-wallpaper-sticker",
-					`home-wallpaper-sticker--${sticker.key}`,
-				]}
-				style={sticker.initialStyle}
-				data-home-wallpaper-initial-style={sticker.initialStyle}
-				data-home-wallpaper-mobile-style={sticker.mobileStyle}
-				data-home-wallpaper-mobile-anchor={sticker.mobileAnchor}
-				data-home-wallpaper-default-style={sticker.defaultStyle}
-				data-home-wallpaper-national-day-style={sticker.nationalDayStyle}
-				data-home-wallpaper-mobile={mobileStickerKeys.includes(sticker.key) ? "true" : "false"}
-				data-home-wallpaper-sticker
-			>
-				<picture>
-					{!mobileStickerKeys.includes(sticker.key) && (
-						<source media="(max-width: 767px)" srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
-					)}
-				<img
-					data-home-wallpaper-src={sticker.key === "anniversary-77" ? undefined : sticker.src}
-					data-national-day-src={
-						sticker.key === "anniversary-77" ? sticker.src : undefined
-					}
-					alt=""
-					width={sticker.width}
-					height={sticker.height}
-					style="width: 100% !important; height: auto !important; max-height: none !important; object-fit: contain !important;"
-					loading="eager"
-					fetchpriority="low"
-					decoding="async"
-					referrerpolicy="no-referrer"
-				/>
-				</picture>
-			</div>
-		))}
+		<div class="home-wallpaper-sticker home-wallpaper-sticker--anniversary-77"
+			style={anniversaryPosition} data-home-wallpaper-initial-style={anniversaryPosition}
+			data-home-wallpaper-national-day-style={anniversaryPosition} data-home-wallpaper-mobile-anchor="home-wallpaper-card"
+			data-home-wallpaper-mobile="true" data-home-wallpaper-sticker>
+			<img data-national-day-src={anniversarySticker.src} alt="" width={anniversarySticker.attributes.width}
+				height={anniversarySticker.attributes.height} style="width: 100%; height: auto; max-height: none; object-fit: contain;"
+				loading="eager" fetchpriority="low" decoding="async" referrerpolicy="no-referrer" />
+		</div>
 
 		<div
 			class="home-wallpaper-sticker home-wallpaper-sticker--note home-wallpaper-sticker--fixed"
