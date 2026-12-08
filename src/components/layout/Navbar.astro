@@ -15,7 +15,7 @@ import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import type { NavBarLink } from "@/types/config";
 import { getFallbackFormat, getImageFormats } from "@/utils/image-utils";
-import { isHomePage } from "@/utils/layout-utils";
+import { getBackgroundImages, isHomePage } from "@/utils/layout-utils";
 import { url } from "@/utils/url-utils";
 import DropdownMenu from "./DropdownMenu.astro";
 import NavMenuPanel from "./NavMenuPanel.astro";
@@ -25,6 +25,12 @@ interface Props {
 	hasPosts: boolean;
 }
 const { class: className, hasPosts } = Astro.props;
+const wallpapers = getBackgroundImages();
+const wallpaperPreviews = Object.fromEntries(
+	[...new Set([...wallpapers.desktop, ...wallpapers.mobile])]
+		.filter((src) => src.startsWith("/") && !src.startsWith("//"))
+		.map((src) => [src, getImagePreview(url(src), 480).src]),
+);
 
 // 获取导航栏透明模式配置
 const navbarTransparentMode =
@@ -180,7 +186,7 @@ if (isLocalSrcLogo) {
                 <MusicPlayer />
             </div>
         )}
-        <DisplaySettings client:theme={{ theme: "aemeath", trigger: "#display-settings-switch" }}></DisplaySettings>
+        <DisplaySettings wallpaperPreviews={wallpaperPreviews} client:theme={{ theme: "aemeath", trigger: "#display-settings-switch" }}></DisplaySettings>
     </div>
     <!-- Keep the drawer outside the glass shell: backdrop-filter creates a
          containing block for fixed descendants on mobile. -->

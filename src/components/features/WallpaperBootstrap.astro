@@ -3,6 +3,7 @@ import { backgroundWallpaper } from "@/config";
 import {
 	alternateHomepageWallpaper,
 	homepageWallpaper,
+	legacyNationalDayWallpapers,
 	mobileHomepageWallpaper,
 } from "@/config/backgroundWallpaper";
 import { getImagePreview } from "@/utils/image-preview-utils";
@@ -25,6 +26,7 @@ const wallpaperConfig = {
 	enabled,
 	...images,
 	previewSources,
+	legacyNationalDayWallpapers,
 	base: import.meta.env.BASE_URL.replace(/\/$/, ""),
 	nationalSources: [
 		homepageWallpaper,
@@ -63,7 +65,9 @@ const wallpaperConfig = {
 				: legacyIndex + inserted;
 			if (Number.isInteger(legacyIndex) && legacyIndex >= 0) storedSource = wallpaperConfig.desktop[index] || null;
 		}
-		let ordinal = storedSource ? desktop.indexOf(storedSource) : -1;
+		let ordinal = storedSource
+			? desktop.indexOf(wallpaperConfig.legacyNationalDayWallpapers[storedSource] ?? storedSource)
+			: -1;
 		if (ordinal < 0 && storedSource === "/gallery/illustrations/IUNO7.webp") {
 			ordinal = desktop.indexOf("/gallery/illustrations/IUNO7.avif");
 		}

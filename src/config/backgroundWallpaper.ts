@@ -2,11 +2,19 @@ import mobileWallpaperPreviews from "../constants/mobile-wallpaper-previews.json
 import { mobileIllustrationFiles } from "./mobileIllustrationFiles";
 import type { BackgroundWallpaperConfig } from "@/types/backgroundWallpaper";
 
-export const homepageWallpaper = "/assets/images/wallpaper/homepage-anniversary-fireworks-20260930.webp";
-export const alternateHomepageWallpaper = "/assets/images/wallpaper/homepage-anniversary-blossoms.webp";
-export const mobileHomepageWallpaper = "/assets/images/wallpaper/homepage-anniversary-mobile-20260930.webp";
 // 首页轮播与插画相册共用图片。
 export const illustrationWallpaperPath = "/gallery/illustrations/";
+
+// Distinguish seasonal selections from the same files in the regular wallpaper pool.
+export const homepageWallpaper: string = `${illustrationWallpaperPath}Aemeath3.avif?theme=national-day`;
+export const alternateHomepageWallpaper: string = `${illustrationWallpaperPath}Carlotta2.avif?theme=national-day`;
+export const mobileHomepageWallpaper: string = `${illustrationWallpaperPath}Aemeath1.avif?theme=national-day`;
+
+export const legacyNationalDayWallpapers: Readonly<Record<string, string>> = {
+	"/assets/images/wallpaper/homepage-anniversary-fireworks-20260930.webp": homepageWallpaper,
+	"/assets/images/wallpaper/homepage-anniversary-blossoms.webp": alternateHomepageWallpaper,
+	"/assets/images/wallpaper/homepage-anniversary-mobile-20260930.webp": mobileHomepageWallpaper,
+};
 const desktopIllustrationWallpapers = [
 	"Aemeath3.avif",
 	"Aemeath4.avif",
@@ -76,7 +84,8 @@ const mobileFullSources = new Map(
 );
 
 export function getIllustrationWallpaperOriginal(src: string): string | undefined {
-	if (src.startsWith(illustrationWallpaperPath) && /\.(avif|webp|png|jpe?g)$/i.test(src)) return src;
+	const pathname = src.split("?", 1)[0];
+	if (pathname.startsWith(illustrationWallpaperPath) && /\.(avif|webp|png|jpe?g)$/i.test(pathname)) return pathname;
 	return mobileFullSources.get(src);
 }
 

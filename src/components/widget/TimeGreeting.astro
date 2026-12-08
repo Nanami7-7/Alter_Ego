@@ -1,6 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
 import type { WidgetComponentConfig } from "@/types/config";
+import { scanAlbumPhotos } from "@/utils/gallery-utils";
+import { getImagePreview } from "@/utils/image-preview-utils";
 
 interface Props {
 	class?: string;
@@ -9,6 +11,12 @@ interface Props {
 }
 
 const { class: className, style } = Astro.props;
+const illustrations = scanAlbumPhotos("illustrations")
+	.filter((src) => src.startsWith("/") && !src.startsWith("//"))
+	.map((src) => getImagePreview(src, 480))
+	.filter((preview) => preview.revision)
+	.map((preview) => preview.src);
+const illustrationPreviews = [...new Set(illustrations)];
 ---
 
 <time-greeting-widget
@@ -56,9 +64,12 @@ const { class: className, style } = Astro.props;
 		</div>
 	</div>
 
-	<div class="time-greeting-image" role="img" aria-label="随机风景图">
-		<div class="time-greeting-image-placeholder" aria-hidden="true"></div>
-	</div>
+	{illustrationPreviews.length > 0 && (
+		<div class="time-greeting-image">
+			<img alt="随机插画" decoding="async" data-previews={JSON.stringify(illustrationPreviews)} />
+			<div class="time-greeting-image-placeholder" aria-hidden="true"></div>
+		</div>
+	)}
 </time-greeting-widget>
 
 <style>
@@ -187,17 +198,17 @@ const { class: className, style } = Astro.props;
 		height: 9rem;
 		overflow: hidden;
 		flex: none;
-		background-image: var(
-			--time-greeting-image,
-			url("/assets/images/wallpaper/thumbs/wallpaper-18.webp")
-		);
-		background-position: center;
-		background-size: cover;
 		opacity: 0;
 		transform: scale(1.025);
 		transition:
 			opacity 650ms ease,
 			transform 5s ease;
+	}
+
+	.time-greeting-image img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
 	}
 
 	time-greeting-widget[data-image-ready="true"] .time-greeting-image {
@@ -260,22 +271,6 @@ const { class: className, style } = Astro.props;
 		"SATURDAY",
 	];
 
-	const wutheringWavesImages = [
-		"01",
-		...Array.from({ length: 23 }, (_, index) =>
-			String(index + 25).padStart(2, "0"),
-		),
-	].map(
-		(index) =>
-			`/assets/images/wallpaper/thumbs/wallpaper-${index}.webp`,
-	);
-
-	function getRandomWutheringWavesImage(): string {
-		return wutheringWavesImages[
-			Math.floor(Math.random() * wutheringWavesImages.length)
-		];
-	}
-
 	function getGreetingPeriod(hour: number): GreetingPeriod {
 		if (hour < 6) return greetingPeriods[0];
 		if (hour < 9) return greetingPeriods[1];
@@ -293,7 +288,7 @@ const { class: className, style } = Astro.props;
 
 		connectedCallback() {
 			this.updateGreeting();
-			if ("IntersectionObserver" in window) {
+			if (!this.imageInitialized && "IntersectionObserver" in window) {
 				this.imageObserver = new IntersectionObserver((entries) => {
 					if (!entries.some((entry) => entry.isIntersecting)) return;
 					this.imageObserver?.disconnect();
@@ -327,19 +322,13 @@ const { class: className, style } = Astro.props;
 			if (this.imageInitialized) return;
 			this.imageInitialized = true;
 
-			const imageUrl = getRandomWutheringWavesImage();
-			const image = new Image();
-			image.onload = () => this.setLandscapeImage(imageUrl);
-			image.onerror = () =>
-				this.setLandscapeImage(
-					"/assets/images/wallpaper/thumbs/wallpaper-01.webp",
-				);
-			image.src = imageUrl;
-		}
-
-		private setLandscapeImage(url: string) {
-			this.style.setProperty("--time-greeting-image", `url("${url}")`);
-			this.dataset.imageReady = "true";
+			const image = this.querySelector<HTMLImageElement>("img[data-previews]");
+			if (!image?.dataset.previews) return;
+			const previews: string[] = JSON.parse(image.dataset.previews);
+			image.addEventListener("load", () => {
+				this.dataset.imageReady = "true";
+			}, { once: true });
+			image.src = previews[Math.floor(Math.random() * previews.length)];
 		}
 
 		private updateGreeting() {

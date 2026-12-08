@@ -19,6 +19,7 @@ import {
 import {
 	alternateHomepageWallpaper,
 	homepageWallpaper,
+	legacyNationalDayWallpapers,
 	illustrationWallpaperPath,
 	mobileHomepageWallpaper,
 } from "../config/backgroundWallpaper";
@@ -1142,7 +1143,9 @@ export function getStoredSelectedWallpaperIndex(): number | null {
 	const storedSource = localStorage.getItem(sourceKey);
 	if (storedSource === null) return null;
 	const desktopImages = getBackgroundImages().desktop;
-	let index = desktopImages.indexOf(storedSource);
+	const migratedSource = legacyNationalDayWallpapers[storedSource];
+	let index = desktopImages.indexOf(migratedSource ?? storedSource);
+	if (migratedSource && index >= 0) localStorage.setItem(sourceKey, migratedSource);
 	const oldIllustrationPath = "/assets/images/wallpaper/illustrations/";
 	if (
 		index < 0 &&

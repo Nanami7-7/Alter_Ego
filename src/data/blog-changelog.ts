@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.16",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "壁纸和相册",
+		title: "时钟卡片随机展示相册插画",
+		summary: "时钟卡片和外观设置共用公开相册的缩略图，移除旧主题壁纸素材。",
+		details: ["国庆主题的桌面和手机壁纸也复用公开插画。"],
+		tags: ["壁纸", "相册"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.15",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "开屏优化",

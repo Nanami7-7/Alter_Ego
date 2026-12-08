@@ -55,7 +55,6 @@ import { backgroundWallpaper, sakuraConfig, siteConfig } from "@/config";
 import {
 	alternateHomepageWallpaper,
 	homepageWallpaper,
-	illustrationWallpaperPath,
 	mobileHomepageWallpaper,
 } from "@/config/backgroundWallpaper";
 import { homePortfolioIntroSettings } from "@/config/homePortfolioIntro";
@@ -88,42 +87,10 @@ const wallpaperPreviewModules = import.meta.glob<string>(
 	{ eager: true, import: "default", query: "?url" },
 );
 
-const nationalDayWallpaperPreviews: Record<string, string> = {
-	[homepageWallpaper]:
-		"/assets/images/wallpaper/thumbs/homepage-anniversary-fireworks.webp",
-	[alternateHomepageWallpaper]:
-		"/assets/images/wallpaper/thumbs/homepage-anniversary-blossoms.webp",
-	[mobileHomepageWallpaper]:
-		"/assets/images/wallpaper/thumbs/homepage-anniversary-mobile.webp",
-};
-
-import mobileWallpaperPreviews from "@/constants/mobile-wallpaper-previews.json";
-const originalMobileFiles = new Map(Object.entries(mobileWallpaperPreviews).map(([file, preview]) => [preview, file]));
+const { wallpaperPreviews }: { wallpaperPreviews: Record<string, string> } = $props();
 
 function getWallpaperPreview(src: string): string {
-	const mobileFile = originalMobileFiles.get(src);
-	if (mobileFile) src = illustrationWallpaperPath + mobileFile;
-	if (nationalDayWallpaperPreviews[src]) {
-		return nationalDayWallpaperPreviews[src];
-	}
-	if (src.startsWith(illustrationWallpaperPath)) {
-		const stem = src.slice(
-			illustrationWallpaperPath.length,
-			src.lastIndexOf("."),
-		);
-		return `/assets/images/wallpaper/thumbs/illustrations/${stem}.webp`;
-	}
-	if (
-		src.startsWith("/assets/images/wallpaper/wallpaper-") &&
-		src.endsWith(".webp")
-	) {
-		return src.replace(
-			"/assets/images/wallpaper/",
-			"/assets/images/wallpaper/thumbs/",
-		);
-	}
-	if (src.startsWith("/") || src.startsWith("http")) return src;
-	return wallpaperPreviewModules[`../../${src}`] || src;
+	return wallpaperPreviews[src] ?? wallpaperPreviewModules[`../../${src}`] ?? src;
 }
 
 const configuredWallpapers = getBackgroundImages();
