@@ -5,7 +5,7 @@ import "@/styles/fancybox-custom.css";
 ---
 
 <script>
-  import type { FancyboxInstance } from "@fancyapps/ui";
+  import { galleryImageOptions } from "@/scripts/gallery-image-loader";
 
   let Fancybox: any;
   const IMG_SELECTOR = ".custom-md img, #post-cover img, .moment-images img";
@@ -179,13 +179,7 @@ import "@/styles/fancybox-custom.css";
 
     Fancybox.bind(GALLERY_SELECTOR, {
       ...commonOptions,
-      Carousel: { Lazyload: { preload: 0 } },
-      placeFocusBack: false,
-      on: {
-        destroy: (instance: FancyboxInstance) => {
-          instance.getOptions().triggerEl?.focus({ preventScroll: true });
-        },
-      },
+      ...galleryImageOptions,
     });
 
     await bindFriendReviewImages();

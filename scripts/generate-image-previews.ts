@@ -11,7 +11,7 @@ const manifestFile = path.join(outputDir, "manifest.json");
 const pipelineVersion = "webp-82-v1";
 
 type Preview = { src: string; width: number; height: number };
-type Entry = { width: number; height: number; previews: Preview[] };
+type Entry = { width: number; height: number; bytes: number; revision: string; previews: Preview[] };
 const manifest: Record<string, Entry> = {};
 
 async function galleryFiles(directory: string): Promise<string[]> {
@@ -47,7 +47,7 @@ async function generate(file: string, widths: number[]) {
 		}
 		previews.push({ src: `/assets/previews/${filename}`, width: size, height: Math.round(height * size / width) });
 	}
-	manifest[`/${path.relative(publicDir, file).split(path.sep).join("/")}`] = { width, height, previews };
+	manifest[`/${path.relative(publicDir, file).split(path.sep).join("/")}`] = { width, height, bytes: input.byteLength, revision: hash, previews };
 }
 
 async function main() {

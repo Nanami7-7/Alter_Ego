@@ -7,7 +7,7 @@ import { galleryConfig, siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
-import { getAlbumCover, illustrationOriginals, privatePhotoFiles, scanAlbumPhotos } from "@/utils/gallery-utils";
+import { getAlbumCover, privatePhotoFiles, scanAlbumPhotos } from "@/utils/gallery-utils";
 import { getLqipProps } from "@/utils/lqip-utils";
 import { readPrivatePng } from "@/utils/private-gallery";
 import { url } from "@/utils/url-utils";
@@ -31,12 +31,6 @@ if (!albumMeta) {
 }
 
 const photos = scanAlbumPhotos(albumMeta.id);
-const originals = albumMeta.id === "illustrations" ? illustrationOriginals() : new Map<string, string>();
-function originalFor(photo: string): string {
-	if (!photo.startsWith("/") || photo.startsWith("//")) return photo;
-	const stem = photo.split("/").pop()?.replace(/\.[^.]+$/, "").toLowerCase();
-	return (stem && originals.get(stem)) || photo;
-}
 const embedded = albumMeta.password ? privatePhotoFiles(albumMeta.id).map(file => readPrivatePng(file, albumMeta.password!)) : [];
 const photoCount = photos.length + embedded.length;
 const cover = getAlbumCover(albumMeta, photos);
@@ -159,7 +153,7 @@ const coverLqipProps = cover
                 </button>
               ))}
               {photos.map((photo) => (
-                <PhotoCard src={photo} originalSrc={originalFor(photo)} albumId={albumMeta.id} />
+                <PhotoCard src={photo} albumId={albumMeta.id} />
               ))}
             </div>
           </EncryptedContent>
@@ -169,7 +163,7 @@ const coverLqipProps = cover
             style={`column-count: 2; column-gap: 0.75rem; --col-width: ${columnWidth}px;`}
           >
             {photos.map((photo) => (
-              <PhotoCard src={photo} originalSrc={originalFor(photo)} albumId={albumMeta.id} />
+              <PhotoCard src={photo} albumId={albumMeta.id} />
             ))}
           </div>
         )

@@ -4,15 +4,16 @@ import { getLqipProps } from "@/utils/lqip-utils";
 
 interface Props {
 	src: string;
-	originalSrc: string;
 	albumId: string;
 	alt?: string;
 }
 
-const { src, originalSrc, albumId, alt = "" } = Astro.props;
+const { src, albumId, alt = "" } = Astro.props;
 const filename = src.split(/[?#]/, 1)[0].split("/").pop();
 const label = alt || filename || "图片";
 const preview = getImagePreview(src, 480);
+// The generated preview's name includes a hash of the source bytes.
+const fullSrc = preview.revision ? `${src}?v=${preview.revision}` : src;
 const lqipProps = getLqipProps(src, undefined, true);
 const sizes = "(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 320px";
 ---
@@ -23,7 +24,10 @@ const sizes = "(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 320px";
     aria-label={label}
     data-gallery-original
     data-fancybox={`gallery-${albumId}`}
-    data-src={originalSrc}
+    data-src={fullSrc}
+    data-width={preview.width}
+    data-height={preview.height}
+    data-original-bytes={preview.bytes}
     data-thumb-src={preview.src}
     data-type="image"
     style={preview.width && preview.height ? `aspect-ratio: ${preview.width} / ${preview.height}` : undefined}

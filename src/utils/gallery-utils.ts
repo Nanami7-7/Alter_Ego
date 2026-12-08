@@ -18,19 +18,6 @@ function withBase(assetPath: string): string {
 	return url(normalizedPath);
 }
 
-export function illustrationOriginals(): Map<string, string> {
-	const directory = path.join(process.cwd(), "public", "gallery-originals", "illustrations");
-	const originals = new Map<string, string>();
-	if (!fs.existsSync(directory)) return originals;
-	for (const file of fs.readdirSync(directory, { withFileTypes: true })) {
-		if (!file.isFile() || !/\.(jpe?g|png|webp|avif|gif)$/i.test(file.name)) continue;
-		const stem = path.parse(file.name).name.toLowerCase();
-		if (originals.has(stem)) throw new Error(`Duplicate illustration original: ${file.name}`);
-		originals.set(stem, withBase(`/gallery-originals/illustrations/${encodeURIComponent(file.name)}`));
-	}
-	return originals;
-}
-
 /**
  * 扫描相册目录中的所有图片文件
  */

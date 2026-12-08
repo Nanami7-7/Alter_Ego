@@ -3,7 +3,7 @@ import path from "node:path";
 import { url } from "./url-utils";
 
 type Preview = { src: string; width: number; height: number };
-type PreviewEntry = { width: number; height: number; previews: Preview[] };
+type PreviewEntry = { width: number; height: number; bytes?: number; revision?: string; previews: Preview[] };
 const manifestFile = path.resolve("public/assets/previews/manifest.json");
 const previews: Record<string, PreviewEntry> = fs.existsSync(manifestFile)
 	? JSON.parse(fs.readFileSync(manifestFile, "utf8"))
@@ -15,6 +15,8 @@ export function getImagePreview(src: string, targetWidth = 1280): {
 	srcset?: string;
 	width?: number;
 	height?: number;
+	bytes?: number;
+	revision?: string;
 } {
 	if (!src.startsWith("/") || src.startsWith("//")) return { src };
 	let pathname = src.split(/[?#]/, 1)[0];
@@ -29,5 +31,7 @@ export function getImagePreview(src: string, targetWidth = 1280): {
 		srcset: entry.previews.length > 1 ? entry.previews.map((image) => `${url(image.src)} ${image.width}w`).join(", ") : undefined,
 		width: entry.width,
 		height: entry.height,
+		bytes: entry.bytes,
+		revision: entry.revision,
 	};
 }

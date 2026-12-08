@@ -25,6 +25,20 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.8",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "相册优化",
+		title: "插画预览与原图加载提速",
+		summary: "点开先显示预览，原图下载完成后自动切换，并复用浏览器缓存。",
+		details: [
+			"原图统一来自插画目录，下载时显示进度，快速切图或关闭时停止多余请求。",
+			"当前图片下载完毕后，按网络状况最多预取一张不超过 1 MiB 的相邻图片。",
+		],
+		tags: ["相册", "性能"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.7",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "相册修复",

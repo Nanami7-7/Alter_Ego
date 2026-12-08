@@ -118,4 +118,38 @@
   .fancybox__thumbs {
     --fancybox-thumbs-width: 40px;
   }
+}.gallery-image-status {
+  position: absolute;
+  z-index: 100;
+  inset-inline-start: 50%;
+  bottom: max(6.5rem, calc(env(safe-area-inset-bottom) + 6rem));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.4rem 0.85rem;
+  border-radius: 1.5rem;
+  background: rgb(20 20 24 / 94%);
+  color: #fff;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.gallery-image-status [hidden],
+.gallery-image-status[hidden] {
+  display: none;
+}
+
+.gallery-image-status progress {
+  width: clamp(3rem, 16vw, 7rem);
+  accent-color: #d8bdff;
+}
+
+.gallery-image-status button {
+  min-height: 44px;
+  min-width: 44px;
+  color: #ebd7ff;
+  text-decoration: underline;
+  cursor: pointer;
 }
