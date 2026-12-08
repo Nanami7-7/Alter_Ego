@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-08",
+		version: "v1.0.19",
+		displayDate: "2026 年 12 月 8 日",
+		kind: "站点外观",
+		title: "导航与欢迎弹窗采用绿底人像",
+		summary: "导航与欢迎弹窗恢复人像的原始绿底。",
+		details: [],
+		tags: ["外观", "图标"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-08",
 		version: "v1.0.18",
 		displayDate: "2026 年 12 月 8 日",
 		kind: "站点外观",

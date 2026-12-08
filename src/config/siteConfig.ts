@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "零落成泥碾作尘，只有香如故",
 
 	// 博客版本
-	blogVersion: "Nanami v1.0.18",
+	blogVersion: "Nanami v1.0.19",
 
 	// Aemeath 主题版本
 	themeVersion: "V4.3.0",
@@ -74,7 +74,7 @@ export const siteConfig: SiteConfig = {
 		// 4. 网络图片: { type: "url", value: "https://example.com/logo.png", alt: "Logo" }
 		logo: {
 			type: "image",
-			value: "/assets/alter-ego-avatar.webp?v=2",
+			value: "/assets/alter-ego-avatar.webp?v=3",
 		},
 		// 全宽导航栏，导航栏是否占满屏幕宽度
 		widthFull: false,
