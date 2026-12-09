@@ -257,16 +257,17 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		stopAnimeFrame();
 		anime.pause();
 		anime.removeAttribute("src");
-		anime.poster = "/assets/images/home-truncated/floral-gate.webp";
+		anime.load();
 		characterRenderer?.dispose();
 		anyaRoom?.dispose();
 		anyaRoom = undefined;
 		delete layer.dataset.anyaRoomPlaying;
 		delete layer.dataset.roomReleased;
 		character.hidden = true;
-		if (anya) stage.dataset.composition = "character";
-		if (characterOnly || anya) fullScreenHotspot();
-		else hotspot(643, 412, 294);
+		stage.dataset.composition = "character";
+		fullScreenHotspot();
+		gateObserver ??= new ResizeObserver(fullScreenHotspot);
+		gateObserver.observe(layer);
 		if (activated) document.documentElement.removeAttribute("data-floral-loading");
 		setPhase(activated ? "waiting" : "sound-choice");
 		layer.dataset.openerFallback = "";
@@ -317,6 +318,10 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	// Character layers keep the original camera. Legacy composites match the
 	// same 2048x1152 gate coordinates during their transition.
 	async function moveIntoBranch() {
+		if (layer.hasAttribute("data-opener-fallback")) {
+			bridge.hidden = false;
+			return;
+		}
 		if (anya) {
 			// Desktop plays inside the stationary TV. Mobile keeps its character
 			// until a real main frame is underneath; neither path scales the gate.
@@ -360,15 +365,14 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		const bounds = layer.getBoundingClientRect();
 		const frame = stage.getBoundingClientRect();
 		const fit = Math.max(bounds.width / 2048, bounds.height / 1152);
-		const fallbackGate = layer.hasAttribute("data-opener-fallback");
-		const compositeScale = fallbackGate ? 1280 / 2048 : clip.gateScale;
+		const compositeScale = clip.gateScale;
 		const ratio = (compositeScale * frame.width) / 1280 / fit;
 		const targetX = bounds.width / 2 + 4 * fit;
 		const targetY = bounds.height / 2 + 84 * fit;
 		const left = frame.left - bounds.left;
 		const top = frame.top - bounds.top;
-		const sourceX = left + ((fallbackGate ? 643 : clip.x) * frame.width) / 1280;
-		const sourceY = top + ((fallbackGate ? 412 : clip.y) * frame.height) / 720;
+		const sourceX = left + (clip.x * frame.width) / 1280;
+		const sourceY = top + (clip.y * frame.height) / 720;
 		const x = sourceX - ratio * targetX;
 		const y = sourceY - ratio * targetY;
 		const zoom = 1 / ratio;
@@ -630,7 +634,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			return;
 		}
 		startupTimer = setTimeout(() => {
-			if (phase === "intro" && anime.readyState < 2) fallback();
+			if (phase === "intro") fallback();
 		}, 20000);
 		// A retry calls play() directly from the click with the downloaded media.
 		anime.play().catch(() => {
@@ -733,7 +737,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		"error",
 		() => {
 			if (phase === "tail") startMain();
-			else fallback();
+			else if (phase === "intro" || phase === "waiting") fallback();
 		},
 		events,
 	);

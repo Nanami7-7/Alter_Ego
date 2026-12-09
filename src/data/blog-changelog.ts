@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-09",
+		version: "v1.0.34",
+		displayDate: "2026 年 12 月 9 日",
+		kind: "开屏体验",
+		title: "补齐开屏动画的回退画面",
+		summary: "人物画面无法渲染时，显示完整枝桠封面和继续播放提示。",
+		details: ["窄窗口中，回退画面的点击区域随封面位置调整。"],
+		tags: ["开屏"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-09",
 		version: "v1.0.33",
 		displayDate: "2026 年 12 月 9 日",
 		kind: "开屏体验",

@@ -126,7 +126,7 @@ const initialStyle = initialHome
 				<img alt="" width="576" height="720" decoding="async" />
 				<canvas width="576" height="720"></canvas>
 			</div>
-			<button class="floral-enter" data-floral-enter hidden type="button" aria-label="点击枝桠，继续播放"></button>
+			<button class="floral-enter" data-floral-enter hidden type="button" aria-label="点击枝桠，继续播放"><span class="floral-retry-hint" aria-hidden="true">继续播放</span></button>
 		</div>
 		<div class="floral-sound-choice" data-floral-sound-choice hidden role="group" aria-labelledby="floral-sound-title" aria-describedby="floral-sound-description floral-settings-hint">
 			<div class="floral-sound-card">
@@ -457,7 +457,7 @@ const initialStyle = initialHome
 		background: #103839; isolation: isolate; transform-origin: 0 0;
 	}
 	/* Same centred cover geometry as the 4K video, including portrait screens. */
-	.home-portfolio-intro__petals[data-opener="paimon"] .floral-opener {
+	.home-portfolio-intro__petals[data-opener="paimon"]:not([data-opener-fallback]) .floral-opener {
 		width: max(100%, 177.777778dvh);
 	}
 	.home-portfolio-intro__petals .floral-opener video {
@@ -519,6 +519,11 @@ const initialStyle = initialHome
 	}
 	.home-portfolio-intro__petals .floral-enter:hover { background: #fff5b714; box-shadow: 0 0 30px #fff5b72b; }
 	.floral-enter:disabled { cursor: progress; }
+	.floral-retry-hint { display: none; }
+	.home-portfolio-intro__petals:is([data-opener-fallback], [data-opener-phase="waiting-main"]) .floral-enter:not(:disabled) .floral-retry-hint {
+		display: block;
+		padding: .35rem .75rem; border-radius: 1rem; background: #173f39; color: #fff5c7; white-space: nowrap;
+	}
 	.floral-enter::before {
 		content: ""; position: absolute; inset: 4%; border-radius: 50%;
 		border: 1px solid #fff4b899; animation: floral-ripple 2.2s ease-out infinite;
