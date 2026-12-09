@@ -76,6 +76,13 @@ jobs:
       - name: Verify build security regressions
         run: pnpm security:build
 
+      - name: Prepare isolated gallery build password
+        shell: bash
+        run: |
+          password="$(openssl rand -hex 32)"
+          echo "::add-mask::$password"
+          echo "GALLERY_PRIVATE_PASSWORD=$password" >> "$GITHUB_ENV"
+
       - name: Run Astro Build
         run: pnpm build
 

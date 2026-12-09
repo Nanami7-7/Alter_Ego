@@ -28,6 +28,8 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
+启动或构建前，在本地 `.env.local` 中设置自己的 `GALLERY_PRIVATE_PASSWORD`，设置方式见 [相册说明](docs/gallery-setup.md)。CI 每次生成临时测试密码。
+
 访问终端输出的本地地址。检查生产构建可运行 `pnpm build` 后执行 `pnpm preview`。
 
 ## 个性化配置

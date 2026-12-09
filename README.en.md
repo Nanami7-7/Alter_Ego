@@ -28,6 +28,8 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
+Before starting or building, set your own `GALLERY_PRIVATE_PASSWORD` in local `.env.local` as described in the [gallery guide](docs/gallery-setup.md). CI generates an ephemeral test password for each build.
+
 Open the address printed by Astro. Run `pnpm build` and `pnpm preview` to preview a production build.
 
 ## Configuration
