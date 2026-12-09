@@ -25,6 +25,20 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-09",
+		version: "v1.0.33",
+		displayDate: "2026 年 12 月 9 日",
+		kind: "开屏体验",
+		title: "先加载首页，按需下载开屏动画",
+		summary: "选择播放后才下载视频，素材准备好后开始播放。",
+		details: [
+			"下载时显示进度，可随时直接进入首页。关闭开屏后，访问首页不会请求开屏视频。",
+			"网站设置支持随机轮换，也可以指定阿尼亚、康娜、安和昴或派蒙。",
+		],
+		tags: ["开屏", "性能"],
+		tone: "feature",
+	},
+	{
+		date: "2026-12-09",
 		version: "v1.0.32",
 		displayDate: "2026 年 12 月 9 日",
 		kind: "性能与体验",

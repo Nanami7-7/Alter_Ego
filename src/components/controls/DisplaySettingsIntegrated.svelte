@@ -60,6 +60,7 @@ import {
 	mobileHomepageWallpaper,
 } from "@/config/backgroundWallpaper";
 import { DEFAULT_HOME_CARD_OPACITY } from "@/constants/home-card";
+import { homeAnimeOpeners, openerPreferenceKey } from "@/config/homeAnimeOpenersConfig";
 import { homePortfolioIntroSettings } from "@/config/homePortfolioIntro";
 import type { WALLPAPER_MODE } from "@/types/config";
 
@@ -185,6 +186,7 @@ let overlayBlur = $state(getDefaultOverlayBlur());
 const defaultOverlayBlur = getDefaultOverlayBlur();
 let overlayCardOpacity = $state(getDefaultOverlayCardOpacity());
 const defaultOverlayCardOpacity = getDefaultOverlayCardOpacity();
+let introOpener = $state("random");
 let introEnabled = $state(homePortfolioIntroSettings.defaultEnabled);
 const defaultIntroEnabled = homePortfolioIntroSettings.defaultEnabled;
 
@@ -261,7 +263,7 @@ let bannerSettingsIsDefault = $derived(
 			bannerCarouselEnabled === defaultBannerCarouselEnabled) &&
 		selectedWallpaperIndex === null,
 );
-const introSettingsIsDefault = $derived(introEnabled === defaultIntroEnabled);
+const introSettingsIsDefault = $derived(introEnabled === defaultIntroEnabled && introOpener === "random");
 
 let overlaySliderItems = $derived<OverlaySliderItem[]>([
 	{
@@ -502,7 +504,19 @@ function toggleIntroEnabled() {
 	dispatchIntroSettingsChange();
 }
 
+function saveIntroOpener() {
+	try {
+		if (introOpener === "random") localStorage.removeItem(openerPreferenceKey);
+		else localStorage.setItem(openerPreferenceKey, introOpener);
+		sessionStorage.removeItem("rainzt.home-portfolio-intro-seen.v1");
+	} catch {
+		// Preferences are optional in restricted browsing modes.
+	}
+}
+
 function resetIntroSettings() {
+	introOpener = "random";
+	saveIntroOpener();
 	introEnabled = defaultIntroEnabled;
 	try {
 		localStorage.removeItem(homePortfolioIntroSettings.enabledStorageKey);
@@ -658,6 +672,12 @@ onMount(() => {
 
 	// 从localStorage读取首页开屏动画偏好
 	introEnabled = getStoredIntroEnabled();
+	try {
+		const savedOpener = localStorage.getItem(openerPreferenceKey);
+		introOpener = homeAnimeOpeners.find(({ id }) => id === savedOpener)?.id ?? "random";
+	} catch {
+		introOpener = "random";
+	}
 
 	// 从localStorage读取保存的壁纸模式
 	wallpaperMode = getStoredWallpaperMode();
@@ -1390,6 +1410,19 @@ $effect(() => {
                     ></div>
                 </div>
             </button>
+            <label class="flex items-center gap-3 text-sm px-3">
+                <span class="shrink-0">开场角色</span>
+                <select value={introOpener} onchange={(event) => {
+                    introOpener = event.currentTarget.value;
+                    saveIntroOpener();
+                }} disabled={!introEnabled}
+                    class="btn-regular min-h-11 min-w-0 flex-1 rounded-md px-3 disabled:opacity-50">
+                    <option value="random">随机轮换</option>
+                    {#each homeAnimeOpeners as { id, label } (id)}
+                        <option value={id}>{label}</option>
+                    {/each}
+                </select>
+            </label>
         </div>
     </div>
 

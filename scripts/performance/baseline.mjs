@@ -170,7 +170,7 @@ async function measurePage(context) {
 function networkSummary(requests) {
 	const groups = {};
 	for (const record of requests) {
-		const category = /\.webm(?:$|[?#])/.test(record.url)
+		const category = /\.(?:webm|mp4)(?:$|[?#])/.test(record.url)
 			? "video"
 			: (record.type ?? "Other");
 		const group = (groups[category] ??= { requests: 0, bytes: 0, cached: 0 });
@@ -194,6 +194,15 @@ async function captureHome(context) {
 			throw new Error(`Home status ${response.status()}`);
 		await page.waitForFunction(() => window.__perfBaseline.ready !== null);
 		await page.locator("[data-floral-sound-on]:visible").click();
+		const needsGesture = await page.waitForFunction(() => {
+			if (!document.querySelector("[data-floral-sound-error]")?.hidden) return "retry";
+			return window.__perfBaseline.branchReady !== null ? "ready" : null;
+		});
+		if ((await needsGesture.jsonValue()) === "retry") {
+			const error = await page.locator("[data-floral-sound-error]").textContent();
+			if (!error?.includes("已下载")) throw new Error(error ?? "Intro load failed");
+			await page.locator("[data-floral-sound-on]:visible").click();
+		}
 		await page.waitForFunction(() => window.__perfBaseline.branchReady !== null);
 		await page.locator("[data-floral-enter]:visible").click();
 		await page.waitForFunction(

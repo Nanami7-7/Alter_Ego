@@ -128,18 +128,24 @@ const initialStyle = initialHome
 			</div>
 			<button class="floral-enter" data-floral-enter hidden type="button" aria-label="点击枝桠，继续播放"></button>
 		</div>
-		<div class="floral-sound-choice" data-floral-sound-choice hidden role="group" aria-labelledby="floral-sound-title" aria-describedby="floral-sound-description">
+		<div class="floral-sound-choice" data-floral-sound-choice hidden role="group" aria-labelledby="floral-sound-title" aria-describedby="floral-sound-description floral-settings-hint">
 			<div class="floral-sound-card">
 				<svg class="floral-sound-leaf" viewBox="0 0 30 22" aria-hidden="true"><path d="M15 19Q3 16 4 5q11 0 11 14Q15 5 27 4q-1 12-12 15Z"/></svg>
 				<div class="floral-sound-emblem" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 27v-7a14 14 0 0 1 28 0v7M10 23H8a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h5V23Zm28 0h2a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-5V23ZM38 36v1c0 5-6 6-11 6M22 43h5"/></svg></div>
 				<h2 id="floral-sound-title">开启声音，体验更佳</h2>
-				<p id="floral-sound-description">建议开启声音，感受完整的开场动画。</p>
+				<p id="floral-sound-description">选择后会先下载开场素材，准备完成后再开始播放。</p>
 				<div class="floral-sound-divider" aria-hidden="true"><i></i></div>
-				<div class="floral-sound-actions">
+				<div class="floral-sound-actions" data-floral-sound-actions>
 					<button data-floral-sound-off type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Zm13 0 5 6m0-6-5 6"/></svg>静音进入</button>
 					<button data-floral-sound-on type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>开启声音</button>
 				</div>
+				<div class="floral-download" data-floral-download hidden>
+					<p data-floral-download-status role="status">正在下载开场动画…</p>
+					<progress max="100" aria-label="开场动画下载进度"></progress>
+					<span data-floral-download-percent aria-hidden="true"></span>
+				</div>
 				<button class="floral-direct-entry" data-floral-direct-entry type="button" aria-label="直接进入主页，跳过全部开场动画">直接进入<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></button>
+				<p id="floral-settings-hint">可在网站设置的「开屏动画」中关闭动画或更换角色。</p>
 				<p class="floral-sound-error" data-floral-sound-error role="status" hidden>播放暂未开始，请再点一次，或选择静音进入。</p>
 			</div>
 		</div>
@@ -318,7 +324,7 @@ const initialStyle = initialHome
 		display: none;
 	}
 
-	html.home-intro-petals-preview .home-portfolio-intro--boot .home-portfolio-intro__petals,
+	html.home-intro-petals-preview:not(.home-portfolio-intro-disabled, .home-portfolio-intro-seen) .home-portfolio-intro--boot .home-portfolio-intro__petals,
 	.home-portfolio-intro.is-petals-preview .home-portfolio-intro__petals {
 		position: absolute;
 		inset: 0;
@@ -425,6 +431,12 @@ const initialStyle = initialHome
 	.home-portfolio-intro__petals .floral-direct-entry svg { width: 15px; height: 15px; stroke-width: 1.5; }
 	.home-portfolio-intro__petals .floral-direct-entry:hover { background: #e5e9d8; color: #355c49; }
 	.home-portfolio-intro__petals .floral-sound-choice button:focus-visible { outline: 2px solid #887337; outline-offset: 4px; }
+	.floral-sound-actions[hidden], .floral-download[hidden] { display: none; }
+	.floral-download { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 10px; text-align: left; font-size: 13px; }
+	.floral-download p { grid-column: 1 / -1; margin: 0; }
+	.floral-download progress { width: 100%; height: 10px; accent-color: #355c49; }
+	.floral-download span { font-variant-numeric: tabular-nums; }
+	#floral-settings-hint { margin: 13px 0 0; color: #58694f; font-size: 13px; line-height: 1.6; }
 	.floral-sound-error { margin: 16px 0 0; font-size: 13px; color: #86452c; }
 	.home-portfolio-intro__petals[data-opener-phase="sound-choice"] .floral-controls { visibility: hidden; }
 	@media (max-width: 500px) {

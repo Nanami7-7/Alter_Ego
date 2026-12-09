@@ -13,8 +13,11 @@ import paimonMobilePoster from "@/assets/home-intro/openers/paimon-mobile.webp?u
 
 // Times refer to the compressed clips. Kanna already starts at source 00:03;
 // Subaru is cut before the expression change. Coordinates use a 1280×720 frame.
+export const openerPreferenceKey = "ae:intro-opener:v1";
+
 type HomeAnimeOpener = {
 	id: string;
+	label: string;
 	src: string;
 	poster: string;
 	pause: number | null;
@@ -32,6 +35,7 @@ type HomeAnimeOpener = {
 export const homeAnimeOpeners: HomeAnimeOpener[] = [
 	{
 		id: "anya",
+		label: "阿尼亚",
 		composition: "anya-room",
 		src: anya,
 		mobileSrc: anyaCharacter,
@@ -47,6 +51,7 @@ export const homeAnimeOpeners: HomeAnimeOpener[] = [
 	},
 	{
 		id: "kanna",
+		label: "康娜",
 		composition: "character",
 		src: kanna,
 		poster: kannaPoster,
@@ -59,6 +64,7 @@ export const homeAnimeOpeners: HomeAnimeOpener[] = [
 	},
 	{
 		id: "subaru",
+		label: "安和昴",
 		composition: "character",
 		src: subaru,
 		poster: subaruPoster,
@@ -71,6 +77,7 @@ export const homeAnimeOpeners: HomeAnimeOpener[] = [
 	},
 	{
 		id: "paimon",
+		label: "派蒙",
 		composition: "fixed-gate",
 		mobileSrc: paimonMobile,
 		mobilePoster: paimonMobilePoster,

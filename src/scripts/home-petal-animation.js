@@ -1,6 +1,6 @@
 import { floralVideoSources } from "./floral-video-sources";
 import { createFloralVideoRenderer } from "./floral-video-renderer";
-import { homeAnimeOpeners } from "@/config/homeAnimeOpenersConfig";
+import { homeAnimeOpeners, openerPreferenceKey } from "@/config/homeAnimeOpenersConfig";
 import { createIntroCharacterRenderer } from "./intro-character-renderer";
 import { createAnyaRoomCompositor } from "./home-anya-compositor";
 
@@ -8,6 +8,13 @@ function chooseOpener() {
 	const forced = new URLSearchParams(location.search).get("opener");
 	const selected = homeAnimeOpeners.find((clip) => clip.id === forced);
 	if (selected) return selected;
+	try {
+		const preferred = localStorage.getItem(openerPreferenceKey);
+		const clip = homeAnimeOpeners.find(({ id }) => id === preferred);
+		if (clip) return clip;
+	} catch {
+		/* Restricted storage still permits random rotation. */
+	}
 	const key = "ae:anime-opener-bag:v1";
 	let bag = [];
 	try {
@@ -37,15 +44,6 @@ function chooseOpener() {
 
 export function playPetalAnimation(video, { signal, onComplete }) {
 	const layer = video.parentElement;
-	const preloaded = window.__floralPreload;
-	if (preloaded) {
-		for (const { name, value } of video.attributes) {
-			if (name !== "preload") preloaded.setAttribute(name, value);
-		}
-		video.replaceWith(preloaded);
-		video = preloaded;
-		delete window.__floralPreload;
-	}
 	const stage = layer.querySelector("[data-floral-opener]");
 	const anime = stage.querySelector("[data-anime-video]");
 	const character = stage.querySelector("[data-intro-character]");
@@ -57,6 +55,11 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	const level = layer.querySelector("[data-floral-level]");
 	const skip = layer.querySelector("[data-skip-petals]");
 	const choice = layer.querySelector("[data-floral-sound-choice]");
+	const soundActions = choice.querySelector("[data-floral-sound-actions]");
+	const download = choice.querySelector("[data-floral-download]");
+	const progress = download.querySelector("progress");
+	const percent = download.querySelector("[data-floral-download-percent]");
+	const downloadStatus = download.querySelector("[data-floral-download-status]");
 	const soundOn = choice.querySelector("[data-floral-sound-on]");
 	const soundOff = choice.querySelector("[data-floral-sound-off]");
 	const soundError = choice.querySelector("[data-floral-sound-error]");
@@ -93,12 +96,16 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		new URLSearchParams(location.search).get("quality") === "720p";
 	const start = lightweight ? 3.2 : 0;
 	let mainRenderer;
-	let alpha = window.__floralAlphaPreload;
-	delete window.__floralAlphaPreload;
+	let alpha;
+	let downloadController;
+	let mediaPrepared = false;
+	const objectURLs = [];
 	const splitPlayback = !lightweight && new URLSearchParams(location.search).get("renderer") !== "original"
 		&& typeof WebGLRenderingContext !== "undefined" && !!video.requestVideoFrameCallback;
-	if (splitPlayback) {
-		alpha ||= document.createElement("video");
+
+	function configureMainRenderer() {
+		if (!splitPlayback || mainRenderer) return;
+		alpha = document.createElement("video");
 		alpha.preload = "auto";
 		alpha.playsInline = true;
 		alpha.muted = true;
@@ -106,16 +113,79 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			mainRenderer = createFloralVideoRenderer(video, layer.querySelector("[data-floral-canvas]"), alpha, {
 				signal, original: floralVideoSources.original,
 			});
-			if (!alpha.getAttribute("src")) alpha.src = floralVideoSources.alpha;
-		} catch { /* The original transparent video remains the compatibility path. */ }
+		} catch {
+			/* Use the native transparent video when GPU compositing is unavailable. */
+		}
 	}
-	if (!mainRenderer && alpha) {
-		alpha.pause(); alpha.removeAttribute("src"); alpha.load();
-	}
-	if (!preloaded || (!mainRenderer && video.dataset.floralSplitSource === "1")) {
-		video.preload = "auto";
-		video.src = lightweight ? `${floralVideoSources.lightweight}#t=3.2`
+
+	async function prepareMedia(downloadSignal) {
+		configureMainRenderer();
+		const mainSource = lightweight ? floralVideoSources.lightweight
 			: mainRenderer ? floralVideoSources.color : floralVideoSources.original;
+		const characterSource = (mobileComposition && clip.mobileSrc) || clip.src;
+		const sources = [
+			{ media: anime, url: characterSource, mime: "video/mp4", received: 0, size: 0 },
+			{ media: video, url: mainSource, mime: "video/webm", received: 0, size: 0 },
+		];
+		if (mainRenderer)
+			sources.push({ media: alpha, url: floralVideoSources.alpha, mime: "video/webm", received: 0, size: 0 });
+
+		function showProgress() {
+			if (downloadSignal.aborted || !sources.every(({ size }) => size > 0)) return;
+			const size = sources.reduce((sum, source) => sum + source.size, 0);
+			const received = sources.reduce((sum, source) => sum + source.received, 0);
+			progress.value = Math.min(99, Math.floor(received / size * 100));
+			percent.textContent = `${progress.value}%`;
+		}
+
+		const files = await Promise.all(sources.map(async (source) => {
+			const response = await fetch(source.url, { signal: downloadSignal, priority: "low" });
+			if (!response.ok || !response.body)
+				throw new Error(`Intro download failed (${response.status})`);
+			if (!response.headers.get("content-encoding"))
+				source.size = Number(response.headers.get("content-length"));
+			showProgress();
+			const reader = response.body.getReader();
+			const chunks = [];
+			try {
+				while (true) {
+					const { done, value } = await reader.read();
+					if (done) break;
+					chunks.push(value);
+					source.received += value.byteLength;
+					showProgress();
+				}
+			} finally {
+				reader.releaseLock();
+			}
+			if (!source.received) throw new Error("Empty intro media response");
+			return new Blob(chunks, { type: source.mime });
+		}));
+		downloadSignal.throwIfAborted();
+		const readiness = sources.map(({ media }) => new Promise((resolve, reject) => {
+			const listeners = new AbortController();
+			const options = { signal: listeners.signal };
+			const finish = (error) => {
+				listeners.abort();
+				if (error) reject(error);
+				else resolve();
+			};
+			media.addEventListener("loadeddata", () => finish(), options);
+			media.addEventListener("error", () => finish(new Error("Intro media decode failed")), options);
+			downloadSignal.addEventListener("abort", () => finish(downloadSignal.reason), options);
+		}));
+		for (const [index, { media }] of sources.entries()) {
+			const url = URL.createObjectURL(files[index]);
+			objectURLs.push(url);
+			media.preload = "auto";
+			media.src = media === video && lightweight ? `${url}#t=3.2` : url;
+		}
+		progress.value = 100;
+		percent.textContent = "100%";
+		downloadStatus.textContent = "下载完成，正在准备播放…";
+		await Promise.all(readiness);
+		downloadSignal.throwIfAborted();
+		mediaPrepared = true;
 	}
 	const revealTime = lightweight ? 317 / 30 : (437 + 18) / 60;
 	let phase = "sound-choice";
@@ -135,7 +205,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		layer.dataset.openerPhase = next;
 		if (next === "sound-choice") {
 			layer.setAttribute("aria-labelledby", "floral-sound-title");
-			layer.setAttribute("aria-describedby", "floral-sound-description");
+			layer.setAttribute("aria-describedby", "floral-sound-description floral-settings-hint");
 		} else {
 			layer.removeAttribute("aria-labelledby");
 			layer.removeAttribute("aria-describedby");
@@ -502,10 +572,51 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		}
 		animeFrame = anime.requestVideoFrameCallback(onAnimeFrame);
 	}
+	async function chooseSound(useSound) {
+		if (signal.aborted || phase !== "sound-choice" || downloadController) return;
+		if (mediaPrepared) {
+			beginWithSound(useSound);
+			return;
+		}
+		const controller = new AbortController();
+		downloadController = controller;
+		const timeout = setTimeout(() => controller.abort(), 90_000);
+		soundError.hidden = true;
+		progress.removeAttribute("value");
+		percent.textContent = "";
+		downloadStatus.textContent = "正在下载开场动画…";
+		soundActions.hidden = true;
+		download.hidden = false;
+		directEntry.focus({ preventScroll: true });
+		try {
+			await prepareMedia(controller.signal);
+		} catch {
+			controller.abort();
+			if (signal.aborted) return;
+			for (const media of [video, anime, alpha].filter(Boolean)) {
+				media.pause();
+				media.removeAttribute("src");
+				media.load();
+			}
+			for (const url of objectURLs.splice(0)) URL.revokeObjectURL(url);
+			soundError.textContent = "动画加载失败，请重试，或直接进入。";
+			soundError.hidden = false;
+		} finally {
+			clearTimeout(timeout);
+			downloadController = undefined;
+			if (!signal.aborted) {
+				download.hidden = true;
+				soundActions.hidden = false;
+				if (!mediaPrepared) focusSoundChoice();
+			}
+		}
+		if (mediaPrepared) beginWithSound(useSound);
+	}
 	function beginWithSound(useSound) {
 		if (signal.aborted || phase !== "sound-choice") return;
 		activated = true;
 		muted = !useSound;
+		soundError.hidden = true;
 		rememberSound();
 		choice.hidden = true;
 		volume.disabled = false;
@@ -513,6 +624,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		setPhase("intro");
 		audio();
 		skip.focus({ preventScroll: true });
+		if (!openerPrepared) prepareOpener();
 		if (layer.hasAttribute("data-opener-fallback")) {
 			fallback();
 			return;
@@ -520,8 +632,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 		startupTimer = setTimeout(() => {
 			if (phase === "intro" && anime.readyState < 2) fallback();
 		}, 20000);
-		// Keep play() synchronous with this real click; consent alone cannot
-		// grant autoplay permission for a future visit or a different element.
+		// A retry calls play() directly from the click with the downloaded media.
 		anime.play().catch(() => {
 			if (signal.aborted || phase !== "intro") return;
 			if (anime.error) {
@@ -533,14 +644,15 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			activated = false;
 			audio();
 			choice.hidden = false;
+			soundError.textContent = "动画已下载，请再点一次播放，或选择静音进入。";
 			soundError.hidden = false;
 			volume.disabled = true;
 			level.disabled = true;
 			focusSoundChoice();
 		});
 	}
-	soundOn.addEventListener("click", () => beginWithSound(true), events);
-	soundOff.addEventListener("click", () => beginWithSound(false), events);
+	soundOn.addEventListener("click", () => chooseSound(true), events);
+	soundOff.addEventListener("click", () => chooseSound(false), events);
 	// Reuse the normal completion/abort path. Skipping must not persist a
 	// permanent opt-out or overwrite the sound preference.
 	directEntry.addEventListener("click", onComplete, events);
@@ -658,6 +770,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	signal.addEventListener(
 		"abort",
 		() => {
+			downloadController?.abort();
 			clearTimeout(startupTimer);
 			clearTimeout(readinessTimer);
 			for (const effect of transitions) effect.cancel();
@@ -682,6 +795,9 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 				media.removeAttribute("poster");
 				media.load();
 			}
+			for (const url of objectURLs) URL.revokeObjectURL(url);
+			download.hidden = true;
+			soundActions.hidden = false;
 			stage.hidden = true;
 			layer.removeAttribute("aria-labelledby");
 			layer.removeAttribute("aria-describedby");
@@ -725,37 +841,35 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	level.disabled = true;
 	audio();
 	focusSoundChoice();
-	if (characterOnly) {
-		character.hidden = false;
-		characterPoster.src = (mobileComposition && clip.mobilePoster) || clip.poster;
-		try {
-			characterRenderer = createIntroCharacterRenderer(anime, characterCanvas, {
-				layout: anya ? "vertical" : "horizontal",
-				onFrame: () => {
-					if (!character.hasAttribute("data-ready")) character.dataset.ready = "";
-				},
-				onError: fallback,
-			});
-		} catch {
-			fallback();
+	let openerPrepared = false;
+	function prepareOpener() {
+		openerPrepared = true;
+		if (characterOnly) {
+			character.hidden = false;
+			characterPoster.src = (mobileComposition && clip.mobilePoster) || clip.poster;
+			try {
+				characterRenderer = createIntroCharacterRenderer(anime, characterCanvas, {
+					layout: anya ? "vertical" : "horizontal",
+					onFrame: () => {
+						if (!character.hasAttribute("data-ready")) character.dataset.ready = "";
+					},
+					onError: fallback,
+				});
+			} catch {
+				fallback();
+			}
 		}
-	}
-	if (stationaryRoom) {
-		stage.style.setProperty("--anya-room-poster", `url("${clip.poster}")`);
-		try {
-			anyaRoom = createAnyaRoomCompositor(anime, video, stage, {
-				...clip,
-				onReady: () => {},
-				onError: () => { if (phase === "main") releaseRoom(); else fallback(); },
-			});
-		} catch {
-			fallback();
+		if (stationaryRoom) {
+			stage.style.setProperty("--anya-room-poster", `url("${clip.poster}")`);
+			try {
+				anyaRoom = createAnyaRoomCompositor(anime, video, stage, {
+					...clip,
+					onReady: () => {},
+					onError: () => { if (phase === "main") releaseRoom(); else fallback(); },
+				});
+			} catch {
+				fallback();
+			}
 		}
-	}
-	if (!layer.hasAttribute("data-opener-fallback")) {
-		if (!characterOnly)
-			anime.poster = (mobileComposition && clip.mobilePoster) || clip.poster;
-		anime.preload = "auto";
-		anime.src = (mobileComposition && clip.mobileSrc) || clip.src;
 	}
 }
