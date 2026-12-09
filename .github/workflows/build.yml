@@ -1,6 +1,7 @@
 name: Build and Check
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main ]
   pull_request:
@@ -17,7 +18,7 @@ jobs:
   check:
     strategy:
       matrix:
-        node: [ 22 ]
+        node: [ 24 ]
     runs-on: ubuntu-latest
     name: Astro Check for Node.js ${{ matrix.node }}
     steps:
@@ -46,7 +47,7 @@ jobs:
   build:
     strategy:
       matrix:
-        node: [ 22 ]
+        node: [ 24 ]
     runs-on: ubuntu-latest
     name: Astro Build for Node.js ${{ matrix.node }} # Corrected job name
     steps:
@@ -71,6 +72,9 @@ jobs:
 
       - name: Verify Waline security backport
         run: pnpm security:verify
+
+      - name: Verify build security regressions
+        run: pnpm security:build
 
       - name: Run Astro Build
         run: pnpm build

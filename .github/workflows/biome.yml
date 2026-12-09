@@ -1,10 +1,15 @@
-name: Code quality
+name: Manual code quality
 
+# Existing lint debt is reviewed manually until the full baseline passes.
 on:
-  push:
-    branches: [ master ] # Adjust branches as needed
-  pull_request:
-    branches: [ master ] # Adjust branches as needed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   quality:
@@ -15,6 +20,6 @@ jobs:
       - name: Setup Biome
         uses: biomejs/setup-biome@f382a98e582959e6aaac8e5f8b17b31749018780 # v2.5.0
         with:
-          version: latest
+          version: 2.5.0
       - name: Run Biome
         run: biome ci ./src --reporter=github

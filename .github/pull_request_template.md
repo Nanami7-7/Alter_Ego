@@ -1,37 +1,16 @@
-## Type of change
+## 修改内容
 
-- [ ] Bug fix (a non-breaking change that fixes an issue)
-- [ ] New feature (a non-breaking change that adds functionality)
-- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
-- [ ] Other (please describe):
+<!-- 简述修改目的，可关联 Issue。 -->
 
-## Checklist
+## 验证
 
-- [ ] I have read the [**CONTRIBUTING**](https://github.com/Jarvis0227/Aemeath/blob/main/CONTRIBUTING.md) document.
-- [ ] I have checked to ensure that this Pull Request is not for personal changes.
-- [ ] I have performed a self-review of my own code.
-- [ ] My changes generate no new warnings.
+- [ ] 已自查改动，确认未包含凭据、私有相册输入或本机备份。
+- [ ] 涉及代码或资源时，已运行适用的构建与发布检查。
+- [ ] 涉及界面交互时，已检查电脑和手机效果，并附截图。
+- [ ] 涉及维护流程时，已同步对应的现行文档。
 
-## Related Issue
+<!-- 写明实际执行的命令、结果及仍待验证的事项。 -->
 
-<!-- Please link to the issue that this pull request addresses. e.g. #123 -->
+## 截图
 
-
-## Changes
-
-<!-- Please describe the changes you made in this pull request. -->
-
-
-## How To Test
-
-<!-- Please describe how you tested your changes. -->
-
-
-## Screenshots (if applicable)
-
-<!-- If you made any UI changes, please include screenshots. -->
-
-
-## Additional Notes
-
-<!-- Any additional information that you want to share with the reviewer. -->
+<!-- 有界面变化时提供。 -->
