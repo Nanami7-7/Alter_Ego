@@ -3702,6 +3702,7 @@ import {
 
 		const generation = ++initGeneration;
 		pendingRoot = root;
+		root.querySelector("[data-waline-load-error]")?.remove();
 		root.dataset.walineLoading = "true";
 		try {
 			const init = await loadWaline();
@@ -3765,8 +3766,24 @@ import {
 			commentSentimentsCleanup = setupCommentSentiments(root);
 			commentModerationOverlayCleanup = setupCommentModerationOverlay(root);
 		} catch (error) {
+			if (generation !== initGeneration || !root.isConnected || document.querySelector(rootSelector) !== root) return;
 			delete root.dataset.walineReady;
 			if (pendingRoot === root) teardownWaline();
+			const notice = document.createElement("div");
+			notice.dataset.walineLoadError = "true";
+			notice.setAttribute("role", "status");
+			notice.className = "rounded-xl p-4 text-center";
+			const message = document.createElement("p");
+			message.textContent = "留言暂时未能加载，请检查网络后重试。";
+			const retry = document.createElement("button");
+			retry.type = "button";
+			retry.className = "btn-regular rounded-lg px-4 mt-3";
+			retry.style.minHeight = "44px";
+			retry.textContent = "重新加载页面";
+			// Browsers may cache a failed module fetch until the document is reloaded.
+			retry.addEventListener("click", () => window.location.reload());
+			notice.append(message, retry);
+			root.append(notice);
 			console.error("[Waline] Failed to load the comment client.", error);
 		} finally {
 			if (pendingRoot === root) {

@@ -975,8 +975,18 @@ const canonicalUrl = new URL(
       let refreshInFlight = false;
       let hasReceivedMetrics = false;
       let requestController;
+      let disposed = false;
+      let failures = 0;
+      const isActive = () => !disposed && root.isConnected && runtime.activeRoot === root;
+      const pause = () => {
+        window.clearTimeout(timer);
+        requestController?.abort();
+        requestController = undefined;
+        refreshInFlight = false;
+      };
       const cleanups = [];
       runtime.cleanup = () => {
+        disposed = true;
         for (const cleanup of cleanups.splice(0)) cleanup();
         runtime.activeRoot = null;
       };
@@ -1040,22 +1050,24 @@ const canonicalUrl = new URL(
       };
 
       const refresh = async () => {
-        if (refreshInFlight || document.hidden) return;
+        window.clearTimeout(timer);
+        if (refreshInFlight || document.hidden || !isActive()) return;
         refreshInFlight = true;
         if (!hasReceivedMetrics) setStatus("loading", "连接中");
         requestController?.abort();
-        requestController = new AbortController();
+        const controller = new AbortController();
+        requestController = controller;
         let timedOut = false;
         const timeout = window.setTimeout(() => {
           timedOut = true;
-          requestController?.abort();
+          controller.abort();
         }, 8_000);
         try {
           const separator = endpoint.includes("?") ? "&" : "?";
           const response = await fetch(`${endpoint}${separator}t=${Date.now()}`, {
             cache: "no-store",
             headers: { Accept: "application/json" },
-            signal: requestController.signal,
+            signal: controller.signal,
           });
           if (!response.ok) throw new Error(`server status ${response.status}`);
           const data = await response.json();
@@ -1071,31 +1083,41 @@ const canonicalUrl = new URL(
               throw new Error("invalid server status response");
             }
           }
+          if (!isActive() || controller.signal.aborted) return;
+          failures = 0;
           applyMetrics(data);
           hasReceivedMetrics = true;
           setStatus("online", "在线");
         } catch (error) {
+          if (!isActive() || document.hidden || requestController !== controller) return;
           if (error?.name === "AbortError" && !timedOut) return;
+          failures += 1;
           setStatus("offline", "暂不可用");
           if (note) note.textContent = error?.message === "stale server status"
             ? "监控数据已过期 · 等待服务恢复"
             : hasReceivedMetrics ? "实时接口未连接 · 当前为上次成功数据" : "实时接口未连接 · 暂无实时数据";
         } finally {
           window.clearTimeout(timeout);
-          refreshInFlight = false;
+          if (requestController === controller) {
+            requestController = undefined;
+            refreshInFlight = false;
+            if (isActive() && !document.hidden) {
+              const delay = Math.min(60_000, 5_000 * 2 ** Math.min(failures, 4));
+              timer = window.setTimeout(refresh, delay);
+            }
+          }
         }
       };
 
       refresh();
-      timer = window.setInterval(refresh, 5_000);
       const onVisibilityChange = () => {
-        if (!document.hidden) refresh();
+        if (document.hidden) pause();
+        else refresh();
       };
       document.addEventListener("visibilitychange", onVisibilityChange);
       cleanups.push(() => {
-        window.clearInterval(timer);
+        pause();
         document.removeEventListener("visibilitychange", onVisibilityChange);
-        requestController?.abort();
       });
     };
 

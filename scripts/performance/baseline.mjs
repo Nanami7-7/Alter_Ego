@@ -22,7 +22,8 @@ const network = {
 	downloadThroughput: 250_000,
 	uploadThroughput: 125_000,
 };
-const timeout = 65_000;
+const timeout = 120_000;
+const homePath = "/?intro=petals&opener=subaru";
 const output = resolve(
 	process.env.PERF_REPORT ?? ".artifacts/performance/baseline.json",
 );
@@ -42,6 +43,7 @@ const report = {
 	viewport,
 	deviceScaleFactor: 2,
 	network,
+	homePath,
 	runs: [],
 };
 
@@ -90,56 +92,77 @@ async function measurePage(context) {
 	});
 	await page.addInitScript(() => {
 		const trace = (window.__perfBaseline = {
-			ready: null,
-			click: null,
-			frame: null,
-			ended: null,
-			events: [],
+			ready: null, soundClick: null, branchReady: null, click: null,
+			frame: null, ended: null, complete: null, reveal: null, homepageAtReveal: null, homepageAtComplete: null, cls: 0, lcp: null, events: [],
 		});
+		try {
+			new PerformanceObserver((list) => {
+				for (const entry of list.getEntries()) if (!entry.hadRecentInput) trace.cls += entry.value;
+			}).observe({ type: "layout-shift", buffered: true });
+			new PerformanceObserver((list) => {
+				trace.lcp = list.getEntries().at(-1)?.startTime ?? null;
+			}).observe({ type: "largest-contentful-paint", buffered: true });
+		} catch {}
+		const watched = new WeakSet();
+		const homepageState = () => {
+			const decor = document.querySelector(".home-wallpaper-decor");
+			const card = document.querySelector(".home-wallpaper-card");
+			const backgrounds = [...document.querySelectorAll("#banner-images-container .slide-item.active")]
+				.filter((slide) => slide.checkVisibility())
+				.flatMap((slide) => [...slide.querySelectorAll("img")]);
+			const images = [...(decor?.querySelectorAll("img[src]") ?? []), ...backgrounds];
+			return {
+				now: performance.now(), fonts: document.fonts.status,
+				decorReady: Boolean(decor?.classList.contains("is-ready")),
+				cardVisible: Boolean(card?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })),
+				cardOpacity: card ? getComputedStyle(card).opacity : null,
+				wallpaperReady: document.querySelector("#wallpaper-wrapper")?.classList.contains("home-wallpaper-motion-ready"),
+				backgrounds: backgrounds.map((image) => ({ src: image.currentSrc || image.src, ready: image.complete && image.naturalWidth > 0 })),
+				pendingImages: images.filter((image) => !image.complete).map((image) => image.currentSrc || image.src),
+				failedImages: images.filter((image) => image.complete && !image.naturalWidth).map((image) => image.currentSrc || image.src),
+			};
+		};
 		function observeReady() {
+			if (location.pathname !== "/") return;
+			const layer = document.querySelector(".home-portfolio-intro__petals");
+			const choice = document.querySelector("[data-floral-sound-choice]");
+			if (choice && !choice.hidden && layer?.dataset.openerPhase === "sound-choice" && trace.ready === null) trace.ready = performance.now();
 			const enter = document.querySelector("[data-floral-enter]");
-			if (
-				enter &&
-				!enter.disabled &&
-				!enter.hidden &&
-				enter.closest(".is-petals-preview")
-			) {
-				trace.ready = performance.now();
-				return;
-			}
-			if (location.pathname === "/" && performance.now() < 65_000)
-				requestAnimationFrame(observeReady);
-		}
-		requestAnimationFrame(observeReady);
-		window.addEventListener(
-			"click",
-			(event) => {
-				if (!event.target.closest?.("[data-floral-enter]")) return;
-				const video = document.querySelector("[data-floral-video]");
-				trace.click = performance.now();
-				trace.capture = video.currentSrc;
-				trace.width = video.videoWidth;
-				trace.height = video.videoHeight;
-				trace.duration = video.duration;
+			if (enter && !enter.hidden && !enter.disabled && trace.branchReady === null) trace.branchReady = performance.now();
+			const video = document.querySelector("[data-floral-video]");
+			if (video && !watched.has(video)) {
+				watched.add(video);
 				for (const type of ["waiting", "playing", "ended", "error"]) {
 					video.addEventListener(type, () => {
 						const now = performance.now();
-						trace.events.push({ type, now, mediaTime: video.currentTime });
+						trace.events.push({ type, now, mediaTime: video.currentTime, phase: layer?.dataset.openerPhase });
 						if (type === "ended") trace.ended = now;
 					});
 				}
 				const recordFrame = (now, metadata) => {
-					if (video.parentElement?.hasAttribute("data-playing")) {
+					if (layer?.dataset.openerPhase === "main" && trace.frame === null && metadata.mediaTime > 0) {
 						trace.frame = now;
-						trace.firstFrameMediaTime = metadata.mediaTime;
-					} else {
-						video.requestVideoFrameCallback(recordFrame);
+						Object.assign(trace, { width: video.videoWidth, height: video.videoHeight, capture: video.currentSrc, firstFrameMediaTime: metadata.mediaTime });
 					}
+					if (trace.ended === null) video.requestVideoFrameCallback(recordFrame);
 				};
 				video.requestVideoFrameCallback(recordFrame);
-			},
-			{ capture: true },
-		);
+			}
+			if (layer?.hasAttribute("data-reveal") && trace.reveal === null) {
+				trace.reveal = performance.now();
+				trace.homepageAtReveal = homepageState();
+			}
+			if (document.querySelector("#home-portfolio-intro.is-complete") && trace.complete === null) {
+				trace.complete = performance.now();
+				trace.homepageAtComplete = homepageState();
+			}
+			if (performance.now() < 240_000 && trace.complete === null) requestAnimationFrame(observeReady);
+		}
+		requestAnimationFrame(observeReady);
+		window.addEventListener("click", (event) => {
+			if (event.target.closest?.("[data-floral-enter]")) trace.click = performance.now();
+			if (event.target.closest?.("[data-floral-sound-on]")) trace.soundClick = performance.now();
+		}, { capture: true });
 	});
 	return { page, requests, errors };
 }
@@ -164,17 +187,19 @@ function networkSummary(requests) {
 async function captureHome(context) {
 	const { page, requests, errors } = await measurePage(context);
 	try {
-		const response = await page.goto(`${origin}/`, {
+		const response = await page.goto(`${origin}${homePath}`, {
 			waitUntil: "domcontentloaded",
 		});
 		if (response.status() !== 200)
 			throw new Error(`Home status ${response.status()}`);
 		await page.waitForFunction(() => window.__perfBaseline.ready !== null);
+		await page.locator("[data-floral-sound-on]:visible").click();
+		await page.waitForFunction(() => window.__perfBaseline.branchReady !== null);
 		await page.locator("[data-floral-enter]:visible").click();
 		await page.waitForFunction(
 			() =>
 				window.__perfBaseline.frame !== null &&
-				window.__perfBaseline.ended !== null,
+				window.__perfBaseline.ended !== null && window.__perfBaseline.complete !== null,
 		);
 		const trace = await page.evaluate(() => ({
 			...window.__perfBaseline,
@@ -191,6 +216,13 @@ async function captureHome(context) {
 			return end ? [end.now - event.now] : [];
 		});
 		await page.waitForTimeout(2000);
+		trace.homepage = await page.evaluate(() => ({
+			fonts: document.fonts.status,
+			title: document.title,
+			visibleCard: Boolean(document.querySelector(".home-wallpaper-card")?.checkVisibility()),
+			failedImages: [...document.querySelectorAll("img[src]")].filter((image) => image.complete && !image.naturalWidth).map((image) => image.getAttribute("src")),
+			pendingImages: [...document.querySelectorAll("img[src]")].filter((image) => !image.complete).map((image) => image.getAttribute("src")),
+		}));
 		return {
 			trace,
 			errors,
@@ -213,6 +245,15 @@ async function captureGallery(context) {
 			() => typeof window.swup?.navigate === "function",
 		);
 		await page.waitForTimeout(1500);
+		const innerPages = [];
+		for (const path of ["/analytics/", "/about/", "/analytics/", "/about/"]) {
+			const index = requests.length;
+			const started = Date.now();
+			await page.evaluate((path) => window.swup.navigate(path), path);
+			await page.waitForURL(`**${path}`);
+			await page.waitForTimeout(1000);
+			innerPages.push({ path, elapsedMs: Date.now() - started, transfer: networkSummary(requests.slice(index)), requests: requests.slice(index) });
+		}
 		const navigationIndex = requests.length;
 		await page.evaluate(() => {
 			performance.mark("perf-gallery-navigation");
@@ -271,6 +312,7 @@ async function captureGallery(context) {
 		if (!originalRequest)
 			throw new Error("Gallery did not fetch the measured original.");
 		return {
+			innerPages,
 			thumbnailMs,
 			dialogMs,
 			originalMs,
@@ -321,6 +363,10 @@ try {
 					original: album.originalMs,
 				}),
 			);
+		} catch (error) {
+			report.runs.push({ error: error.stack });
+			await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
+			throw error;
 		} finally {
 			await home.close();
 			await gallery.close();

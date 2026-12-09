@@ -25,6 +25,21 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-09",
+		version: "v1.0.32",
+		displayDate: "2026 年 12 月 9 日",
+		kind: "性能与体验",
+		title: "减少统计页重复传输，完善服务异常反馈",
+		summary: "统计脚本可以跨页面复用，统计和留言加载失败时提供重试入口。",
+		details: [
+			"拆分统计仪表盘和统计快照脚本。离开统计页时取消未完成的请求，再次打开时复用有效结果。",
+			"服务器状态轮询在上次请求结束后安排下一次刷新，失败时逐步延长间隔。",
+			"复测花瓣散去时的首页显示，以及电脑和手机相册里的原图重试和快速切图。",
+		],
+		tags: ["性能", "统计", "留言"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-09",
 		version: "v1.0.31",
 		displayDate: "2026 年 12 月 9 日",
 		kind: "开屏性能",
