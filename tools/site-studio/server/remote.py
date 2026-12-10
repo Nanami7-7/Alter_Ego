@@ -44,7 +44,8 @@ def probes(files):
  for route in ('/api/server-status','/waline/comment?path=%2Fguestbook%2F&pageSize=1&page=1'):
   # Read-only routes are supplied by the existing nginx configuration.
   try:
-   with urllib.request.urlopen(PREVIEW+route,timeout=15) as r:result[route]=r.status
+   request=urllib.request.Request(PREVIEW+route,headers={'Origin':PREVIEW,'Referer':PREVIEW+'/guestbook/'})
+   with urllib.request.urlopen(request,timeout=15) as r:result[route]=r.status
   except urllib.error.HTTPError as e:raise ValueError('Read-only service probe failed: '+route+' '+str(e.code))
  videos=[n for n in files if n.endswith('.webm') and ('floral' in n or '4k' in n.lower())]
  if not videos:videos=[p.relative_to(SITE).as_posix() for p in SITE.rglob('*.webm') if 'floral' in p.name or '4k' in p.name.lower()]
