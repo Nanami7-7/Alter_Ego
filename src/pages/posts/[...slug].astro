@@ -42,7 +42,7 @@ import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
 import { url } from "@/utils/url-utils";
 import CentennialRelatedReading from "@/components/article/CentennialRelatedReading.astro";
-import "@/styles/jiangyue-centennial.css";
+import centennialStylesheet from "@/styles/jiangyue-centennial.css?url";
 
 export async function getStaticPaths() {
 	const blogEntries = await getSortedPosts();
@@ -81,6 +81,18 @@ const forcePostTitleBreak =
 	entry.id === "others/youth-most-expensive/youth-most-expensive";
 const isSeptemberMonthly = entry.id === "monthly-2026-09";
 const isCentennialPost = entry.id === "jiangyue-renjian-yicheng";
+const centennialArtwork = import.meta.glob<string>(
+	"/src/content/posts/jiangyue-renjian-yicheng/*.webp",
+	{ eager: true, import: "default", query: "?url" },
+);
+const centennialArtworkStyle = isCentennialPost
+	? Object.entries(centennialArtwork)
+			.filter(([file]) => /^[a-z-]+\.webp$/.test(path.basename(file)))
+			.map(([file, asset]) =>
+				`--jiangyue-${path.basename(file, ".webp")}:url(${JSON.stringify(asset)})`,
+			)
+			.join(";")
+	: undefined;
 // The centennial cover belongs to article cards; its opening keeps the moonlit background.
 const articleCoverImage = isCentennialPost ? "" : processedImage;
 const postMarkdownClass = [
@@ -250,6 +262,7 @@ if (entry.id.startsWith("monthly-")) {
 >
   <!-- KaTeX 按需加载 - 仅在文章页面 -->
   <KatexManager slot="head" />
+  {isCentennialPost && <link slot="head" rel="stylesheet" href={centennialStylesheet} />}
   
   <script
     is:inline
@@ -385,7 +398,7 @@ if (entry.id.startsWith("monthly-")) {
 
       {entry.data.password ? (
         <EncryptedPost password={entry.data.password} slug={entry.id} hint={entry.data.passwordHint}>
-          <Markdown class={markdownClass}>
+          <Markdown class={markdownClass} style={centennialArtworkStyle}>
             <Content />
           </Markdown>
 
@@ -480,7 +493,7 @@ if (entry.id.startsWith("monthly-")) {
               </Markdown>
             </GrandmaTimeFilm>
           ) : (
-            <Markdown class={markdownClass}>
+            <Markdown class={markdownClass} style={centennialArtworkStyle}>
               <Content />
             </Markdown>
           )}

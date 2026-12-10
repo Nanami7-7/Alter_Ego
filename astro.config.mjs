@@ -1,3 +1,4 @@
+import { siteBuildOutput } from "./scripts/site-build-output.mjs";
 import { setMaxListeners } from "node:events";
 import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
@@ -58,6 +59,7 @@ const adapter = process.env.CF_WORKERS
 
 // https://astro.build/config
 export default defineConfig({
+	outDir: siteBuildOutput(),
 	site: siteConfig.site_url,
 
 	base: "/",
@@ -95,6 +97,19 @@ export default defineConfig({
 	},
 
 	integrations: [
+		{
+			name: "local-studio-article-preview",
+			hooks: {
+				"astro:config:setup": ({ command, injectRoute }) => {
+					if (command === "dev" && process.env.ALTER_EGO_STUDIO_PREVIEW_TOKEN) {
+						injectRoute({
+							pattern: "/__site-studio/article/",
+							entrypoint: "./tools/site-studio/server/article-preview.ts",
+						});
+					}
+				},
+			},
+		},
 		{
 			name: "private-gallery-public-directory-check",
 			hooks: {

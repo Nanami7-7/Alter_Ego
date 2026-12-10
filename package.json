@@ -6,12 +6,12 @@
     "dev": "pnpm image-previews && pnpm friend-colors && astro dev",
     "start": "pnpm dev",
     "check": "astro check",
-    "build": "pnpm image-previews && node scripts/generate-icons.js && tsx scripts/generate-lqips.ts && pnpm friend-colors && astro build && tsx scripts/subset-fonts.ts && tsx scripts/optimize-wenkai-fonts.ts && pagefind --site dist",
+    "build": "pnpm image-previews && node scripts/generate-icons.js && tsx scripts/generate-lqips.ts && pnpm friend-colors && astro build && tsx scripts/subset-fonts.ts && tsx scripts/optimize-wenkai-fonts.ts && node scripts/site-build-output.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "type-check": "tsc --noEmit --isolatedDeclarations",
     "new-post": "node scripts/new-post.js",
-    "post-studio": "node scripts/post-studio.js",
+    "post-studio": "pnpm studio",
     "format": "biome format --write ./src",
     "lint": "biome check --write ./src",
     "preinstall": "npx only-allow pnpm",
@@ -27,7 +27,9 @@
     "release:deps": "python scripts/release/check.py dependencies",
     "security:waline": "node scripts/security/waline-regression.mjs",
     "security:verify": "node scripts/security/verify-waline.mjs",
-    "security:build": "node scripts/security/build-regression.mjs"
+    "security:build": "node scripts/security/build-regression.mjs",
+    "studio": "node tools/site-studio/start.mjs",
+    "studio:test": "node --test tools/site-studio/tests/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
@@ -95,6 +97,7 @@
     "@biomejs/biome": "2.5.0",
     "@iconify-json/mdi": "^1.2.3",
     "@iconify-json/svg-spinners": "^1.2.4",
+    "@sveltejs/vite-plugin-svelte": "^7",
     "@tailwindcss/vite": "^4.3.1",
     "@types/hast": "^3.0.4",
     "@types/mdast": "^4.0.4",
@@ -105,7 +108,9 @@
     "postcss-nesting": "^14.0.0",
     "subset-font": "^2.5.0",
     "tailwindcss": "^4.3.1",
-    "tsx": "^4.22.4"
+    "tsx": "^4.22.4",
+    "vite": "8.4.1",
+    "yaml": "^2.8.1"
   },
   "packageManager": "pnpm@9.14.4",
   "pnpm": {

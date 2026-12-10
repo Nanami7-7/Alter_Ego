@@ -90,3 +90,6 @@ public/assets/previews/
 
 # Local video masters; runtime assets live in src/assets/home-intro/.
 /media-source/
+
+# Local-only management console UI, tasks, and frozen releases
+/.site-studio/

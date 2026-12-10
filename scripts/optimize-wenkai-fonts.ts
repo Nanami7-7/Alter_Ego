@@ -1,3 +1,4 @@
+import { siteBuildOutput } from "./site-build-output.mjs";
 /** Keep WenKai's appearance, but download only site glyphs until dynamic text needs the rest. */
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -5,7 +6,7 @@ import path from "node:path";
 import { glob } from "glob";
 import subsetFont from "subset-font";
 
-const dist = path.resolve("dist");
+const dist = path.resolve(siteBuildOutput());
 const fontOutput = path.join(dist, "_astro/fonts");
 type Range = [number, number];
 

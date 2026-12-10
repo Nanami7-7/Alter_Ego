@@ -1,3 +1,4 @@
+import { studioExcludedPosts } from "./plugins/studio-post-scope.mjs";
 import { defineCollection } from "astro:content";
 import type { CollectionConfig } from "astro/content/config";
 import { glob } from "astro/loaders";
@@ -35,7 +36,7 @@ type PostsCollection = CollectionConfig<z.ZodType<PostData>>;
 type SpecCollection = CollectionConfig<z.ZodType<Record<string, never>>>;
 
 const postsCollection: PostsCollection = defineCollection({
-	loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
+	loader: glob({ pattern: ["**/*.{md,mdx}", ...studioExcludedPosts().map((file) => `!${file}`)], base: "./src/content/posts" }),
 	schema: z.object({
 		title: z.string(),
 		published: z.date(),

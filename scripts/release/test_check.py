@@ -14,7 +14,7 @@ spec.loader.exec_module(check)
 
 class ReleaseCheckTests(unittest.TestCase):
     def test_private_file_paths(self):
-        for name in ('.env.local', '.git/config', 'private-gallery/a.enc', 'assets/key.pem', 'backup/db.sqlite', 'age-identity.txt'):
+        for name in ('.env.local', '.git/config', 'private-gallery/a.enc', 'tools/site-studio/start.mjs', '.site-studio/tasks.json', '__site-studio/article/index.html', 'assets/key.pem', 'backup/db.sqlite', 'age-identity.txt'):
             self.assertTrue(check.forbidden(name), name)
         for name in ('gallery/illustrations/a.avif', 'gallery/private/index.html', '_astro/main.js'):
             self.assertFalse(check.forbidden(name), name)

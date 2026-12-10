@@ -1,3 +1,4 @@
+import { siteBuildOutput } from "./site-build-output.mjs";
 // 字体子集化构建后脚本
 // 在 astro build 之后运行，扫描 dist/ 中所有 HTML 页面，收集实际使用的字符，
 // 为标记了 subset: true 的本地字体生成轻量 woff2 子集文件。
@@ -12,8 +13,8 @@ import { collectUsedFontCssVars, toPublicPath } from "../src/utils/fontHelper";
 
 // ─── 配置 ───────────────────────────────────────────────
 
-const DIST_DIR = "dist";
-const OUTPUT_DIR = "dist/_astro/fonts";
+const DIST_DIR = siteBuildOutput();
+const OUTPUT_DIR = path.join(DIST_DIR, "_astro/fonts");
 
 // ─── 字体配置解析 ────────────────────────────────────────
 

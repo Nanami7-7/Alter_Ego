@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SKIP, visit } from "unist-util-visit";
+import { studioExcludedPosts } from "./studio-post-scope.mjs";
 
 const POSTS_DIR = path.resolve(
 	path.dirname(fileURLToPath(import.meta.url)),
@@ -51,8 +52,11 @@ function normalizeLookup(value) {
 
 function createPostIndex(postsDirectory) {
 	const index = new Map();
+	const excluded = new Set(studioExcludedPosts());
 
 	for (const filePath of walkPostFiles(postsDirectory)) {
+		const relativeFile = path.relative(postsDirectory, filePath).replaceAll(path.sep, "/");
+		if (excluded.has(relativeFile)) continue;
 		const source = fs.readFileSync(filePath, "utf8");
 		const frontmatter = getFrontmatter(source);
 		if (/^draft:\s*true\s*$/im.test(frontmatter)) continue;

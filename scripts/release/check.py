@@ -3,6 +3,7 @@ import argparse
 import hashlib
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -15,7 +16,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[2]
 ROUTES = ('/', '/about/', '/gallery/', '/gallery/illustrations/', '/gallery/private/',
           '/guestbook/', '/analytics/', '/blog-changelog/')
-SENSITIVE = {'.env', '.git', '.ssh', 'private-gallery', 'age-identity.txt',
+SENSITIVE = {'.env', '.git', '.ssh', '.site-studio', 'site-studio', '__site-studio', 'private-gallery', 'age-identity.txt',
              'snapshot.tar.gz', 'backup-config.json', 'id_rsa', 'id_ed25519'}
 
 
@@ -63,8 +64,12 @@ def resolve_asset(dist, page, value):
     return target
 
 
-def inspect(root=ROOT):
-    dist = root / 'dist'
+def inspect(root=ROOT, output='dist'):
+    if output != 'dist' and not re.fullmatch(r'\.site-studio/releases/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/build', output):
+        raise ValueError('Invalid Studio build output directory')
+    dist = root / output
+    if dist.resolve() != root.resolve() / output:
+        raise ValueError('Build output must not be redirected through links')
     errors, warnings, files = [], [], []
     if not dist.is_dir():
         return {'errors': ['dist is missing; build first'], 'warnings': [], 'files': []}
@@ -270,7 +275,7 @@ def main():
                     print(f'{label}: {step["exitCode"]}', flush=True)
                     if step['exitCode']:
                         raise RuntimeError(f'{label} failed; see its log')
-            manifest = inspect()
+            manifest = inspect(output=os.environ.get('ALTER_EGO_STUDIO_BUILD_OUTPUT', 'dist'))
             (folder / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
             report.update({k: v for k, v in manifest.items() if k != 'files'})
             if args.mode == 'online':

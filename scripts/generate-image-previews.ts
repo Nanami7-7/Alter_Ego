@@ -11,7 +11,7 @@ const manifestFile = path.join(outputDir, "manifest.json");
 const pipelineVersion = "webp-82-v1";
 
 type Preview = { src: string; width: number; height: number };
-type Entry = { width: number; height: number; bytes: number; revision: string; previews: Preview[] };
+type Entry = { width: number; height: number; bytes: number; revision: string; sourceSha256: string; previews: Preview[] };
 const manifest: Record<string, Entry> = {};
 
 async function galleryFiles(directory: string): Promise<string[]> {
@@ -47,7 +47,7 @@ async function generate(file: string, widths: number[]) {
 		}
 		previews.push({ src: `/assets/previews/${filename}`, width: size, height: Math.round(height * size / width) });
 	}
-	manifest[`/${path.relative(publicDir, file).split(path.sep).join("/")}`] = { width, height, bytes: input.byteLength, revision: hash, previews };
+	manifest[`/${path.relative(publicDir, file).split(path.sep).join("/")}`] = { width, height, bytes: input.byteLength, revision: hash, sourceSha256: createHash("sha256").update(input).digest("hex"), previews };
 }
 
 async function main() {
@@ -85,7 +85,13 @@ async function main() {
 	}
 	await fs.writeFile("src/constants/mobile-wallpaper-previews.json", JSON.stringify(mobilePreviews, null, 2) + "\n");
 	const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
-	await fs.writeFile(manifestFile, `${JSON.stringify(sorted, null, 2)}\n`);
+	const temporaryManifest = `${manifestFile}.${process.pid}.tmp`;
+	try {
+		await fs.writeFile(temporaryManifest, `${JSON.stringify(sorted, null, 2)}\n`, { flag: "wx" });
+		await fs.rename(temporaryManifest, manifestFile);
+	} finally {
+		await fs.rm(temporaryManifest, { force: true });
+	}
 	// Keep previews shared by current images, including the separate mobile wallpaper sizes.
 	const activePreviews = new Set([
 		...Object.values(sorted).flatMap((entry) => entry.previews.map((preview) => path.basename(preview.src))),
