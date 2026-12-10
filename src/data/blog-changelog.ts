@@ -24,6 +24,17 @@ export type BlogChangelogEntry = {
  */
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
+		date: "2026-12-10",
+		version: "v1.0.35",
+		displayDate: "2026 年 12 月 10 日",
+		kind: "页面体验",
+		title: "更新访客欢迎卡与侧栏音乐",
+		summary: "加入欢迎来访者和音乐卡片，修正关于页名片的锚点位置。",
+		details: ["侧栏播放器内置《小小奇迹》，点击播放后加载音频。"],
+		tags: ["关于", "侧栏", "音乐"],
+		tone: "feature",
+	},
+	{
 		date: "2026-12-09",
 		version: "v1.0.34",
 		displayDate: "2026 年 12 月 9 日",

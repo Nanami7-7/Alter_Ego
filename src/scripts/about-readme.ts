@@ -12,18 +12,7 @@ function positionCard(card: HTMLElement, trigger: HTMLElement): void {
 	const below = anchor.bottom + gap;
 	const above = anchor.top - gap - height;
 	const left = Math.max(padding, Math.min(anchor.left, viewportWidth - width - padding));
-	const triggers = trigger.closest(".about-markdown")?.querySelectorAll(triggerSelector) ?? [];
-	const otherAnchors = Array.from(triggers)
-		.filter((other) => other !== trigger)
-		.map((other) => other.getBoundingClientRect());
-	const overlapsTrigger = (top: number): boolean => otherAnchors.some((other) =>
-		other.right > left && other.left < left + width &&
-		other.bottom > top && other.top < top + height,
-	);
-	const placeAbove = above >= padding && (
-		below + height > window.innerHeight - padding ||
-		(overlapsTrigger(below) && !overlapsTrigger(above))
-	);
+	const placeAbove = below + height > window.innerHeight - padding && above >= padding;
 	const top = placeAbove ? above : Math.max(padding, Math.min(below, window.innerHeight - height - padding));
 
 	card.style.left = `${left}px`;

@@ -27,6 +27,9 @@ const showTitle = widgetConfig?.showTitle !== false;
   class={["announcement-card", className].filter(Boolean).join(" ")}
   style={style}
 >
+  <Fragment slot="title-prefix">
+    {config.icon && <Icon is:inline name={config.icon} class="announcement-title-icon" aria-hidden="true" />}
+  </Fragment>
   <div>
     <!-- 公告栏内容 -->
     <div class="text-neutral-600 dark:text-neutral-300 leading-relaxed mb-3 whitespace-pre-line">
@@ -69,6 +72,15 @@ const showTitle = widgetConfig?.showTitle !== false;
 </WidgetLayout>
 
 <style>
+  .announcement-title-icon {
+    display: inline-block;
+    width: 1.15em;
+    height: 1.15em;
+    margin-inline-end: 0.35em;
+    vertical-align: -0.22em;
+    color: light-dark(#ca3360, #ff94af);
+  }
+
   :global(widget-layout.announcement-card #announcement) {
     overflow: visible;
   }

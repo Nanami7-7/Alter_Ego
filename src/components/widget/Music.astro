@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components";
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
 import MusicPlayer from "@/components/features/MusicPlayer.astro";
 import I18nKey from "@/i18n/i18nKey";
@@ -18,5 +19,23 @@ const showTitle = widgetConfig?.showTitle !== false;
 ---
 
 <WidgetLayout id={`${widgetId}-layout`} class={className} style={style} name={i18n(I18nKey.music)} showTitle={showTitle}>
-    <MusicPlayer id={widgetId} />
+    <div class="sidebar-music">
+        <Icon is:inline name="mdi:music-circle-outline" class="sidebar-music-decor" aria-hidden="true" />
+        <MusicPlayer id={widgetId} />
+    </div>
 </WidgetLayout>
+
+<style>
+    .sidebar-music { position: relative; }
+    .sidebar-music-decor {
+        position: absolute;
+        inset-inline-end: -0.5rem;
+        bottom: -0.8rem;
+        width: 7rem;
+        height: 7rem;
+        color: light-dark(#a970a6, #e4a4dc);
+        opacity: 0.12;
+        pointer-events: none;
+        transform: rotate(-14deg);
+    }
+</style>

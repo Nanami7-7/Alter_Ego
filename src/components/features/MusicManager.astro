@@ -219,7 +219,8 @@ const managerConfigStr = JSON.stringify({
         var track = state.playlist[index];
         var ver = ++loadVersion;
 
-        audio.src = track.url;
+        audio.removeAttribute('src');
+        if (autoPlay) audio.src = track.url;
 
         loadLyrics(track);
 
@@ -259,6 +260,8 @@ const managerConfigStr = JSON.stringify({
         }
 
         if (audio.paused) {
+            if (!state.playlist.length) return;
+            if (!audio.hasAttribute('src')) audio.src = state.playlist[state.currentIndex].url;
             var ver = ++loadVersion;
             setLoading(true);
             audio.play().then(function () {
