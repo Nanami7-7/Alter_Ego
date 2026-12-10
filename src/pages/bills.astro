@@ -109,7 +109,7 @@ const calendarMonth = {
 const formatDate = (value: string) => value.replace(/-/g, ".");
 ---
 
-<MainGridLayout title="账单" description={billSummary.templateMode ? "个人收支的公开汇总" : `${formatDate(billSummary.source.periodStart)} 至 ${formatDate(billSummary.source.periodEnd)} 的收支汇总`}>
+<MainGridLayout title="账单" description={billSummary.demoMode || billSummary.templateMode ? "账单面板与收支统计" : `${formatDate(billSummary.source.periodStart)} 至 ${formatDate(billSummary.source.periodEnd)} 的收支汇总`}>
 	{billSummary.templateMode ? (
 		<section class="card-base p-6 sm:p-9" aria-labelledby="bills-empty-title">
 			<Icon is:inline name="material-symbols:receipt-long-rounded" class="text-3xl text-(--primary)" aria-hidden="true" />
@@ -118,6 +118,9 @@ const formatDate = (value: string) => value.replace(/-/g, ".");
 		</section>
 	) : (
 	<div class="bills-page" data-pagefind-body>
+		{billSummary.demoMode && (
+			<p class="bills-demo-note"><Icon is:inline name="material-symbols:info-outline-rounded" aria-hidden="true" /> <span><strong>示例账单</strong> · 金额和流水均为虚构数据。</span></p>
+		)}
 		<div class="bills-grid">
 			<div class="bills-col">
 				<div class="order-net"><BalanceCard year={year} income={yearSummary.income} expense={yearSummary.expense} balance={yearSummary.balance} /></div>
@@ -196,6 +199,18 @@ const formatDate = (value: string) => value.replace(/-/g, ".");
 		flex-direction: column;
 		gap: 0.9rem;
 	}
+	.bills-demo-note {
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.65rem 0.85rem;
+		border: 1px solid var(--line-divider);
+		border-radius: 0.75rem;
+		background: var(--card-bg);
+		color: var(--text-color);
+		font-size: 0.85rem;
+	}
+	.bills-demo-note svg { flex: none; color: var(--primary); }
 	.bills-source-note {
 		margin: -0.2rem 0 0;
 		font-size: 0.65rem;
@@ -213,16 +228,6 @@ const formatDate = (value: string) => value.replace(/-/g, ".");
 		}
 		.bills-col {
 			display: contents;
-		}
-	}
-	@media (max-width: 1200px) {
-		.bills-page {
-			zoom: 0.92;
-		}
-	}
-	@media (max-width: 1024px) {
-		.bills-page {
-			zoom: 0.88;
 		}
 	}
 </style>

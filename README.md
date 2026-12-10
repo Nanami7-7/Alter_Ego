@@ -37,6 +37,7 @@ pnpm dev
 | 内容 | 入口 |
 | --- | --- |
 | 网站名称、简介、域名与版本 | `src/config/siteConfig.ts` |
+| 账单公开汇总 | `src/data/billsSummary.json`。默认显示虚构示例，发布前只填入你愿意公开的数字。`demoMode` 标记示例，`templateMode` 显示空状态。 |
 | 其他主题与组件配置 | `src/config/` 与 [配置说明](src/config/README.md) |
 | 文章 | `src/content/` |
 | 公开插画 | `public/gallery/illustrations/` |

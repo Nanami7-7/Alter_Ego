@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-10",
+		version: "v1.0.36",
+		displayDate: "2026 年 12 月 10 日",
+		kind: "新增功能",
+		title: "启用账单展示页",
+		summary: "加入年度与本月汇总、流水分页、账单日历、趋势和分类统计。",
+		details: ["账单页使用明确标注的虚构数据展示效果。"],
+		tags: ["账单"],
+		tone: "feature",
+	},
+	{
+		date: "2026-12-10",
 		version: "v1.0.35",
 		displayDate: "2026 年 12 月 10 日",
 		kind: "页面体验",

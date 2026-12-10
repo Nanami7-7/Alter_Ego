@@ -1,239 +1,422 @@
 {
-  "templateMode": true,
+  "templateMode": false,
+  "demoMode": true,
   "source": {
-    "periodStart": "",
-    "periodEnd": "",
-    "basis": "请在本地配置自己的账单数据"
+    "periodStart": "2026-08-01",
+    "periodEnd": "2026-11-30",
+    "basis": "按人民币汇总。"
   },
-  "latestMonth": "2026-01",
+  "latestMonth": "2026-11",
   "months": [
     {
-      "key": "2026-01",
-      "label": "账单模板（无数据）",
+      "key": "2026-11",
+      "label": "2026年11月",
       "year": 2026,
-      "month": 1,
-      "asOfDate": "2026-01-01",
-      "income": 0,
-      "expense": 0,
-      "balance": 0,
-      "incomeCount": 0,
-      "expenseCount": 0,
+      "month": 11,
+      "asOfDate": "2026-11-30",
+      "income": 480,
+      "expense": 298,
+      "balance": 182,
+      "incomeCount": 2,
+      "expenseCount": 8,
       "days": [
         {
           "day": 1,
-          "dateKey": "2026-01-01",
+          "dateKey": "2026-11-01",
           "income": 0,
           "expense": 0
         },
         {
           "day": 2,
-          "dateKey": "2026-01-02",
+          "dateKey": "2026-11-02",
           "income": 0,
           "expense": 0
         },
         {
           "day": 3,
-          "dateKey": "2026-01-03",
-          "income": 0,
+          "dateKey": "2026-11-03",
+          "income": 360,
           "expense": 0
         },
         {
           "day": 4,
-          "dateKey": "2026-01-04",
+          "dateKey": "2026-11-04",
           "income": 0,
           "expense": 0
         },
         {
           "day": 5,
-          "dateKey": "2026-01-05",
+          "dateKey": "2026-11-05",
           "income": 0,
-          "expense": 0
+          "expense": 18
         },
         {
           "day": 6,
-          "dateKey": "2026-01-06",
+          "dateKey": "2026-11-06",
           "income": 0,
           "expense": 0
         },
         {
           "day": 7,
-          "dateKey": "2026-01-07",
+          "dateKey": "2026-11-07",
           "income": 0,
           "expense": 0
         },
         {
           "day": 8,
-          "dateKey": "2026-01-08",
+          "dateKey": "2026-11-08",
           "income": 0,
-          "expense": 0
+          "expense": 38
         },
         {
           "day": 9,
-          "dateKey": "2026-01-09",
+          "dateKey": "2026-11-09",
           "income": 0,
           "expense": 0
         },
         {
           "day": 10,
-          "dateKey": "2026-01-10",
+          "dateKey": "2026-11-10",
           "income": 0,
           "expense": 0
         },
         {
           "day": 11,
-          "dateKey": "2026-01-11",
+          "dateKey": "2026-11-11",
           "income": 0,
           "expense": 0
         },
         {
           "day": 12,
-          "dateKey": "2026-01-12",
+          "dateKey": "2026-11-12",
           "income": 0,
-          "expense": 0
+          "expense": 64
         },
         {
           "day": 13,
-          "dateKey": "2026-01-13",
+          "dateKey": "2026-11-13",
           "income": 0,
           "expense": 0
         },
         {
           "day": 14,
-          "dateKey": "2026-01-14",
+          "dateKey": "2026-11-14",
           "income": 0,
           "expense": 0
         },
         {
           "day": 15,
-          "dateKey": "2026-01-15",
-          "income": 0,
+          "dateKey": "2026-11-15",
+          "income": 120,
           "expense": 0
         },
         {
           "day": 16,
-          "dateKey": "2026-01-16",
+          "dateKey": "2026-11-16",
           "income": 0,
           "expense": 0
         },
         {
           "day": 17,
-          "dateKey": "2026-01-17",
+          "dateKey": "2026-11-17",
           "income": 0,
           "expense": 0
         },
         {
           "day": 18,
-          "dateKey": "2026-01-18",
+          "dateKey": "2026-11-18",
           "income": 0,
-          "expense": 0
+          "expense": 46
         },
         {
           "day": 19,
-          "dateKey": "2026-01-19",
+          "dateKey": "2026-11-19",
           "income": 0,
           "expense": 0
         },
         {
           "day": 20,
-          "dateKey": "2026-01-20",
+          "dateKey": "2026-11-20",
           "income": 0,
           "expense": 0
         },
         {
           "day": 21,
-          "dateKey": "2026-01-21",
+          "dateKey": "2026-11-21",
           "income": 0,
           "expense": 0
         },
         {
           "day": 22,
-          "dateKey": "2026-01-22",
+          "dateKey": "2026-11-22",
           "income": 0,
           "expense": 0
         },
         {
           "day": 23,
-          "dateKey": "2026-01-23",
+          "dateKey": "2026-11-23",
           "income": 0,
-          "expense": 0
+          "expense": 29
         },
         {
           "day": 24,
-          "dateKey": "2026-01-24",
+          "dateKey": "2026-11-24",
           "income": 0,
           "expense": 0
         },
         {
           "day": 25,
-          "dateKey": "2026-01-25",
+          "dateKey": "2026-11-25",
           "income": 0,
           "expense": 0
         },
         {
           "day": 26,
-          "dateKey": "2026-01-26",
+          "dateKey": "2026-11-26",
           "income": 0,
-          "expense": 0
+          "expense": 32
         },
         {
           "day": 27,
-          "dateKey": "2026-01-27",
+          "dateKey": "2026-11-27",
           "income": 0,
           "expense": 0
         },
         {
           "day": 28,
-          "dateKey": "2026-01-28",
+          "dateKey": "2026-11-28",
           "income": 0,
-          "expense": 0
+          "expense": 71
         },
         {
           "day": 29,
-          "dateKey": "2026-01-29",
+          "dateKey": "2026-11-29",
           "income": 0,
           "expense": 0
         },
         {
           "day": 30,
-          "dateKey": "2026-01-30",
-          "income": 0,
-          "expense": 0
-        },
-        {
-          "day": 31,
-          "dateKey": "2026-01-31",
+          "dateKey": "2026-11-30",
           "income": 0,
           "expense": 0
         }
       ],
       "categories": {
-        "income": [],
-        "expense": []
+        "income": [
+          {
+            "category": "兼职",
+            "amount": 360,
+            "count": 1
+          },
+          {
+            "category": "其他收入",
+            "amount": 120,
+            "count": 1
+          }
+        ],
+        "expense": [
+          {
+            "category": "餐饮",
+            "amount": 139,
+            "count": 3
+          },
+          {
+            "category": "购物",
+            "amount": 64,
+            "count": 1
+          },
+          {
+            "category": "交通",
+            "amount": 34,
+            "count": 2
+          },
+          {
+            "category": "应用软件",
+            "amount": 32,
+            "count": 1
+          },
+          {
+            "category": "日用",
+            "amount": 29,
+            "count": 1
+          }
+        ]
       }
     }
   ],
   "years": [
     {
       "year": 2026,
-      "income": 0,
-      "expense": 0,
-      "balance": 0,
+      "income": 1885,
+      "expense": 1215,
+      "balance": 670,
       "months": [
         {
-          "month": 1,
-          "income": 0,
-          "expense": 0,
-          "balance": 0
+          "month": 8,
+          "income": 460,
+          "expense": 280,
+          "balance": 180
+        },
+        {
+          "month": 9,
+          "income": 535,
+          "expense": 347,
+          "balance": 188
+        },
+        {
+          "month": 10,
+          "income": 410,
+          "expense": 290,
+          "balance": 120
+        },
+        {
+          "month": 11,
+          "income": 480,
+          "expense": 298,
+          "balance": 182
         }
       ],
-      "startMonth": 1,
-      "endMonth": 1,
-      "activeMonths": 0
+      "startMonth": 8,
+      "endMonth": 11,
+      "activeMonths": 4
     }
   ],
   "latestFlow": {
-    "key": "2026-01",
-    "label": "暂无流水",
-    "days": []
+    "key": "2026-11",
+    "label": "2026年11月",
+    "days": [
+      {
+        "key": "2026-11-28",
+        "label": "11月28日(周六)",
+        "income": 0,
+        "expense": 71,
+        "entries": [
+          {
+            "category": "交通",
+            "subcategory": "公共交通",
+            "amount": 16,
+            "type": "expense"
+          },
+          {
+            "category": "餐饮",
+            "subcategory": "晚餐",
+            "amount": 55,
+            "type": "expense"
+          }
+        ]
+      },
+      {
+        "key": "2026-11-26",
+        "label": "11月26日(周四)",
+        "income": 0,
+        "expense": 32,
+        "entries": [
+          {
+            "category": "应用软件",
+            "subcategory": "订阅",
+            "amount": 32,
+            "type": "expense"
+          }
+        ]
+      },
+      {
+        "key": "2026-11-23",
+        "label": "11月23日(周一)",
+        "income": 0,
+        "expense": 29,
+        "entries": [
+          {
+            "category": "日用",
+            "subcategory": "文具",
+            "amount": 29,
+            "type": "expense"
+          }
+        ]
+      },
+      {
+        "key": "2026-11-18",
+        "label": "11月18日(周三)",
+        "income": 0,
+        "expense": 46,
+        "entries": [
+          {
+            "category": "餐饮",
+            "subcategory": "晚餐",
+            "amount": 46,
+            "type": "expense"
+          }
+        ]
+      },
+      {
+        "key": "2026-11-15",
+        "label": "11月15日(周日)",
+        "income": 120,
+        "expense": 0,
+        "entries": [
+          {
+            "category": "其他收入",
+            "subcategory": "活动补贴",
+            "amount": 120,
+            "type": "income"
+          }
+        ]
+      },
+      {
+        "key": "2026-11-12",
+        "label": "11月12日(周四)",
+        "income": 0,
+        "expense": 64,
+        "entries": [
+          {
+            "category": "购物",
+            "subcategory": "书籍",
+            "amount": 64,
+            "type": "expense"
+          }
+        ]
+      },
+      {
+        "key": "2026-11-08",
+        "label": "11月8日(周日)",
+        "income": 0,
+        "expense": 38,
+        "entries": [
+          {
+            "category": "餐饮",
+            "subcategory": "午餐",
+            "amount": 38,
+            "type": "expense"
+          }
+        ]
+      },
+      {
+        "key": "2026-11-05",
+        "label": "11月5日(周四)",
+        "income": 0,
+        "expense": 18,
+        "entries": [
+          {
+            "category": "交通",
+            "subcategory": "公共交通",
+            "amount": 18,
+            "type": "expense"
+          }
+        ]
+      },
+      {
+        "key": "2026-11-03",
+        "label": "11月3日(周二)",
+        "income": 360,
+        "expense": 0,
+        "entries": [
+          {
+            "category": "兼职",
+            "subcategory": "样稿",
+            "amount": 360,
+            "type": "income"
+          }
+        ]
+      }
+    ]
   }
 }

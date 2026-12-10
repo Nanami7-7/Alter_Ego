@@ -90,7 +90,7 @@ const WEEK_HEADS = ["日", "一", "二", "三", "四", "五", "六"];
 .cal-title{ font-size:0.82rem; font-weight:700; margin:0; }
 :root.dark .cal-title{ color: oklch(0.90 0 0); }
 .cal-sub{ font-size:0.62rem; color:var(--guestbook-muted); white-space:nowrap; }
-.cal-grid{ display:grid; grid-template-columns:repeat(7, 1fr); gap:0.4rem; }
+.cal-grid{ display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:0.4rem; }
 .cal-grid + .cal-grid{ margin-top:0.4rem; }
 .cal-week-heads{ margin-bottom:0.15rem; }
 .cal-wd{ text-align:center; font-size:0.66rem; color:var(--guestbook-muted); padding:0.15rem 0; }

@@ -31,7 +31,7 @@ const fmt = (n: number) =>
 <style>
 @reference "../../styles/main.css";
 .balance-card{ position:relative; height:10.2rem; border-radius:0.75rem; overflow:hidden; background:#87c7e8; }
-.balance-card__bg{ position:absolute; inset:0; background-image:url("/assets/images/bills/bill-balance-background.webp"); background-size:cover; background-position:center 35%; }
+.balance-card__bg{ position:absolute; inset:0; background:radial-gradient(ellipse at 90% 0%, #a2deed 0%, transparent 56%), linear-gradient(115deg, #15517e, #468cc3 64%, #6cb5d1); }
 .balance-card__overlay{ position:absolute; inset:0; background: linear-gradient(90deg, oklch(0 0 0 / 0.28) 0%, oklch(0 0 0 / 0.06) 45%, transparent 65%); }
 .balance-card__content{ position:relative; z-index:1; height:100%; display:flex; flex-direction:column; justify-content:center; gap:0.35rem; padding:1.1rem 1.2rem; color:#fff; }
 .balance-card__label{ font-size:0.72rem; opacity:0.92; letter-spacing:0.04em; }
