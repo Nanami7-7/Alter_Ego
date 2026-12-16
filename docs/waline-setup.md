@@ -76,6 +76,8 @@ chmod 600 /var/backups/nanami-waline/waline-manual.sqlite
 
 将 `/etc/nanami-waline.env` 的 `SITE_URL` 改成实际正式地址（例如 `https://nanami7-7.cn`），确认 `SECURE_DOMAINS` 包含真实使用的域名，保持 `SERVER_URL=/waline`，再重启服务。宝塔开启 HTTPS 时确认仍包含网站扩展配置，使 `/waline` 与 `/waline-assets/` 代理继续生效。这里的相对地址也支持加密 SSH 管理隧道。
 
+2026-12-16 已完成正式域名切换，并以公网 HTTPS 验证历史留言读取。没有发送新的测试留言或邮件，不能将本轮读取检查视为实际通知投递验收。
+
 ## 重新安装
 
 先将 `scripts/waline/` 上传到服务器临时目录，root 执行 `install.sh`。确认服务正常后执行 `bootstrap-admin.py`，最后运行 `activate-nginx.py`。安装器不会覆盖已有环境文件、数据库或管理员；第一次创建的随机管理员密码仅保存于 root 私有文件。安装需要网络访问官方 Node 与 npm 下载源，以及 SQLite、C/C++ 编译工具。

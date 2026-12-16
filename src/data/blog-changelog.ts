@@ -24,6 +24,17 @@ export type BlogChangelogEntry = {
  */
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
+		date: "2026-12-16",
+		version: "v1.0.37",
+		displayDate: "2026 年 12 月 16 日",
+		kind: "上线配置",
+		title: "正式域名启用 HTTPS",
+		summary: "网站使用正式域名 HTTPS 访问，补齐工信部备案信息。",
+		details: ["页脚展示完整网站备案号，并配置 HTTPS 跳转和留言服务的正式站点地址。"],
+		tags: ["域名", "HTTPS", "备案"],
+		tone: "minor",
+	},
+	{
 		date: "2026-12-10",
 		version: "v1.0.36",
 		displayDate: "2026 年 12 月 10 日",

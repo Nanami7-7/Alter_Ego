@@ -5,7 +5,7 @@ export const footerConfig: FooterConfig = {
 	enable: true,
 	showRuntime: false,
 	records: [
-		{ label: "粤ICP备2026207534号", url: "https://beian.miit.gov.cn/" },
+		{ label: "粤ICP备2026207534号-1", url: "https://beian.miit.gov.cn/" },
 	],
 };
 
