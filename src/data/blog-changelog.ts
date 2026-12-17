@@ -24,6 +24,17 @@ export type BlogChangelogEntry = {
  */
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
+		date: "2026-12-17",
+		version: "v1.0.39",
+		displayDate: "2026 年 12 月 17 日",
+		kind: "内容更新",
+		title: "补充 RK3588 文章封面",
+		summary: "为学习笔记和开发踩坑两篇文章添加同系列插画封面。",
+		details: ["使用压缩后的 WebP 封面，首页卡片保留图片完整内容。"],
+		tags: ["文章", "封面"],
+		tone: "content",
+	},
+	{
 		date: "2026-12-16",
 		version: "v1.0.38",
 		displayDate: "2026 年 12 月 16 日",
