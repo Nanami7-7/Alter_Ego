@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-16",
+		version: "v1.0.38",
+		displayDate: "2026 年 12 月 16 日",
+		kind: "页面体验",
+		title: "优化首页文章卡片排版",
+		summary: "首页默认使用响应式多列卡片，文章区能更充分地利用页面宽度。",
+		details: ["桌面端按可用空间自动排列多列，手机端自动收敛为适合阅读的列数；仍可在设置中切换列表布局。"],
+		tags: ["主页", "排版"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-16",
 		version: "v1.0.37",
 		displayDate: "2026 年 12 月 16 日",
 		kind: "上线配置",

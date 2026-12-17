@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "零落成泥碾作尘，只有香如故",
 
 	// 博客版本
-	blogVersion: "Nanami v1.0.37",
+	blogVersion: "Nanami v1.0.38",
 
 	// Aemeath 主题版本
 	themeVersion: "V4.3.0",
@@ -119,7 +119,7 @@ export const siteConfig: SiteConfig = {
 	postListLayout: {
 		// 默认布局模式："list" 列表模式（单列布局），"grid" 网格模式（多列布局）
 		defaultMode: "grid",
-		// 移动端默认布局模式，不设置则跟随 defaultMode
+		// 移动端默认布局模式；窄屏下网格会自然收敛为单列
 		mobileDefaultMode: "grid",
 		// 是否在文章列表中显示标签
 		showTags: true,
@@ -136,7 +136,7 @@ export const siteConfig: SiteConfig = {
 			// 是否开启瀑布流布局，同时有封面图和无封面图的混合文章推荐开启
 			masonry: false,
 			// 网格模式卡片最小宽度(px)，浏览器根据容器宽度自动计算列数
-			columnWidth: 340,
+			columnWidth: 220,
 		},
 	},
 
