@@ -325,12 +325,17 @@ const initialLayoutClass =
 <style is:global>
   .post-grid-auto {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--post-card-min-width, 320px), 1fr));
+    /* Keep at most three readable columns, including empty slots when there
+       are fewer posts. min(100%, ...) prevents overflow on narrow screens. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--post-card-min-width, 360px), calc((100% - 2rem) / 3))), 1fr));
     gap: 1rem;
   }
 
   /* 移动端列表模式下缩小元数据 */
   @media (max-width: 767px) {
+    .post-grid-auto {
+      grid-template-columns: minmax(0, 1fr);
+    }
     .list-mode .post-meta-root {
       transform: scale(0.72) !important;
       transform-origin: top left !important;

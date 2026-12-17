@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-17",
+		version: "v1.0.40",
+		displayDate: "2026 年 12 月 17 日",
+		kind: "排版修正",
+		title: "修正首页卡片列宽",
+		summary: "文章网格在宽屏下最多显示三列，避免卡片过窄和元数据挤压。",
+		details: ["按文章区域可用宽度自动切换列数，手机端使用单列；文章不足时保留空列，不重复填充内容。"],
+		tags: ["主页", "排版"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-17",
 		version: "v1.0.39",
 		displayDate: "2026 年 12 月 17 日",
 		kind: "内容更新",
