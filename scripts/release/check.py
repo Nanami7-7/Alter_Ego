@@ -41,6 +41,8 @@ class Assets(HTMLParser):
         attrs = dict(attrs)
         if tag in ('img', 'script', 'video', 'audio', 'source', 'iframe') and attrs.get('src'):
             self.urls.append(attrs['src'])
+        if tag == 'div' and attrs.get('data-section-src'):
+            self.urls.append(attrs['data-section-src'])
         if tag == 'video' and attrs.get('poster'):
             self.urls.append(attrs['poster'])
         if tag == 'link' and set(attrs.get('rel', '').split()) & {'stylesheet', 'icon', 'preload', 'modulepreload'} and attrs.get('href'):

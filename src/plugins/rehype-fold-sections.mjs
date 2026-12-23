@@ -36,7 +36,12 @@ export function rehypeFoldSections() {
 				node.tagName === "details" || node.tagName === "section",
 			);
 			tree.children.splice(firstSection < 0 ? tree.children.length : firstSection, 0,
-				h("post-section-controls", { hidden: true, dataPagefindIgnore: true }, [
+				h("post-section-controls", {
+					hidden: true,
+					dataPagefindIgnore: true,
+					dataDeferSections: file.data.astro.frontmatter.deferSections === true &&
+						!file.data.astro.frontmatter.password ? "" : undefined,
+				}, [
 					h("button", { type: "button", dataFoldAction: "expand" }, "全部展开"),
 					h("button", { type: "button", dataFoldAction: "collapse" }, "全部收起"),
 				]),

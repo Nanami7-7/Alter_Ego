@@ -11,6 +11,7 @@
 		justify-content: flex-end;
 	}
 
+	.custom-md [data-section-src] button,
 	.custom-md post-section-controls button {
 		min-height: 44px;
 		padding-inline: 0.5rem;
@@ -18,6 +19,10 @@
 		cursor: pointer;
 		font-size: 0.875rem;
 	}
+
+	.custom-md [data-fold-index] { display: none !important; }
+	.custom-md [data-section-src][aria-busy] .section-fallback { display: none; }
+	.custom-md [data-section-src] [role="status"] { margin: 0; }
 
 	.custom-md .post-section-fold {
 		border-top: 1px solid var(--line-divider);

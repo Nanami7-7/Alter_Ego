@@ -233,6 +233,9 @@ importers:
       '@types/three':
         specifier: ^0.185.4
         version: 0.185.4
+      parse5:
+        specifier: 8.1.1
+        version: 8.1.1
       postcss-import:
         specifier: ^16.1.1
         version: 16.1.1(postcss@8.5.15)

@@ -11,4 +11,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const {execFileSync}=await import("node:child_process");
  const bin=fileURLToPath(new URL("./../node_modules/pagefind/lib/runner/bin.cjs",import.meta.url));
  execFileSync(process.execPath,[bin,"--site",siteBuildOutput()],{stdio:"inherit"});
+ // Index the complete article, then split the public reading copy only.
+ const { splitLongPosts } = await import("./split-long-posts.mjs");
+ await splitLongPosts(siteBuildOutput());
 }

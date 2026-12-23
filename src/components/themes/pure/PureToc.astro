@@ -119,18 +119,19 @@ const { headings, showTitle = true } = Astro.props;
 			}
 		};
 
-		private jumpToHeading(event: MouseEvent, item: TocLink) {
+		private async jumpToHeading(event: MouseEvent, item: TocLink) {
 			if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !item.heading) return;
 			event.preventDefault();
-			openPostSection(item.heading);
 			const mobile = this.closest<HTMLDetailsElement>(".pure-mobile-toc");
 			if (mobile) mobile.open = false;
 			const hash = `#${encodeURIComponent(item.slug)}`;
 			if (window.location.hash !== hash) history.pushState(null, "", hash);
+			const destination = await openPostSection(item.heading);
+			if (!destination || !this.isConnected || location.hash !== hash) return;
 			const headerBottom = Math.max(80, document.querySelector(".pure-header")?.getBoundingClientRect().bottom ?? 0);
-			window.scrollTo({ top: Math.max(0, window.scrollY + item.heading.getBoundingClientRect().top - headerBottom - 16), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+			window.scrollTo({ top: Math.max(0, window.scrollY + destination.getBoundingClientRect().top - headerBottom - 16), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 			if (mobile) {
-				const heading = item.heading;
+				const heading = destination;
 				const hadTabIndex = heading.hasAttribute("tabindex");
 				if (!hadTabIndex) heading.setAttribute("tabindex", "-1");
 				heading.focus({ preventScroll: true });

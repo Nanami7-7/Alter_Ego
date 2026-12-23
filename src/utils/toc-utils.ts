@@ -71,7 +71,11 @@ export class TOCManager {
 		}
 		return Array.from(
 			contentContainer.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6"),
-		).filter((heading) => this.isVisibleElement(heading));
+		).filter(
+			(heading) =>
+				heading.hasAttribute("data-fold-index") ||
+				this.isVisibleElement(heading),
+		);
 	}
 
 	/**
@@ -217,7 +221,7 @@ export class TOCManager {
 			  <div class="toc-badge ${depth === this.minDepth ? "toc-badge-index" : ""}">
             ${badgeContent}
           </div>
-			  <div class="toc-label ${depth <= this.minDepth + 1 ? "toc-label-primary" : "toc-label-secondary"}">${headingText}</div>
+			  <div class="toc-label ${depth <= this.minDepth + 1 ? "toc-label-primary" : "toc-label-secondary"}">${escapedHeadingText}</div>
         </a>
       `;
 		});
@@ -244,7 +248,9 @@ export class TOCManager {
 	 * 获取可见的标题ID
 	 */
 	private getVisibleHeadingIds(): string[] {
-		const headings = this.getAllHeadings();
+		const headings = this.getAllHeadings().filter(
+			(item) => item.getClientRects().length,
+		);
 		const visibleHeadingIds: string[] = [];
 
 		headings.forEach((heading) => {
@@ -392,7 +398,7 @@ export class TOCManager {
 	/**
 	 * 处理点击事件
 	 */
-	public handleClick(event: Event): void {
+	public async handleClick(event: Event): Promise<void> {
 		event.preventDefault();
 		const target = event.currentTarget as HTMLAnchorElement;
 		const id = decodeURIComponent(
@@ -401,22 +407,34 @@ export class TOCManager {
 		const targetElement = this.getVisibleHeadingById(id);
 
 		if (targetElement) {
-			openPostSection(targetElement);
 			if (targetElement.closest(".post-section-fold")) {
 				const hash = `#${encodeURIComponent(id)}`;
 				if (window.location.hash !== hash) history.pushState(null, "", hash);
 			}
+			const hashAtClick = location.hash;
+			const heading = await openPostSection(targetElement);
+			if (!heading || hashAtClick !== location.hash || !heading.isConnected)
+				return;
 			const targetTop =
-				targetElement.getBoundingClientRect().top +
+				heading.getBoundingClientRect().top +
 				window.pageYOffset -
 				this.scrollOffset;
 
 			window.scrollTo({
 				top: targetTop,
-				behavior: "smooth",
+				behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+					? "instant"
+					: "smooth",
 			});
 		}
 	}
+
+	private observeSection = (event: Event) => {
+		if (!(event.target instanceof HTMLElement)) return;
+		event.target
+			.querySelectorAll("h2, h3, h4, h5, h6")
+			.forEach((heading) => this.observer?.observe(heading));
+	};
 
 	/**
 	 * 设置IntersectionObserver
@@ -458,6 +476,7 @@ export class TOCManager {
 	 * 清理
 	 */
 	public cleanup(): void {
+		document.removeEventListener("post-section-loaded", this.observeSection);
 		if (this.observer) {
 			this.observer.disconnect();
 			this.observer = null;
@@ -472,6 +491,7 @@ export class TOCManager {
 	 * 初始化
 	 */
 	public init(): void {
+		document.addEventListener("post-section-loaded", this.observeSection);
 		this.updateTOCContent();
 		this.bindClickEvents();
 		this.setupObserver();
