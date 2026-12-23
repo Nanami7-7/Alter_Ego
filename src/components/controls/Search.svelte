@@ -105,9 +105,10 @@ const searchLocalPosts = async (keyword: string): Promise<SearchResult[]> => {
 
 const togglePanel = () => {
 	void loadPagefind();
-	document
-		.getElementById("search-panel")
-		?.classList.toggle("float-panel-closed");
+	const panel = document.getElementById("search-panel");
+	if (panel && !panel.classList.toggle("float-panel-closed")) {
+		panel.querySelector("input")?.focus({ preventScroll: true });
+	}
 };
 
 const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
@@ -183,7 +184,19 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 
 onMount(() => {
 	initialized = true;
-	return () => clearTimeout(debounceTimer);
+	const escapeSearch = (event: KeyboardEvent) => {
+		if (event.key !== "Escape") return;
+		const panel = document.getElementById("search-panel");
+		if (!panel || panel.classList.contains("float-panel-closed")) return;
+		const returnFocus = panel.contains(document.activeElement);
+		closeSearchPanel();
+		if (returnFocus) document.getElementById("search-switch")?.focus();
+	};
+	document.addEventListener("keydown", escapeSearch, true);
+	return () => {
+		clearTimeout(debounceTimer);
+		document.removeEventListener("keydown", escapeSearch, true);
+	};
 });
 
 $: if (initialized && (keywordDesktop || keywordDesktop === "")) {
@@ -201,7 +214,7 @@ $: if (initialized && (keywordMobile || keywordMobile === "")) {
 ">
     <Icon icon="material-symbols:search"
           class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-    <input placeholder={i18n(I18nKey.search)} bind:value={keywordDesktop}
+    <input aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:value={keywordDesktop}
            on:focus={() => { void loadPagefind(); void search(keywordDesktop, true); }}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-64 focus:w-64 text-black/50 dark:text-white/50"
@@ -222,7 +235,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
   ">
         <Icon icon="material-symbols:search"
               class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-        <input placeholder={i18n(I18nKey.search)} bind:value={keywordMobile}
+        <input aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:value={keywordMobile}
                on:focus={() => { void loadPagefind(); }}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
                text-black/50 dark:text-white/50"

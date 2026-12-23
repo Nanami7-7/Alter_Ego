@@ -473,7 +473,7 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
 #navbar.firefly-navbar .nav-links.is-layout-ready {
     position: absolute;
     top: 50%;
-    left: 50%;
+    left: var(--nav-center, 50%);
     z-index: 30;
     box-sizing: border-box;
     height: 50px;
@@ -829,7 +829,7 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
 #navbar.firefly-navbar.scrolled .nav-links {
     position: absolute;
     top: 50%;
-    left: 50%;
+    left: var(--nav-center, 50%);
     z-index: 30;
     display: flex !important;
     box-sizing: border-box;
@@ -1675,4 +1675,15 @@ body.wallpaper-transparent #navbar.firefly-navbar.scrolled > .firefly-nav-shell 
         -webkit-backdrop-filter: blur(16px) saturate(1.1) !important;
         backdrop-filter: blur(16px) saturate(1.1) !important;
     }
+}
+
+/* Match the measured navigation mode at the top and after scrolling. */
+@media (min-width: 1200px) {
+    #navbar.firefly-navbar .nav-actions { width: max-content; }
+}
+#navbar.firefly-navbar[data-nav-drawer] .nav-links {
+    display: none !important;
+}
+#navbar.firefly-navbar[data-nav-drawer] .nav-actions > .menu-btn {
+    display: flex !important;
 }

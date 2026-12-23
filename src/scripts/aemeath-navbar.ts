@@ -80,26 +80,10 @@ function loadButtonScript() {
 	// 背景视频播放器控制按钮
 	const bgPlayerBtn = document.getElementById("bg-player-toggle");
 	if (bgPlayerBtn) {
-		const hasBackgroundVideo = bgPlayerBtn.dataset.videoAvailable === "true";
-		let unavailableToastTimer: number | undefined;
 		bgPlayerBtn.onclick = () => {
-			if (!hasBackgroundVideo) {
-				const toast = document.getElementById("bg-player-unavailable-toast");
-				if (!toast) return;
-				toast.textContent = "暂未开放";
-				toast.classList.remove("opacity-0");
-				toast.classList.add("opacity-100");
-				window.clearTimeout(unavailableToastTimer);
-				unavailableToastTimer = window.setTimeout(() => {
-					toast.classList.remove("opacity-100");
-					toast.classList.add("opacity-0");
-				}, 2400);
-				return;
-			}
 			window.dispatchEvent(new CustomEvent("bg-player-toggle"));
 		};
 		window.addEventListener("bg-player-state-change", (e) => {
-			if (!hasBackgroundVideo) return;
 			var ce = e as CustomEvent;
 			var playing = ce.detail && ce.detail.playing;
 			var i18nPlay = bgPlayerBtn!.getAttribute("data-i18n-play") ?? "";
@@ -119,7 +103,6 @@ function loadButtonScript() {
 		});
 		// Swup 导航时同步播放按钮状态（BackgroundPlayer 可能被重建，也可能持久存在）
 		function syncBgPlayerBtn() {
-			if (!hasBackgroundVideo) return;
 			var playing = document.documentElement.hasAttribute(
 				"data-bg-video-playing",
 			);
@@ -215,7 +198,7 @@ function transitionCompactNavbarModules(
 		!navLinks.classList.contains("is-layout-ready") ||
 		!active ||
 		activeIndex < 0 ||
-		window.innerWidth < 1200 ||
+		navLinks.closest("[data-nav-drawer]") ||
 		window.matchMedia("(prefers-reduced-motion: reduce)").matches
 	) {
 		cancelCompactNavbarModuleMotion();
@@ -414,7 +397,7 @@ function navPathMatches(currentPath: string, candidatePath: string) {
 }
 
 function setCompactNavbarExpanded(navbar: HTMLElement, expand: boolean) {
-	if (!navbar.classList.contains("scrolled")) return;
+	if (!navbar.classList.contains("scrolled") || navbar.hasAttribute("data-nav-drawer")) return;
 	const navLinks = navbar.querySelector<HTMLElement>(".nav-links");
 	if (!navLinks || !navLinks.querySelector(".nav-compact-active .nav-link"))
 		return;
@@ -434,6 +417,14 @@ function updateNavbarMenuSizing() {
 	cancelCompactNavbarModuleMotion();
 
 	const wasScrolled = navbar.classList.contains("scrolled");
+	const brand = navbar.querySelector<HTMLElement>(".nav-brand");
+	const actions = navbar.querySelector<HTMLElement>(".nav-actions");
+	const shell = navbar.querySelector<HTMLElement>(".firefly-nav-shell");
+	if (!brand || !actions || !shell) return;
+	// Measure without the drawer button. Including it makes the breakpoint
+	// depend on the previous width and can leave a narrow, overlapping strip.
+	const focused = document.activeElement;
+	navbar.removeAttribute("data-nav-drawer");
 	const hadStickyShadow = navbar.classList.contains("navbar-sticky-shadow");
 	const previousStyle = navLinks.getAttribute("style");
 	const navItems = Array.from(
@@ -469,6 +460,13 @@ function updateNavbarMenuSizing() {
 
 	const expandedRect = navLinks.getBoundingClientRect();
 	const expandedWidth = Math.ceil(expandedRect.width);
+	const bounds = shell.getBoundingClientRect();
+	const left = brand.getBoundingClientRect().right + 12;
+	const right = actions.getBoundingClientRect().left - 12;
+	const drawer = window.innerWidth < 1200 || right - left < expandedWidth;
+	// Stay centered where possible, otherwise use the free space between tools.
+	const center = Math.max(left + expandedWidth / 2,
+		Math.min(bounds.left + bounds.width / 2, right - expandedWidth / 2));
 	const itemOffsets = navItems.map((item) => {
 		const itemRect = item.getBoundingClientRect();
 		return (
@@ -497,6 +495,18 @@ function updateNavbarMenuSizing() {
 		else if (previousItemStyle !== undefined)
 			item.setAttribute("style", previousItemStyle);
 	});
+	navbar.toggleAttribute("data-nav-drawer", drawer);
+	const menu = document.getElementById("nav-menu-switch");
+	if (drawer) {
+		navLinks.classList.remove("is-hover-expanded");
+		if (navLinks.contains(focused)) menu?.focus({ preventScroll: true });
+	} else {
+		navLinks.style.setProperty("--nav-center", `${center - bounds.left}px`);
+		if (menu?.getAttribute("aria-expanded") === "true") menu.click();
+		if (focused === menu || document.getElementById("nav-menu-panel")?.contains(focused)) {
+			activeLink?.focus({ preventScroll: true });
+		}
+	}
 	if (wasScrolled) navbar.classList.add("scrolled");
 	if (hadStickyShadow) navbar.classList.add("navbar-sticky-shadow");
 
@@ -627,7 +637,7 @@ function clearCompactNavbarHold() {
 }
 
 function keepCompactNavbarExpanded(navbar: HTMLElement) {
-	if (!navbar.classList.contains("scrolled")) return;
+	if (!navbar.classList.contains("scrolled") || navbar.hasAttribute("data-nav-drawer")) return;
 
 	setCompactNavbarExpanded(navbar, true);
 	clearCompactNavbarHold();
@@ -686,17 +696,19 @@ window.addEventListener("popstate", syncNavbarActiveStateFromLocation);
 window.addEventListener("hashchange", syncNavbarActiveStateFromLocation);
 
 let navbarMenuResizeFrame = 0;
-window.addEventListener(
-	"resize",
-	() => {
-		if (navbarMenuResizeFrame) cancelAnimationFrame(navbarMenuResizeFrame);
-		navbarMenuResizeFrame = requestAnimationFrame(() => {
-			navbarMenuResizeFrame = 0;
-			updateNavbarMenuSizing();
-		});
-	},
-	{ passive: true },
-);
+function scheduleNavbarSizing() {
+	if (navbarMenuResizeFrame) return;
+	navbarMenuResizeFrame = requestAnimationFrame(() => {
+		navbarMenuResizeFrame = 0;
+		updateNavbarMenuSizing();
+	});
+}
+window.addEventListener("resize", scheduleNavbarSizing, { passive: true });
+// A late font or hydrated search island can change the fit without a resize.
+document.fonts.addEventListener("loadingdone", scheduleNavbarSizing);
+const navbarResize = new ResizeObserver(scheduleNavbarSizing);
+navbarForHover?.querySelectorAll(".nav-brand, .nav-actions, .nav-container")
+	.forEach((element) => navbarResize.observe(element));
 
 // 为semifull模式添加滚动检测逻辑
 function initSemifullScrollDetection() {
