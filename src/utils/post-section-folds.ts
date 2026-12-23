@@ -157,7 +157,15 @@ class PostSectionControls extends HTMLElement {
 	private controller?: AbortController;
 	private frame = 0;
 	private batch = 0;
-	private sections: HTMLDetailsElement[] = [];
+	private article: Element | null = null;
+
+	private get sections() {
+		return (
+			this.article?.querySelectorAll<HTMLDetailsElement>(
+				"details.post-section-fold",
+			) ?? []
+		);
+	}
 
 	connectedCallback() {
 		this.controller = new AbortController();
@@ -165,9 +173,7 @@ class PostSectionControls extends HTMLElement {
 		this.hidden = false;
 		const article = this.closest(".custom-md");
 		if (!article) return;
-		this.sections = Array.from(
-			article.querySelectorAll("details.post-section-fold"),
-		);
+		this.article = article;
 		article.addEventListener(
 			"click",
 			(event) => {
@@ -214,6 +220,7 @@ class PostSectionControls extends HTMLElement {
 		for (const section of this.sections) {
 			if (batch !== this.batch) return;
 			setSection(section, true, false);
+			if (!section.querySelector(":scope > [data-section-src]")) continue;
 			await loadSection(section);
 			await new Promise<void>((resolve) =>
 				requestAnimationFrame(() => resolve()),
@@ -225,6 +232,7 @@ class PostSectionControls extends HTMLElement {
 		this.batch++;
 		this.controller?.abort();
 		this.sections.forEach(cancelLoad);
+		this.article = null;
 		cancelAnimationFrame(this.frame);
 	}
 

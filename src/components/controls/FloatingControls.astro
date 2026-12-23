@@ -45,6 +45,7 @@ const { headings } = Astro.props;
         const panel = this.querySelector("#floating-toc-panel");
         panel?.classList.remove("show");
         panel?.classList.add("hide");
+        this.querySelector("#floating-toc-btn button")?.setAttribute("aria-expanded", "false");
         if (focus) trigger.focus({ preventScroll: true });
       };
       trigger.addEventListener("click", () => {

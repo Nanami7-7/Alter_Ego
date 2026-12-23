@@ -30,17 +30,34 @@ export async function splitPost(html, postUrl, save) {
 	);
 	const assets = new Set();
 	const edits = [];
-	for (const block of blocks) {
+	for (const [index, block] of blocks.entries()) {
 		const body = block.childNodes.find((node) =>
 			hasClass(node, "post-section-body"),
 		);
+		if (attr(body, "data-section-src") !== undefined) continue;
 		const { startTag, endTag } = body.sourceCodeLocation;
+		const collapseIds = new Map();
 		let cursor = startTag.endOffset;
 		let content = "";
 		let outline = "";
 		for (const node of descendants(body)) {
 			const loc = node.sourceCodeLocation;
-			if (node.tagName === "script" || node.tagName === "link") {
+			// Only remap generated attributes, never source text in code samples.
+			if (
+				hasClass(node, "ec-collapse") ||
+				hasClass(node, "ec-collapse__toggle")
+			) {
+				const name = hasClass(node, "ec-collapse") ? "id" : "aria-controls";
+				const id = attr(node, name);
+				if (!/^collapse-[a-z0-9]+$/.test(id ?? "")) continue;
+				if (!collapseIds.has(id))
+					collapseIds.set(id, `collapse-s${index}-${collapseIds.size}`);
+				const range = loc.attrs[name];
+				content +=
+					html.slice(cursor, range.startOffset) +
+					`${name}="${collapseIds.get(id)}"`;
+				cursor = range.endOffset;
+			} else if (node.tagName === "script" || node.tagName === "link") {
 				// Expressive Code emits its shared assets inside the first sample.
 				const url = attr(node, "src") || attr(node, "href");
 				if (!/^\/[_a-zA-Z0-9/-]+\/ec\.[\w.-]+\.(js|css)$/.test(url ?? "")) {

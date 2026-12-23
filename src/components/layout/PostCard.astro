@@ -336,16 +336,16 @@ const minutes = remarkPluginFrontmatter.minutes;
         />
       </div>
       {hasCover ? (
-      <CoverImage
-        src={processedImage}
-        basePath={getFileDirFromPath(entry.filePath || "")}
-        alt=""
-        class="w-full h-full"
-        preview={true}
-        preserveAspectRatio={true}
-        loading={loading}
-        apiUrls={apiUrls}
-      />
+        <CoverImage
+          src={processedImage}
+          basePath={getFileDirFromPath(entry.filePath || "")}
+          alt=""
+          class="w-full h-full"
+          preview={true}
+          preserveAspectRatio={true}
+          loading={loading}
+          apiUrls={apiUrls}
+        />
       ) : (
         <span class="post-card-placeholder" aria-hidden="true">
           <span>{category || tags[0] || "Alter Ego"}</span>
