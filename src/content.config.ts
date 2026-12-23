@@ -12,6 +12,7 @@ type PostData = {
 	description: string;
 	aiSummary: string;
 	aiPolished: boolean;
+	foldSections: boolean;
 	image: string;
 	imageColor: string;
 	tags: string[];
@@ -45,6 +46,7 @@ const postsCollection: PostsCollection = defineCollection({
 		description: z.string().optional().default(""),
 		aiSummary: z.string().optional().default(""),
 		aiPolished: z.boolean().optional().default(true),
+		foldSections: z.boolean().default(false),
 		image: z.string().optional().default(""),
 		imageColor: z.string().optional().default(""),
 		tags: z.array(z.string()).optional().default([]),

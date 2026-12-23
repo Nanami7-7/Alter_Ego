@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import * as path from "node:path";
+import PostSectionControls from "@/components/article/PostSectionControls.astro";
 import Comment from "@components/comment/index.astro";
 import Markdown from "@components/common/Markdown.astro";
 import EncryptedPost from "@components/features/EncryptedPost.astro";
@@ -396,6 +397,7 @@ if (entry.id.startsWith("monthly-")) {
         )
       }
 
+      {entry.data.foldSections && <PostSectionControls />}
       {entry.data.password ? (
         <EncryptedPost password={entry.data.password} slug={entry.id} hint={entry.data.passwordHint}>
           <Markdown class={markdownClass} style={centennialArtworkStyle}>

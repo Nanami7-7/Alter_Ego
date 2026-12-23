@@ -1,0 +1,82 @@
+<script>
+	import { registerPostSectionControls } from "@/utils/post-section-folds";
+
+	registerPostSectionControls();
+</script>
+<style is:global>
+	.custom-md post-section-controls:not([hidden]) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+		justify-content: flex-end;
+	}
+
+	.custom-md post-section-controls button {
+		min-height: 44px;
+		padding-inline: 0.5rem;
+		color: var(--primary);
+		cursor: pointer;
+		font-size: 0.875rem;
+	}
+
+	.custom-md .post-section-fold {
+		border-top: 1px solid var(--line-divider);
+	}
+
+	.custom-md .post-section-fold > summary {
+		display: flex;
+		min-height: 54px;
+		align-items: baseline;
+		gap: 0.7rem;
+		padding-block: 0.75rem;
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.custom-md .post-section-fold > summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.custom-md .post-section-fold > summary::before {
+		content: "";
+		border-block: 0.29em solid transparent;
+		border-inline-start: 0.4em solid var(--primary);
+		flex: none;
+		transition: transform 160ms ease;
+	}
+
+	.custom-md .post-section-fold[open]:not([data-closing]) > summary::before {
+		transform: rotate(90deg);
+	}
+
+	.custom-md .post-section-number {
+		flex: none;
+		color: var(--primary);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.custom-md .post-section-fold > summary > h2 {
+		margin: 0;
+		font-size: clamp(1.06rem, 2.2vw, 1.3rem);
+	}
+
+	.custom-md .post-section-body {
+		display: flow-root;
+	}
+
+	.custom-md .post-section-body::after {
+		display: block;
+		height: 0.75rem;
+		content: "";
+	}
+
+	.custom-md .post-section-fold [id] {
+		scroll-margin-top: 6rem;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.custom-md .post-section-fold > summary::before {
+			transition: none;
+		}
+	}
+</style>

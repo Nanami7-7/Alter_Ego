@@ -16,6 +16,7 @@ const { headings, showTitle = true } = Astro.props;
 </pure-article-toc>
 
 <script>
+	import { openPostSection } from "@/utils/post-section-folds";
 	interface TocLink {
 		link: HTMLAnchorElement;
 		bar: HTMLElement;
@@ -84,7 +85,7 @@ const { headings, showTitle = true } = Astro.props;
 
 		private updateReadingProgress = () => {
 			this.frame = 0;
-			const items = this.links.filter((item) => item.heading);
+			const items = this.links.filter((item) => item.heading?.getClientRects().length);
 			const readingLine = Math.max(80, document.querySelector(".pure-header")?.getBoundingClientRect().bottom ?? 0) + 16;
 			const contentEnd = (this.content?.getBoundingClientRect().bottom ?? 0) + 127;
 			const states = items.map((item, index) => {
@@ -121,6 +122,7 @@ const { headings, showTitle = true } = Astro.props;
 		private jumpToHeading(event: MouseEvent, item: TocLink) {
 			if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !item.heading) return;
 			event.preventDefault();
+			openPostSection(item.heading);
 			const mobile = this.closest<HTMLDetailsElement>(".pure-mobile-toc");
 			if (mobile) mobile.open = false;
 			const hash = `#${encodeURIComponent(item.slug)}`;

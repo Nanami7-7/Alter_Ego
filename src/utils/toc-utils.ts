@@ -5,6 +5,7 @@
 
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
+import { openPostSection } from "@/utils/post-section-folds";
 
 export interface TOCConfig {
 	contentId: string;
@@ -400,6 +401,11 @@ export class TOCManager {
 		const targetElement = this.getVisibleHeadingById(id);
 
 		if (targetElement) {
+			openPostSection(targetElement);
+			if (targetElement.closest(".post-section-fold")) {
+				const hash = `#${encodeURIComponent(id)}`;
+				if (window.location.hash !== hash) history.pushState(null, "", hash);
+			}
 			const targetTop =
 				targetElement.getBoundingClientRect().top +
 				window.pageYOffset -
