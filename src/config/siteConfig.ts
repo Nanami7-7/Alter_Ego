@@ -13,7 +13,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "零落成泥碾作尘，只有香如故",
 
 	// 博客版本
-	blogVersion: "Nanami v1.0.40",
+	blogVersion: "Nanami v1.0.41",
 
 	// Aemeath 主题版本
 	themeVersion: "V4.3.0",
@@ -136,7 +136,7 @@ export const siteConfig: SiteConfig = {
 			// 是否开启瀑布流布局，同时有封面图和无封面图的混合文章推荐开启
 			masonry: false,
 			// 网格模式卡片最小宽度(px)，浏览器根据容器宽度自动计算列数
-			columnWidth: 360,
+			columnWidth: 340,
 		},
 	},
 

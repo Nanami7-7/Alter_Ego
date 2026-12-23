@@ -24,6 +24,21 @@ export type BlogChangelogEntry = {
  */
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
+		date: "2026-12-23",
+		version: "v1.0.41",
+		displayDate: "2026 年 12 月 23 日",
+		kind: "阅读体验",
+		title: "长文按章节加载，改善首页和手机阅读",
+		summary: "RK3588 学习笔记先显示目录，展开时再载入正文。导航按剩余空间收起，避免挡住搜索。",
+		details: [
+			"保留文章原地址、章节链接和全文搜索；支持分批展开，加载失败时可重试或单独阅读。",
+			"调整首页文章列宽，为 FreeRTOS 添加封面，并给没有配图的文章提供文字封面。",
+			"手机阅读工具收进一个入口，改善标题换行、摘要字号和文章信息的对比度。",
+		],
+		tags: ["导航", "文章", "手机"],
+		tone: "fix",
+	},
+	{
 		date: "2026-12-17",
 		version: "v1.0.40",
 		displayDate: "2026 年 12 月 17 日",

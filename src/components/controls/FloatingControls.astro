@@ -13,83 +13,132 @@ interface Props {
 const { headings } = Astro.props;
 ---
 
-<div class="floating-controls-container">
-  <ScrollProgress />
-  <FloatingTOC headings={headings ?? []} />
-  <BackToComment />
-  <BackToHome />
-  <BackToTop />
-</div>
+<reading-tools class="floating-controls-container">
+  <button type="button" class="tools-switch" aria-controls="reading-actions" aria-expanded="false" aria-label="阅读工具">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>
+    </svg>
+  </button>
+  <div id="reading-actions">
+    <ScrollProgress />
+    <FloatingTOC headings={headings ?? []} />
+    <BackToComment />
+    <BackToHome />
+    <BackToTop />
+  </div>
+</reading-tools>
+
+<script>
+  class ReadingTools extends HTMLElement {
+    private controller?: AbortController;
+
+    connectedCallback() {
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const trigger = this.querySelector<HTMLButtonElement>(".tools-switch");
+      if (!trigger) return;
+      const mobile = matchMedia("(max-width: 768px)");
+      const close = (focus = false) => {
+        if (!this.hasAttribute("data-open")) return;
+        this.removeAttribute("data-open");
+        trigger.setAttribute("aria-expanded", "false");
+        const panel = this.querySelector("#floating-toc-panel");
+        panel?.classList.remove("show");
+        panel?.classList.add("hide");
+        if (focus) trigger.focus({ preventScroll: true });
+      };
+      trigger.addEventListener("click", () => {
+        if (this.hasAttribute("data-open")) return close();
+        this.setAttribute("data-open", "");
+        trigger.setAttribute("aria-expanded", "true");
+      }, { signal });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") close(true);
+      }, { signal });
+      document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (!this.contains(target)) close();
+        else if (target.closest("#floating-toc-content a, .floating-btn:not(#floating-toc-btn)")) close(true);
+      }, { signal });
+      document.addEventListener("focusin", (event) => {
+        if (event.target instanceof Node && !this.contains(event.target)) close();
+      }, { signal });
+      mobile.addEventListener("change", () => close(), { signal });
+      document.addEventListener("swup:contentReplaced", () => close(), { signal });
+    }
+
+    disconnectedCallback() { this.controller?.abort(); }
+  }
+  if (!customElements.get("reading-tools")) customElements.define("reading-tools", ReadingTools);
+</script>
 
 <style>
   .floating-controls-container {
     position: fixed;
     z-index: 1000;
+    right: 1rem;
+    bottom: 4rem;
+    pointer-events: none;
+  }
+  #reading-actions {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    align-items: flex-end; /* 右对齐 */
-    pointer-events: none; /* 容器不阻挡点击 */
-    
-    /* 默认桌面端位置 - 对应 BackToTop 的位置 */
-    right: 1rem;
-    bottom: 4rem;
+    align-items: flex-end;
   }
-
-  /* 响应式调整 - 保持原有的位置逻辑 */
-  @media (max-width: 1024px) {
-    .floating-controls-container {
-      right: 1rem;
-      bottom: 4rem;
-    }
-  }
-
+  .tools-switch { display: none; }
   @media (max-width: 768px) {
     .floating-controls-container {
-      right: 0.75rem;
-      bottom: 4rem;
-      gap: 0.5rem;
+      right: max(8px, env(safe-area-inset-right, 0px));
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: row-reverse;
+      gap: 5px;
+      align-items: center;
     }
-  }
-
-  @media (max-width: 480px) {
-    .floating-controls-container {
-      right: 0.5rem;
-      bottom: 4rem;
-    }
-  }
-
-  /* 高缩放比例适配 */
-  @media (min-resolution: 2dppx) {
-    .floating-controls-container {
-      right: max(0.5rem, 2rem - 2vw);
-      bottom: max(3rem, 4rem - 5vh);
-    }
-  }
-  
-  /* 横屏模式适配 */
-  @media (orientation: landscape) and (max-height: 500px) {
-    .floating-controls-container {
-      bottom: 4rem; 
-    }
-  }
-
-  /* 极低分辨率适配 */
-  @media (max-width: 320px) {
-    .floating-controls-container {
-        right: 0.125rem;
-        bottom: 4rem;
-    }
-  }
-
-  /* Keep one stable vertical rail above the mobile comment entry. */
-  @media (max-width: 768px) {
-    .floating-controls-container {
-      flex-direction: column;
-      align-items: flex-end;
-      right: max(1rem, env(safe-area-inset-right, 0px));
+    :global(body:has(.waline-mobile-comment-bar:not([hidden]))) .floating-controls-container {
       bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-      gap: 8px;
     }
+    .tools-switch, #reading-actions {
+      background: var(--card-bg);
+      box-shadow: 0 2px 12px #172c431c;
+      border: 1px solid var(--glass-control-border);
+      pointer-events: auto;
+    }
+    .tools-switch {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--primary);
+    }
+    .tools-switch:focus-visible { outline: 2px solid var(--primary); }
+    .tools-switch[aria-expanded="true"] { background: var(--primary); color: var(--card-bg); }
+    #reading-actions {
+      display: none;
+      flex-direction: row;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 1.25rem;
+    }
+    [data-open] #reading-actions { display: flex; }
+    #reading-actions :global(.floating-btn:not(.hide)), #reading-actions :global(#scroll-progress-circle) {
+      width: 44px;
+      height: 44px;
+      border: none;
+    }
+    #reading-actions :global(.floating-btn.hide) { display: none; }
+    #reading-actions :global(.floating-toc-panel) {
+      position: fixed;
+      right: 12px;
+      bottom: calc(138px + env(safe-area-inset-bottom, 0px));
+      max-height: min(55dvh, 390px);
+      display: flex;
+      flex-direction: column;
+    }
+    #reading-actions :global(.toc-scroll-container) { overflow-y: auto; min-height: 0; }
   }
 </style>

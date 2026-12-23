@@ -97,7 +97,7 @@ const useUmamiPageViews = Boolean(
             class="text-xl"
           />
         </div>
-        <span class="text-50 text-sm font-medium">
+        <span class="text-black/65 dark:text-white/75 text-sm font-medium">
           {formatDateToYYYYMMDD(published)}
         </span>
       </div>
@@ -117,7 +117,7 @@ const useUmamiPageViews = Boolean(
               class="text-xl"
             />
           </div>
-          <span class="text-50 text-sm font-medium">
+          <span class="text-black/65 dark:text-white/75 text-sm font-medium">
             {formatDateToYYYYMMDD(updated)}
           </span>
         </div>
@@ -134,7 +134,7 @@ const useUmamiPageViews = Boolean(
           <a
             href={getCategoryUrl(category || "")}
             aria-label={`View all posts in the ${category} category`}
-            class="link-lg transition text-50 text-sm font-medium
+            class="link-lg transition text-black/65 dark:text-white/75 text-sm font-medium
               hover:text-(--primary) dark:hover:text-(--primary) whitespace-nowrap"
           >
             {category || i18n(I18nKey.uncategorized)}
@@ -171,7 +171,7 @@ const useUmamiPageViews = Boolean(
                 <a
                   href={getTagUrl(tag)}
                   aria-label={`View all posts with the ${tag.trim()} tag`}
-                  class="link-lg transition text-50 text-sm font-medium
+                  class="link-lg transition text-black/65 dark:text-white/75 text-sm font-medium
                     hover:text-(--primary) dark:hover:text-(--primary) break-words md:whitespace-nowrap"
                 >
                   {tag.trim()}
@@ -179,7 +179,7 @@ const useUmamiPageViews = Boolean(
               </>
             ))}
           {showNoTags && !(visibleTags && visibleTags.length > 0) && (
-            <div class="transition text-50 text-sm font-medium">
+            <div class="transition text-black/65 dark:text-white/75 text-sm font-medium">
               {i18n(I18nKey.noTags)}
             </div>
           )}
@@ -198,11 +198,11 @@ const useUmamiPageViews = Boolean(
             class="text-xl"
           />
         </div>
-        <span class="text-50 text-sm font-medium mr-1">
+        <span class="text-black/65 dark:text-white/75 text-sm font-medium mr-1">
           {i18n(I18nKey.pageViews)}
         </span>
         <span
-          class="text-50 text-sm font-medium"
+          class="text-black/65 dark:text-white/75 text-sm font-medium"
           data-umami-pageviews={path}
           aria-live="polite"
         >
@@ -227,10 +227,10 @@ const useUmamiPageViews = Boolean(
               class="text-xl"
             />
           </div>
-          <span class="text-50 text-sm font-medium mr-1">
+          <span class="text-black/65 dark:text-white/75 text-sm font-medium mr-1">
             {i18n(I18nKey.pageViews)}
           </span>
-          <span class="text-50 text-sm font-medium" id="twikoo_visitors">
+          <span class="text-black/65 dark:text-white/75 text-sm font-medium" id="twikoo_visitors">
             {i18n(I18nKey.pageViewsLoading)}
           </span>
         </div>
@@ -252,11 +252,11 @@ const useUmamiPageViews = Boolean(
               class="text-xl"
             />
           </div>
-          <span class="text-50 text-sm font-medium mr-1">
+          <span class="text-black/65 dark:text-white/75 text-sm font-medium mr-1">
             {i18n(I18nKey.pageViews)}
           </span>
           <span
-            class="text-50 text-sm font-medium waline-pageview-count"
+            class="text-black/65 dark:text-white/75 text-sm font-medium waline-pageview-count"
             data-path={path}
           >
             {i18n(I18nKey.pageViewsLoading)}
@@ -280,11 +280,11 @@ const useUmamiPageViews = Boolean(
               class="text-xl"
             />
           </div>
-          <span class="text-50 text-sm font-medium mr-1">
+          <span class="text-black/65 dark:text-white/75 text-sm font-medium mr-1">
             {i18n(I18nKey.pageViews)}
           </span>
           <span
-            class="text-50 text-sm font-medium artalk-pv-count"
+            class="text-black/65 dark:text-white/75 text-sm font-medium artalk-pv-count"
             data-path={path}
           >
             {i18n(I18nKey.pageViewsLoading)}

@@ -1,5 +1,6 @@
 ---
 title: 'FreeRTOS heap_4 源码分析'
+image: /assets/images/post-covers/freertos-heap4.svg
 published: 2026-12-18
 foldSections: true
 description: '跟着一次 100 字节的申请读懂 heap_4.c：为什么扣掉 112 字节，free 怎么找回块头，以及一次大小算对、链表却成环的合并实验。'
