@@ -135,3 +135,25 @@ test("statistics panels share a public lookup but not their cancellation", async
 	await assert.rejects(fetchShare(base, "other"));
 	assert.equal(request.mock.callCount(), 2);
 });
+
+test("post widgets share a single request and can recover after an error", async (t) => {
+	const { loadPostMeta } = await import("../src/scripts/post-meta.js");
+	const key = "/api/allPostMeta.json";
+	const request = t.mock.method(
+		globalThis,
+		"fetch",
+		async () => new Response(null, { status: 503 }),
+	);
+	await assert.rejects(Promise.all([loadPostMeta(key), loadPostMeta(key)]));
+	assert.equal(request.mock.callCount(), 1);
+	request.mock.mockImplementation(async () => Response.json({}));
+	await assert.rejects(loadPostMeta(key));
+	request.mock.mockImplementation(async () => Response.json([{ id: "post" }]));
+	const [calendar, search] = await Promise.all([
+		loadPostMeta(key),
+		loadPostMeta(key),
+	]);
+	assert.equal(calendar, search);
+	assert.equal(await loadPostMeta(key), calendar);
+	assert.equal(request.mock.callCount(), 3);
+});

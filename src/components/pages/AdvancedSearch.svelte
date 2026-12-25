@@ -5,6 +5,7 @@ import { onMount } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
 import { loadPagefind } from "@/utils/pagefind";
 import type { SearchResult } from "@/global";
+import { loadPostMeta } from "@/scripts/post-meta.js";
 import { url as formatUrl } from "@/utils/url-utils";
 
 export let title = i18n(I18nKey.search);
@@ -30,8 +31,7 @@ let keyword = "",
 	results: Result[] = [],
 	loading = false,
 	ready = false,
-	timer: NodeJS.Timeout,
-	cache: Post[] | null = null;
+	timer: NodeJS.Timeout;
 
 const esc = (v: string) =>
 	v.replace(
@@ -63,12 +63,8 @@ const date = (v?: number) =>
 				day: "numeric",
 			}).format(new Date(v))
 		: "";
-const posts = async () => {
-	if (cache) return cache;
-	const r = await fetch(formatUrl("/api/allPostMeta.json"));
-	cache = r.ok ? await r.json() : [];
-	return cache as Post[];
-};
+const posts = (): Promise<Post[]> =>
+	loadPostMeta(formatUrl("/api/allPostMeta.json"));
 const local = async (q: string): Promise<Result[]> =>
 	(await posts())
 		.filter((p) =>

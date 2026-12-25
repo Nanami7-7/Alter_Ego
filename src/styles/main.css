@@ -8,6 +8,9 @@
 @import './tags.css';
 @import './gallery.css';
 @import './anime-bangumi.css';
+@import './route-transitions.css';
+@import './mouse.css';
+@import './service-feedback.css';
 
 @plugin '@tailwindcss/typography';
 

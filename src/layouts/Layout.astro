@@ -41,10 +41,8 @@ import { nationalDayTheme } from "@/config/nationalDayTheme";
 import "@/styles/main.css";
 import "@/styles/variables.styl";
 import "@/styles/markdown-extend.styl";
-import "@/styles/mouse.css";
 import "@/styles/site-theme-gate.css";
 import "@/styles/waline-composer.css";
-import "@/styles/service-feedback.css";
 import "@rehype-callouts-theme";
 
 interface Props {
@@ -865,6 +863,7 @@ const canonicalUrl = new URL(
 </style>
 
 <script>
+	import "@/scripts/shared-widgets.js";
 	import "@/scripts/about-readme";
 	import "@/scripts/server-metrics.js";
 

@@ -358,8 +358,7 @@ import { cachedShare, fetchJson, fetchShare, isCounts, isRows, readSample, saveS
 
 	let revision = 0;
 	let retrying = false;
-	let lastReadFailed = false;
-	async function refresh(force = false) {
+	async function refresh(manual = false) {
 		if (document.hidden) return;
 		const current = ++revision;
 		const endAt = Date.now();
@@ -395,7 +394,7 @@ import { cachedShare, fetchJson, fetchShare, isCounts, isRows, readSample, saveS
 			item.elements = [...document.querySelectorAll(item.selector)];
 			item.sample = oldShare && readSample(item.key, item.validate, oldShare.websiteId);
 			if (item.sample) item.render(item.sample.value);
-			else if (force) {
+			else if (manual) {
 				for (const el of item.elements) el.textContent = "…";
 			}
 			for (const element of item.elements) {
@@ -417,14 +416,14 @@ import { cachedShare, fetchJson, fetchShare, isCounts, isRows, readSample, saveS
 			}
 		};
 		for (const item of counters) item.pending = true;
-		if (!force) updateNotes();
+		if (!manual) updateNotes();
 		let shareRequest;
 		await Promise.all(counters.map(async (item) => {
 			try {
-				if (!force && item.sample && endAt - item.sample.timestamp < metricsCacheTtl) return;
+				if (item.sample && endAt - item.sample.timestamp < metricsCacheTtl) return;
 				shareRequest ??= fetchShare(apiBase, shareId);
 				const share = await shareRequest;
-				if (current !== revision) return;
+				if (current !== revision || document.hidden) return;
 				if (oldShare?.websiteId !== share.websiteId) item.sample = null;
 				const sample = await requestOnce(`${item.key}:${share.websiteId}`, async () => {
 					const value = await item.load(share);
@@ -461,14 +460,12 @@ import { cachedShare, fetchJson, fetchShare, isCounts, isRows, readSample, saveS
 			}
 		}));
 		if (current !== revision) return;
-		lastReadFailed = counters.some((item) => item.failed);
 		updateNotes();
 	}
 
 	async function retry() {
 		if (retrying) return;
 		retrying = true;
-		clearTimeout(delayedRefreshTimer);
 		for (const button of document.querySelectorAll('[data-feedback="counters"] button')) {
 			button.disabled = true;
 			button.textContent = "读取中…";
@@ -481,24 +478,17 @@ import { cachedShare, fetchJson, fetchShare, isCounts, isRows, readSample, saveS
 	}
 
 	let scheduled = false;
-	let delayedRefreshTimer;
+	// Recheck freshness on navigation or returning to the page, never on a fixed poll.
 	const scheduleRefresh = () => {
-		if (scheduled) return;
+		if (scheduled || document.hidden) return;
 		scheduled = true;
 		requestAnimationFrame(() => {
 			scheduled = false;
 			refresh();
 		});
-		if (delayedRefreshTimer) window.clearTimeout(delayedRefreshTimer);
-		delayedRefreshTimer = window.setTimeout(() => {
-			if (!lastReadFailed && !retrying && !pendingRequests.size) void refresh(true);
-		}, 4000);
 	};
 
-	document.addEventListener("visibilitychange", () => {
-		if (document.hidden) clearTimeout(delayedRefreshTimer);
-		else scheduleRefresh();
-	});
+	document.addEventListener("visibilitychange", scheduleRefresh);
 	window[namespace] = scheduleRefresh;
 	document.addEventListener("astro:page-load", scheduleRefresh);
 	document.addEventListener("swup:contentReplaced", scheduleRefresh);

@@ -6,6 +6,7 @@ import { onMount } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
 import type { SearchResult } from "@/global";
 import { loadPagefind } from "@/utils/pagefind";
+import { loadPostMeta } from "@/scripts/post-meta.js";
 import { url as formatUrl, getSearchUrl } from "@/utils/url-utils";
 
 type LocalSearchPost = {
@@ -24,7 +25,6 @@ let result: SearchResult[] = [];
 let isSearching = false;
 let initialized = false;
 let debounceTimer: NodeJS.Timeout;
-let localSearchCache: LocalSearchPost[] | null = null;
 
 const escapeHtml = (value: string): string =>
 	value.replace(/[&<>"']/g, (char) => {
@@ -50,18 +50,8 @@ const highlightKeyword = (value: string, keyword: string): string => {
 	);
 };
 
-const loadLocalSearchPosts = async (): Promise<LocalSearchPost[]> => {
-	if (localSearchCache) return localSearchCache;
-
-	const response = await fetch(formatUrl("/api/allPostMeta.json"));
-	if (!response.ok) {
-		localSearchCache = [];
-		return localSearchCache;
-	}
-
-	localSearchCache = await response.json();
-	return localSearchCache;
-};
+const loadLocalSearchPosts = (): Promise<LocalSearchPost[]> =>
+	loadPostMeta(formatUrl("/api/allPostMeta.json"));
 
 const searchLocalPosts = async (keyword: string): Promise<SearchResult[]> => {
 	const normalizedKeyword = keyword.trim().toLowerCase();
