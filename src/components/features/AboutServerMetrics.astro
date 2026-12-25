@@ -43,7 +43,7 @@ const serverStats = [
 	<header class="profile-server-heading">
 		<Icon is:inline name="material-symbols:cloud-outline" aria-hidden="true" />
 		<h2 id="server-title">服务器状态</h2>
-		<span class="server-status" data-server-status data-state={serverStatusEndpoint ? "loading" : "unconfigured"}><span aria-hidden="true"></span><span data-server-status-text>{serverStatusEndpoint ? "连接中" : "未接入"}</span></span>
+		<span class="server-status" data-server-status data-state={serverStatusEndpoint ? "loading" : "unconfigured"}><span aria-hidden="true"></span><span data-server-status-text role="status">{serverStatusEndpoint ? "连接中" : "未接入"}</span></span>
 	</header>
 	<div class="server-stat-list">
 		{serverStats.map((stat) => (
@@ -88,6 +88,7 @@ const serverStats = [
 		box-shadow: 0 0 0 0.2rem rgb(52 199 89 / 14%);
 	}
 
+	.server-status[data-state="empty"],
 	.server-status[data-state="unconfigured"],
 	.server-status[data-state="loading"] {
 		color: var(--content-meta);
@@ -98,15 +99,18 @@ const serverStats = [
 		box-shadow: 0 0 0 0.2rem rgb(242 185 75 / 14%);
 	}
 
+	.server-status[data-state="empty"] > span:first-child,
 	.server-status[data-state="unconfigured"] > span:first-child {
 		background: var(--content-meta);
 		box-shadow: none;
 	}
 
+	.server-status[data-state="stale"],
 	.server-status[data-state="offline"] {
 		color: #c5782e;
 	}
 
+	.server-status[data-state="stale"] > span:first-child,
 	.server-status[data-state="offline"] > span:first-child {
 		background: #e19a45;
 		box-shadow: 0 0 0 0.2rem rgb(225 154 69 / 14%);
@@ -198,7 +202,7 @@ const serverStats = [
 
 	.server-note {
 		margin-top: 0.7rem !important;
-		font-size: 0.62rem !important;
+		font-size: 0.78rem !important;
 		line-height: 1.5 !important;
 	}
 </style>

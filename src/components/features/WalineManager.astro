@@ -1,18 +1,15 @@
 <script>
+	import { feedback } from "@/scripts/service-feedback.js";
 	let runtimePromise: Promise<unknown> | undefined;
 	const loadWalineRuntime = () => {
-		if (!document.querySelector("[data-waline-root]") || runtimePromise) return;
+		const root = document.querySelector<HTMLElement>("[data-waline-root]");
+		if (!root || runtimePromise) return;
+		root.parentElement?.querySelector('[data-feedback="waline-runtime"]')?.remove();
 		runtimePromise = import("@/scripts/waline-manager").catch((error) => {
 			runtimePromise = undefined;
 			console.error("[Waline] Failed to load the comment manager.", error);
-			const root = document.querySelector<HTMLElement>('[data-waline-root][data-friends-application-pending="true"]');
-			if (root && !root.previousElementSibling?.matches("[data-friends-application-error]")) {
-				const status = document.createElement("p");
-				status.dataset.friendsApplicationError = "true";
-				status.setAttribute("role", "status");
-				status.textContent = "评论区加载失败，请检查网络并刷新页面后重试。";
-				root.before(status);
-			}
+			const current = document.querySelector<HTMLElement>("[data-waline-root]");
+			if (current) feedback(current.parentElement, "waline-runtime", "重新加载留言区", loadWalineRuntime)("error", "留言区加载失败，请检查网络。");
 		});
 	};
 

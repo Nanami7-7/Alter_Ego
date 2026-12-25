@@ -94,7 +94,7 @@ const walineServerUrl =
 					<div class="analytics-hero__stamp">
 						<span>DATA SOURCE</span>
 						<strong>{sourceLabel}</strong>
-						<small data-analytics-last-update>公开分享数据 · 自动刷新</small>
+						<small data-analytics-last-update aria-live="polite">公开分享数据 · 自动刷新</small>
 					</div>
 				</div>
 			</div>
@@ -738,7 +738,7 @@ const walineServerUrl =
 	.analytics-status[data-state="local"] { color: var(--analytics-gold); border-color: color-mix(in oklab, var(--analytics-gold) 32%, transparent); background: color-mix(in oklab, var(--analytics-gold) 11%, transparent); }
 	.analytics-status[data-state="loading"] .analytics-status__dot { animation: analytics-pulse 1.2s ease-in-out infinite; }
 
-	.analytics-hero__stamp { text-align: right; }
+	.analytics-hero__stamp { text-align: right; min-width: 0; max-width: 19rem; overflow-wrap: anywhere; }
 	.analytics-hero__stamp span,
 	.analytics-hero__stamp small { display: block; color: var(--analytics-text-faint); font-size: 0.68rem; }
 	.analytics-hero__stamp span { font-family: var(--font-active-sans); letter-spacing: 0.12em; }

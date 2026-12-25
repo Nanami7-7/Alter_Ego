@@ -1,3 +1,5 @@
+import { commentEndpoint, renderCommentPreview } from "./comment-service.js";
+import { feedback, sampleTime } from "./service-feedback.js";
 import { getIconSvg } from "@/constants/icons";
 import { serviceConfig } from "@/config/serviceConfig";
 import { setupCommentSentiments } from "./comment-sentiments";
@@ -50,6 +52,7 @@ import {
 	let initGeneration = 0;
 	let rootObserver: IntersectionObserver | undefined;
 	let observedTarget: HTMLElement | undefined;
+	let readStatusCleanup: (() => void) | undefined;
 	let avatarPreviewCleanup: (() => void) | undefined;
 	let pickerPositionCleanup: (() => void) | undefined;
 	let emojiFallbackCleanup: (() => void) | undefined;
@@ -3627,6 +3630,8 @@ import {
 	};
 
 	const teardownWaline = () => {
+		readStatusCleanup?.();
+		readStatusCleanup = undefined;
 		if (activeRoot) {
 			delete activeRoot.dataset.walineReady;
 			delete activeRoot.dataset.walineLoading;
@@ -3682,6 +3687,61 @@ import {
 		pendingRoot = undefined;
 	};
 
+	const readRetryLabel = "重新读取留言";
+	// Waline draws the same operation container for pagination and errors. Only
+	// its localized refresh action is an error. Never retry a write or remount
+	// the composer to reload the list.
+	const watchCommentReads = (root: HTMLElement, path: string, endpoint: string) => {
+		let timer: number | undefined;
+		let previous = "";
+		let lastRead = "";
+		let slash = false;
+		const note = feedback(root.parentElement, "waline", readRetryLabel, () => {
+			if (root !== activeRoot || previous !== "loading") return;
+			// The pinned client watches the URL prop and normalizes its trailing
+			// slash. Trigger its own abort + GET, even when the first GET hangs.
+			slash = !slash;
+			activeInstance?.update({ path, serverURL: slash ? `${endpoint}/` : endpoint });
+			previous = "";
+			sync();
+		});
+		const sync = () => {
+			const client = root.querySelector("[data-waline]");
+			if (!client) return;
+			const button = client.querySelector<HTMLButtonElement>(":scope > .wl-operation > button");
+			const state = client.querySelector(":scope > .wl-loading") ? "loading"
+				: button?.textContent === readRetryLabel ? "error"
+				: client.querySelector(":scope > .wl-empty") ? "empty" : "ready";
+			if (state === previous) return;
+			previous = state;
+			root.dataset.readState = state;
+			window.clearTimeout(timer);
+			note("");
+			if (state === "loading") {
+				note("loading", "正在读取留言…");
+				timer = window.setTimeout(() => {
+					root.dataset.readState = "timeout";
+					note("error", "读取留言超时。可以继续编辑，重试不会发送留言。");
+				}, 8000);
+			} else if (state === "error" && button) {
+				button.dataset.readRetry = "true";
+				const retained = lastRead && client.querySelector(".wl-cards > *");
+				note("notice", retained ? `读取失败 · 上次更新 ${lastRead}` : "留言读取失败，请检查网络。重试不会发送留言。");
+			} else {
+				lastRead = sampleTime(Date.now());
+			}
+		};
+		const observer = new MutationObserver(sync);
+		observer.observe(root, { childList: true, subtree: true });
+		sync();
+		return () => {
+			observer.disconnect();
+			window.clearTimeout(timer);
+			delete root.dataset.readState;
+			root.parentElement?.querySelector('[data-feedback="waline"]')?.remove();
+		};
+	};
+
 	const initWaline = async (root: HTMLElement) => {
 		hideLocalPageviewCounters();
 		if (!root.isConnected || document.querySelector(rootSelector) !== root)
@@ -3694,11 +3754,14 @@ import {
 
 		const config = getConfig(root);
 		if (!config?.serverURL) return;
-		// Waline requires an absolute URL; resolve the production same-origin path.
-		config.serverURL = new URL(
-			config.serverURL,
-			window.location.origin,
-		).href.replace(/\/$/u, "");
+		const endpoint = commentEndpoint(config.serverURL);
+		if (!endpoint) {
+			renderCommentPreview(root);
+			activeRoot = root;
+			root.dataset.walineReady = "true";
+			return;
+		}
+		config.serverURL = endpoint;
 
 		const generation = ++initGeneration;
 		pendingRoot = root;
@@ -3741,6 +3804,7 @@ import {
 			};
 			const instance = init({
 				...runtimeConfig,
+				locale: { ...config.locale, refresh: readRetryLabel, sofa: "暂时还没有公开留言。", commentUnderReview: "这条留言正在等待审核，尚未公开。" },
 				imageUploader: false,
 				el: root,
 			});
@@ -3752,6 +3816,7 @@ import {
 			activeInstance = instance;
 			activeRoot = root;
 			root.dataset.walineReady = "true";
+			readStatusCleanup = watchCommentReads(root, config.path, endpoint);
 			avatarPreviewCleanup = setupAvatarPreview(root);
 			pickerPositionCleanup = setupPickerPositioning(root);
 			emojiFallbackCleanup = setupEmojiFallback(root, runtimeConfig.emoji);
@@ -3779,9 +3844,11 @@ import {
 			retry.type = "button";
 			retry.className = "btn-regular rounded-lg px-4 mt-3";
 			retry.style.minHeight = "44px";
-			retry.textContent = "重新加载页面";
-			// Browsers may cache a failed module fetch until the document is reloaded.
-			retry.addEventListener("click", () => window.location.reload());
+			retry.textContent = "重新加载留言区";
+			retry.addEventListener("click", () => {
+				retry.disabled = true;
+				void initWaline(root);
+			});
 			notice.append(message, retry);
 			root.append(notice);
 			console.error("[Waline] Failed to load the comment client.", error);
@@ -3865,6 +3932,10 @@ import {
 	const startFriendApplication = (root: HTMLElement) => {
 		applicationCleanup?.();
 		delete root.dataset.friendsApplicationPending;
+		if (!commentEndpoint(getConfig(root)?.serverURL)) {
+			void initWaline(root);
+			return;
+		}
 		root.previousElementSibling?.matches("[data-friends-application-error]") && root.previousElementSibling.remove();
 		const status = document.createElement("p");
 		status.setAttribute("role", "status");

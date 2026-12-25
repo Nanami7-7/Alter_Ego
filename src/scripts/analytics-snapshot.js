@@ -1,12 +1,12 @@
+import { isCounts, isRows, isSeries, panelReader } from "./analytics-data.js";
 import { bindPageLifecycle } from "./page-lifecycle.js";
 	(() => {
 		const runtimeKey = "__rainztAnalyticsSnapshotRuntime";
-		const runtime = window[runtimeKey] || { inFlight: false, initialized: false };
+		const runtime = window[runtimeKey] || { initialized: false };
 		window[runtimeKey] = runtime;
 		const dayMs = 24 * 60 * 60 * 1000;
 		const rangeDays = 30;
 
-		const localHosts = new Set(["localhost", "127.0.0.1", "::1", "0.0.0.0"]);
 		const formatNumber = (value) => new Intl.NumberFormat("zh-CN").format(Math.max(0, Math.round(Number(value) || 0)));
 		const visualDuration = 4500;
 		const snapshotAnimationFrames = new WeakMap();
@@ -42,8 +42,6 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		const getRoots = () => [...document.querySelectorAll("[data-analytics-snapshot]")];
 		const getPeriodRoots = () => [...document.querySelectorAll("[data-analytics-period]")];
 		const readRows = (value) => (Array.isArray(value) ? value : value?.data || []);
-		const isLocalPreview = () => localHosts.has(window.location.hostname.toLowerCase()) || window.location.protocol === "file:";
-
 		const setText = (root, selector, value) => {
 			root.querySelectorAll(selector).forEach((element) => {
 				element.textContent = value;
@@ -102,12 +100,6 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 				}
 			}
 			throw lastError || new Error("public share unavailable");
-		};
-
-		const showStatus = (root, state, text) => {
-			const status = root.querySelector("[data-snapshot-status]");
-			if (status) status.dataset.state = state;
-			setText(root, "[data-snapshot-status-text]", text);
 		};
 
 		const showMessage = (root, message) => {
@@ -365,6 +357,12 @@ const normalizeBreakdown = (rows) => {
 			activeOverlay.setAttribute("aria-hidden", "true");
 			activeOverlay.style.pointerEvents = "none";
 			svg.append(activeOverlay);
+			if (!normalized.length) {
+				const message = document.createElement("p");
+				message.className = "analytics-snapshot__message";
+				message.textContent = kind === "device" ? "暂无设备数据" : "暂无浏览器数据";
+				fragment.append(message);
+			}
 			legend.replaceChildren(fragment);
 		};
 
@@ -384,23 +382,6 @@ const normalizeBreakdown = (rows) => {
 			element.dataset.direction = change >= 0 ? "up" : "down";
 		};
 
-		const renderSnapshot = (root, payload) => {
-			const { currentStats, previousStats, pageviews, devices, browsers } = payload;
-			const currentPageviews = Math.max(0, Number(currentStats?.pageviews) || 0);
-			const currentVisitors = Math.max(0, Number(currentStats?.visitors) || 0);
-			const dailyRows = readRows(pageviews?.pageviews).map((row) => Number(row?.y) || 0);
-			const activeDays = dailyRows.filter((value) => value > 0).length;
-			const peak = Math.max(0, ...dailyRows);
-
-			renderChange(root, "pageviews", currentPageviews, Number(previousStats?.pageviews) || 0);
-			renderChange(root, "visitors", currentVisitors, Number(previousStats?.visitors) || 0);
-			renderBreakdown(root, "device", readRows(devices));
-			renderBreakdown(root, "browser", readRows(browsers));
-			queueSnapshotAnimation(root, { pageviews: currentPageviews, visitors: currentVisitors, activeDays, peak });
-			const localPreview = isLocalPreview();
-			showStatus(root, localPreview ? "local" : "online", localPreview ? "本地预览 · 已更新" : "刚刚更新");
-		};
-
 		const renderPeriodSummary = (root, payload) => {
 			const { currentStats, previousStats, pageviews } = payload;
 			const currentPageviews = Math.max(0, Number(currentStats?.pageviews) || 0);
@@ -412,21 +393,12 @@ const normalizeBreakdown = (rows) => {
 			renderChange(root, "pageviews", currentPageviews, Number(previousStats?.pageviews) || 0);
 			renderChange(root, "visitors", currentVisitors, Number(previousStats?.visitors) || 0);
 			queueSnapshotAnimation(root, { pageviews: currentPageviews, visitors: currentVisitors, activeDays, peak });
-			const localPreview = isLocalPreview();
-			showStatus(root, localPreview ? "local" : "online", localPreview ? "本地预览 · 已更新" : "刚刚更新");
 		};
 
 		const markUnavailable = (root) => {
-			setText(root, '[data-snapshot-stat="pageviews"], [data-snapshot-stat="visitors"], [data-snapshot-stat="activeDays"], [data-snapshot-stat="peak"]', "暂不可用");
-			setText(root, "[data-snapshot-change]", "稍后重试");
-			showMessage(root, "访问分布暂时不可用");
-			showStatus(root, "offline", "暂不可用");
-		};
-
-		const markPeriodUnavailable = (root) => {
-			setText(root, '[data-snapshot-stat="pageviews"], [data-snapshot-stat="visitors"], [data-snapshot-stat="activeDays"], [data-snapshot-stat="peak"]', "暂不可用");
-			setText(root, "[data-snapshot-change]", "稍后重试");
-			showStatus(root, "offline", "暂不可用");
+			setText(root, "[data-snapshot-stat]", "—");
+			setText(root, "[data-snapshot-change]", "统计读取失败");
+			showMessage(root, "访问分布读取失败");
 		};
 
 		let activeRoots = [];
@@ -434,7 +406,6 @@ const normalizeBreakdown = (rows) => {
 		const clearRuntime = () => {
 			requestController?.abort();
 			requestController = undefined;
-			runtime.inFlight = false;
 			for (const root of activeRoots) {
 				cancelAnimationFrame(snapshotAnimationFrames.get(root));
 				snapshotAnimationFrames.delete(root);
@@ -448,26 +419,12 @@ const normalizeBreakdown = (rows) => {
 			snapshotVisibilityObserver = undefined;
 			activeRoots = [];
 		};
-		const setRetry = (root, visible) => {
-			let retry = root.querySelector("[data-snapshot-retry]");
-			if (!retry && visible) {
-				retry = document.createElement("button");
-				retry.type = "button";
-				retry.dataset.snapshotRetry = "true";
-				retry.className = "btn-regular rounded-lg px-4 mt-3";
-				retry.style.minHeight = "44px";
-				retry.textContent = "重新加载统计";
-				retry.addEventListener("click", () => load(true));
-				root.append(retry);
-			}
-			if (retry) retry.hidden = !visible;
-		};
-		const load = async (force = false) => {
+		const load = () => {
 			if (document.hidden) return;
 			const roots = getRoots();
 			const periodRoots = getPeriodRoots();
 			const nextRoots = [...roots, ...periodRoots];
-			if (!force && nextRoots.length === activeRoots.length && nextRoots.every((root, index) => root === activeRoots[index])) return;
+			if (nextRoots.length === activeRoots.length && nextRoots.every((root, i) => root === activeRoots[i])) return;
 			clearRuntime();
 			activeRoots = nextRoots;
 			if (!nextRoots.length) return;
@@ -475,57 +432,47 @@ const normalizeBreakdown = (rows) => {
 			const apiBase = String(configRoot?.dataset.apiBase || "").replace(/\/+$/, "");
 			const shareId = configRoot?.dataset.shareId || "";
 			if (!apiBase || !shareId || configRoot?.dataset.ready !== "true") {
-				roots.forEach(markUnavailable);
-				periodRoots.forEach(markPeriodUnavailable);
+				nextRoots.forEach(markUnavailable);
 				return;
 			}
-			const controller = new AbortController();
-			requestController = controller;
-			const signal = controller.signal;
-			const isCurrent = () => requestController === controller && !signal.aborted && nextRoots.every((root) => root.isConnected);
-			runtime.inFlight = true;
-			nextRoots.forEach((root) => {
-				setRetry(root, false);
-				showStatus(root, "loading", "读取中");
-			});
-			try {
-				const share = await fetchShare(apiBase, shareId, signal);
-				signal.throwIfAborted();
-				const endAt = Date.now();
-				const startAt = endAt - rangeDays * dayMs;
-				const previousEndAt = startAt;
-				const previousStartAt = previousEndAt - rangeDays * dayMs;
-				const headers = {
-					"x-umami-share-token": share.token,
-					"x-umami-share-context": "1",
-				};
-				const buildUrl = (path, start, end, params = {}) => {
-					const url = new URL(`${apiBase}/api/websites/${share.websiteId}/${path}`);
-					url.searchParams.set("startAt", String(start));
-					url.searchParams.set("endAt", String(end));
-					Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, String(value)));
-					return url;
-				};
-				const cacheKey = `rainzt:umami:analytics-snapshot:${share.websiteId}:30`;
-				const cached = force ? null : readCache(cacheKey, 2 * 60 * 1000);
-				const payload = cached || await Promise.all([
-					fetchJson(buildUrl("stats", startAt, endAt), { headers, signal }),
-					fetchJson(buildUrl("stats", previousStartAt, previousEndAt), { headers, signal }),
-					fetchJson(buildUrl("pageviews", startAt, endAt, { unit: "day", timezone: "Asia/Shanghai" }), { headers, signal }),
-					fetchJson(buildUrl("metrics", startAt, endAt, { type: "device", limit: 10 }), { headers, signal }),
-					fetchJson(buildUrl("metrics", startAt, endAt, { type: "browser", limit: 10 }), { headers, signal }),
-				]).then(([currentStats, previousStats, pageviews, devices, browsers]) => ({ currentStats, previousStats, pageviews, devices, browsers }));
-				if (!isCurrent()) return;
-				if (!cached) writeCache(cacheKey, payload);
-				roots.forEach((root) => renderSnapshot(root, payload));
-				periodRoots.forEach((root) => renderPeriodSummary(root, payload));
-			} catch {
-				if (!isCurrent()) return;
-				roots.forEach(markUnavailable);
-				periodRoots.forEach(markPeriodUnavailable);
-				nextRoots.forEach((root) => setRetry(root, true));
-			} finally {
-				if (requestController === controller) runtime.inFlight = false;
+			requestController = new AbortController();
+			const { signal } = requestController;
+			let shareRequest;
+			const request = async (path, params = {}, offset = 0) => {
+				shareRequest ??= fetchShare(apiBase, shareId, signal).catch((error) => {
+					shareRequest = undefined;
+					throw error;
+				});
+				const share = await shareRequest;
+				const endAt = Date.now() - offset * rangeDays * dayMs;
+				const url = new URL(`${apiBase}/api/websites/${share.websiteId}/${path}`);
+				url.search = new URLSearchParams({ startAt: endAt - rangeDays * dayMs, endAt, ...params });
+				return fetchJson(url, { signal, headers: {
+					"x-umami-share-token": share.token, "x-umami-share-context": "1",
+				} });
+			};
+			// A missing browser breakdown must not clear the period totals (or vice versa).
+			for (const root of roots) {
+				panelReader(root, `rainzt:umami:devices:${shareId}:30`, "设备分布",
+					(data) => isRows(data?.devices) && isRows(data?.browsers),
+					async () => {
+						const [devices, browsers] = await Promise.all(["device", "browser"].map((type) => request("metrics", { type, limit: 10 })));
+						return { devices, browsers };
+					}, ({ devices, browsers }) => {
+						renderBreakdown(root, "device", readRows(devices));
+						renderBreakdown(root, "browser", readRows(browsers));
+						queueSnapshotAnimation(root, {});
+					}, () => markUnavailable(root), signal);
+			}
+			for (const root of periodRoots) {
+				panelReader(root, `rainzt:umami:period:${shareId}:30`, "周期统计",
+					(data) => isCounts(data?.currentStats) && isCounts(data?.previousStats) && isSeries(data?.pageviews),
+					async () => {
+						const [currentStats, previousStats, pageviews] = await Promise.all([
+							request("stats"), request("stats", {}, 1), request("pageviews", { unit: "day", timezone: "Asia/Shanghai" }),
+						]);
+						return { currentStats, previousStats, pageviews };
+					}, (data) => renderPeriodSummary(root, data), () => markUnavailable(root), signal);
 			}
 		};
 

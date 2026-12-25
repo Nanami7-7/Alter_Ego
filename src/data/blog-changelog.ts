@@ -25,6 +25,21 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-25",
+		version: "v1.0.42",
+		displayDate: "2026 年 12 月 25 日",
+		kind: "体验修复",
+		title: "读取失败时可以单独重试，保留正在写的留言",
+		summary: "区分暂无内容与服务异常。统计和服务器状态显示旧数据时，注明上次更新时间。",
+		details: [
+			"留言列表读取失败或等待过久时，可以只重新读取列表，不刷新整页，也不会自动发送留言。",
+			"访问趋势、设备分布和服务器状态可分别重试，部分数据暂时不可用时，其他内容仍能阅读。",
+			"本地预览默认展示示例留言，与正式留言板分开。",
+		],
+		tags: ["留言", "统计", "状态"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-25",
 		version: "v1.0.41",
 		displayDate: "2026 年 12 月 25 日",
 		kind: "阅读体验",

@@ -1,4 +1,7 @@
 import { COMMENT_AVATAR_PROVIDERS as commentAvatarProviders, DEFAULT_COMMENT_AVATAR as defaultCommentAvatar } from "@/utils/comment-avatars";
+import { sampleTime } from "./service-feedback.js";
+import { isRows, isSeries, loadSample, panelReader } from "./analytics-data.js";
+import { connectRecentComments } from "./comment-service.js";
 import { bindPageLifecycle } from "./page-lifecycle.js";
 (() => {
 	const runtimeKey = "__rainztAnalyticsPageRuntime";
@@ -85,12 +88,6 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		if (elapsed < 24 * 60 * 60 * 1000) return `${Math.floor(elapsed / (60 * 60 * 1000))} 小时前`;
 		if (elapsed < 7 * 24 * 60 * 60 * 1000) return `${Math.floor(elapsed / (24 * 60 * 60 * 1000))} 天前`;
 		return dateTimeFormatter.format(date);
-	};
-	const getRecentCommentRows = (payload) => {
-		if (Array.isArray(payload)) return payload;
-		if (Array.isArray(payload?.data)) return payload.data;
-		if (Array.isArray(payload?.data?.data)) return payload.data.data;
-		return [];
 	};
 	const isSafeHttpUrl = (value) => {
 		if (typeof value !== "string" || !value.trim()) return false;
@@ -222,24 +219,6 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		throw lastError || new Error("public share unavailable");
 	};
 
-	const getCacheKey = (websiteId, range) => `rainzt:umami:dashboard:${websiteId}:${range}`;
-	const readCache = (key) => {
-		try {
-			const cached = JSON.parse(localStorage.getItem(key) || "null");
-			if (cached?.timestamp && Date.now() - cached.timestamp < 2 * 60 * 1000) return cached.value;
-		} catch {
-			// Private browsing may disable localStorage; the live request still works.
-		}
-		return null;
-	};
-	const writeCache = (key, value) => {
-		try {
-			localStorage.setItem(key, JSON.stringify({ timestamp: Date.now(), value }));
-		} catch {
-			// Ignore unavailable local storage.
-		}
-	};
-
 	const drawChart = (root, pageviewRows, sessionRows, range) => {
 		const chart = root.querySelector("[data-traffic-chart]");
 		const area = root.querySelector("[data-chart-area]");
@@ -344,6 +323,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		if (chartActive) chartActive.textContent = `${activeDays}/${range}`;
 		chart.setAttribute("aria-label", `最近 ${range} 天的浏览量与访客趋势，区间浏览 ${formatNumber(total)}`);
 		root.querySelector("[data-chart-empty]").hidden = total > 0;
+		if (total === 0) showChartMessage(root, "暂无访问趋势", "这段时间还没有访问记录。");
 		chart.classList.toggle("is-empty", total === 0);
 
 		let chartAnimationFrame;
@@ -1242,8 +1222,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		}
 
 		const controller = new AbortController();
-		const load = async () => {
-			try {
+		panelReader(panel, `rainzt:umami:region:${shareId}`, "地域统计", isRows, async () => {
 				const share = await fetchShare(apiBase, shareId, controller.signal);
 				const endAt = Date.now();
 				const startAt = endAt - 30 * 24 * 60 * 60 * 1000;
@@ -1260,12 +1239,9 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 					},
 					signal: controller.signal,
 				});
-				if (!controller.signal.aborted) renderDomesticRegion(panel, payload);
-			} catch (error) {
-				if (error?.name !== "AbortError") showDomesticRegionMessage(panel, "暂时没有可展示的国内地域数据");
-			}
-		};
-		load();
+				return payload;
+		}, (payload) => renderDomesticRegion(panel, payload),
+			() => showDomesticRegionMessage(panel, "地域统计读取失败"), controller.signal);
 		return () => controller.abort();
 	};
 
@@ -1353,13 +1329,13 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		list.dataset.commentsAnimationPhase = "idle";
 	};
 
-	const renderRecentComments = (root, payload) => {
+	const renderRecentComments = (root, rows) => {
 		const list = root.querySelector("[data-comments-list]");
 		const status = root.querySelector("[data-comments-status]");
 		const aiAvatarSrc = "/assets/ai-xiaoai-avatar.png?v=20261028";
 		if (!list) return;
 
-		const comments = getRecentCommentRows(payload)
+		const comments = rows
 			.filter((comment) => comment && typeof comment === "object")
 			.map((comment) => {
 				const record = comment;
@@ -1460,32 +1436,16 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 			return () => {};
 		}
 
-		const controller = new AbortController();
-		const load = async () => {
-			try {
-				const url = new URL(`${serverURL}/api/comment`, window.location.origin);
-				url.searchParams.set("type", "recent");
-				url.searchParams.set("count", "8");
-				url.searchParams.set("lang", "zh-CN");
-				const payload = await fetchJson(url.toString(), {
-					headers: { Accept: "application/json" },
-					signal: controller.signal,
-				});
-				if (Number(payload?.errno) > 0) throw new Error(payload.errmsg || "waline comments unavailable");
-				renderRecentComments(root, payload);
-			} catch (error) {
-				if (error?.name === "AbortError") return;
-				showCommentsMessage(root, "最近评论暂时不可用", "可以稍后重试，或直接打开留言板查看完整讨论。");
-				if (status) status.textContent = "Waline 公共接口暂时没有响应";
-			}
-		};
+		const disconnect = connectRecentComments(panel, 8,
+			(rows) => renderRecentComments(root, rows),
+			(title, detail) => showCommentsMessage(root, title, detail),
+		);
 		const handleAnimationReplay = () => {
 			if (root.querySelector("[data-comments-list]")?.dataset.commentsState === "ready") animateRecentComments(root);
 		};
 		window.addEventListener("rainzt-analytics-animation-replay", handleAnimationReplay);
-		load();
 		return () => {
-			controller.abort();
+			disconnect();
 			window.removeEventListener("rainzt-analytics-animation-replay", handleAnimationReplay);
 			const list = root.querySelector("[data-comments-list]");
 			const frame = list && recentCommentsAnimationFrames.get(list);
@@ -1525,11 +1485,6 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		descriptionElement.textContent = description;
 		item.append(titleElement, descriptionElement);
 		list.replaceChildren(item);
-	};
-
-	const showUnavailableSections = (root, description) => {
-		showChartMessage(root, "趋势暂时不可用", description);
-		showRankingMessage(root, "热门页面暂时不可用", description);
 	};
 
 	const setupPushSnake = (panel) => {
@@ -2226,6 +2181,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		});
 		const controller = new AbortController();
 		let activeValues = [];
+		let activityNote = "";
 		let activityAnimationFrame;
 		const setText = (element, value) => {
 			if (element) element.textContent = value;
@@ -2300,15 +2256,17 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 			setText(statElements.time, maxHour >= 0 && maxValue > 0 ? `${String(maxHour).padStart(2, "0")}:00` : "—");
 			setText(statElements.day, peakDay >= 0 && dayTotals[peakDay] > 0 ? weekdayLabels[peakDay] : "—");
 			setText(statElements.night, totalValue > 0 ? `${Math.round((nightValue / totalValue) * 100)}%` : "—");
+			activityNote = statusText;
 			if (note) note.textContent = statusText;
 			animateActivity();
 		};
 
 		const resetDetail = () => {
-			if (note) note.textContent = "按北京时间聚合近 30 天访问记录 · 鼠标移入查看具体时段";
+			if (note) note.textContent = activityNote;
 		};
 		cells.forEach((cell) => {
 			const showDetail = () => {
+				if (!activeValues.some((value) => value > 0)) return;
 				const value = Number(cell.dataset.activityValue) || 0;
 				const weekday = Number(cell.dataset.weekday);
 				const hour = Number(cell.dataset.hour);
@@ -2320,12 +2278,8 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 			cell.addEventListener("blur", resetDetail);
 		});
 
-		const load = async () => {
-			if (!apiBase || !shareId) {
-				renderActivity([], "尚未配置公开分享数据");
-				return;
-			}
-			try {
+		if (!apiBase || !shareId) renderActivity([], "尚未配置公开分享数据");
+		else panelReader(card, `rainzt:umami:activity:${shareId}`, "活跃时段", isSeries, async () => {
 				const share = await fetchShare(apiBase, shareId, controller.signal);
 				const endAt = Date.now();
 				const startAt = endAt - 30 * 24 * 60 * 60 * 1000;
@@ -2342,18 +2296,15 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 					},
 					signal: controller.signal,
 				}, 7000);
-				const sessions = readRows(payload?.sessions);
-				const pageviews = readRows(payload?.pageviews);
-				renderActivity(sessions.length ? sessions : pageviews, sessions.length ? "按北京时间聚合近 30 天访客记录 · 鼠标移入查看具体时段" : "按北京时间聚合近 30 天访问记录 · 鼠标移入查看具体时段");
-			} catch (error) {
-				if (error?.name === "AbortError") return;
-				renderActivity([], "小时级公开数据暂时不可用 · 可稍后刷新");
-			}
-		};
+				return payload;
+		}, (payload) => {
+			const sessions = readRows(payload.sessions);
+			const rows = sessions.length ? sessions : readRows(payload.pageviews);
+			renderActivity(rows, rows.length ? "按北京时间聚合近 30 天记录 · 移入查看具体时段" : "这段时间暂无访问记录");
+		}, () => renderActivity([], "活跃时段读取失败"), controller.signal);
 
 		const handleAnimationReplay = () => animateActivity();
 		window.addEventListener("rainzt-analytics-animation-replay", handleAnimationReplay);
-		load();
 		return () => {
 			controller.abort();
 			if (activityAnimationFrame) cancelAnimationFrame(activityAnimationFrame);
@@ -2409,160 +2360,96 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		cleanups.push(setupVisitorActivity(root, apiBase, shareId));
 		cleanups.push(setupRecentComments(root));
 
-		const updateRangeButtons = () => rangeButtons.forEach((button) => button.setAttribute("aria-pressed", String(Number(button.dataset.range) === range)));
-		const refresh = async (forceRefresh = false) => {
+		const updateRangeButtons = () => rangeButtons.forEach((button) => {
+			button.setAttribute("aria-pressed", String(Number(button.dataset.range) === range));
+			button.disabled = refreshInFlight;
+		});
+		const updated = root.querySelector("[data-analytics-last-update]");
+		const refresh = async (force = false) => {
 			if (refreshInFlight || disposed) return;
 			refreshInFlight = true;
-			chartCleanup?.(!forceRefresh);
+			updateRangeButtons();
+			chartCleanup?.(!force);
 			chartCleanup = undefined;
 			controller?.abort();
 			controller = new AbortController();
-			const isCurrent = () => !disposed && !controller.signal.aborted && root.isConnected && runtime.activeRoot === root;
+			const { signal } = controller;
+			const current = () => !disposed && !signal.aborted && root.isConnected && runtime.activeRoot === root;
 			root.classList.add("is-loading");
 			setStatus(root, "loading", "读取中");
 			if (refreshButton) refreshButton.disabled = true;
 			const endAt = Date.now();
 			const startAt = endAt - range * 24 * 60 * 60 * 1000;
-			const cacheKey = getCacheKey(shareId, range);
+			let shareRequest;
+			const request = async (path, params) => {
+				shareRequest ??= fetchShare(apiBase, shareId, signal);
+				const share = await shareRequest;
+				const url = new URL(`${apiBase}/api/websites/${share.websiteId}/${path}`);
+				url.search = new URLSearchParams({ startAt, endAt, ...params });
+				return fetchJson(url, { signal, headers: {
+					"x-umami-share-token": share.token, "x-umami-share-context": "1",
+				} });
+			};
+			const sections = [
+				{
+					key: "traffic", label: "趋势", validate: isSeries,
+					load: () => request("pageviews", { unit: "day", timezone: timeZone }),
+					render: (data) => { chartCleanup = drawChart(root, readRows(data.pageviews), readRows(data.sessions), range); },
+					fail: () => {
+						showChartMessage(root, "趋势读取失败", "请点击上方刷新按钮重试。");
+						root.querySelectorAll("[data-chart-total], [data-chart-peak], [data-chart-active]").forEach((el) => { el.textContent = "—"; });
+					},
+				},
+				{
+					key: "ranking", label: "热门页面", validate: isRows,
+					load: () => request("metrics", { type: "path", limit: 20 }),
+					render: (data) => renderRanking(root, readRows(data)),
+					fail: () => showRankingMessage(root, "热门页面读取失败", "请点击趋势右侧的刷新按钮重试。"),
+				},
+				{
+					key: "sources", label: "流量来源", validate: isRows,
+					load: () => request("metrics", { type: "channel", limit: 500 }),
+					render: (data) => renderTrafficSources(root, readRows(data), range),
+					fail: () => renderTrafficSources(root, [], range, "流量来源读取失败"),
+				},
+			];
 			try {
-				const cached = forceRefresh ? null : readCache(cacheKey);
-				let requests;
-				if (cached) {
-					requests = {
-						traffic: Promise.resolve(cached.pageviews),
-						ranking: Promise.resolve(cached.paths),
-					};
-					if (cached.sources !== undefined) requests.sources = Promise.resolve(cached.sources);
-				} else {
-					const share = await fetchShare(apiBase, shareId, controller.signal);
-					const headers = {
-						"x-umami-share-token": share.token,
-						"x-umami-share-context": "1",
-					};
-					const buildUrl = (path, params = {}) => {
-						const url = new URL(`${apiBase}/api/websites/${share.websiteId}/${path}`);
-						url.searchParams.set("startAt", String(startAt));
-						url.searchParams.set("endAt", String(endAt));
-						Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, String(value)));
-						return url;
-					};
-					requests = {
-						traffic: fetchJson(buildUrl("pageviews", { unit: "day", timezone: timeZone }), { headers, signal: controller.signal }),
-						ranking: fetchJson(buildUrl("metrics", { type: "path", limit: 20 }), { headers, signal: controller.signal }),
-						sources: fetchJson(buildUrl("metrics", { type: "channel", limit: 500 }), { headers, signal: controller.signal }),
-					};
-				}
-				if (!requests.sources) {
-					const share = await fetchShare(apiBase, shareId, controller.signal);
-					const headers = {
-						"x-umami-share-token": share.token,
-						"x-umami-share-context": "1",
-					};
-					const url = new URL(`${apiBase}/api/websites/${share.websiteId}/metrics`);
-					url.searchParams.set("startAt", String(startAt));
-					url.searchParams.set("endAt", String(endAt));
-					url.searchParams.set("type", "channel");
-					url.searchParams.set("limit", "500");
-					requests.sources = fetchJson(url, { headers, signal: controller.signal });
-				}
-
-				const sections = [
-					{
-						key: "traffic",
-						request: requests.traffic,
-						render: (payload) => {
-							const pageviews = readRows(payload?.pageviews);
-							const sessions = readRows(payload?.sessions);
-							chartCleanup?.();
-							chartCleanup = drawChart(root, pageviews, sessions, range);
-						},
-						fallback: () => showChartMessage(root, "趋势暂时不可用", "这块公开数据响应较慢，其他统计仍会继续显示。"),
-					},
-					{
-						key: "ranking",
-						request: requests.ranking,
-						render: (payload) => renderRanking(root, readRows(payload)),
-						fallback: () => showRankingMessage(root, "热门页面暂时不可用", "这块公开数据响应较慢，其他统计仍会继续显示。"),
-					},
-					{
-						key: "sources",
-						request: requests.sources,
-						render: (payload) => renderTrafficSources(root, readRows(payload), range),
-						fallback: () => renderTrafficSources(root, [], range, "流量来源暂不可用"),
-					},
-				];
-				const successful = new Set();
-				const failed = new Set();
-				const updateProgress = () => {
-					if (!isCurrent()) return;
-					if (successful.size > 0 && failed.size === 0 && successful.size === sections.length) {
-						setStatus(root, isLocal ? "local" : "online", isLocal ? "本地预览 · 已更新" : "在线");
-						root.querySelector("[data-analytics-last-update]").textContent = `${isLocal ? "本地预览刚刚更新" : "刚刚更新"} · ${range} 天区间`;
-					} else if (successful.size > 0) {
-						setStatus(root, isLocal ? "local" : "online", isLocal ? "本地预览 · 部分更新" : "部分在线");
-						root.querySelector("[data-analytics-last-update]").textContent = `已更新 ${successful.size}/${sections.length} 个模块`;
-					}
-				};
-				const settleSection = async (section) => {
+				const problems = [];
+				const times = [];
+				if (force) replayAnalyticsAnimations();
+				await Promise.all(sections.map(async (section) => {
+					const key = `rainzt:umami:dashboard:${shareId}:${range}:${section.key}`;
 					try {
-						return { status: "fulfilled", payload: await section.request };
-					} catch (error) {
-						return { status: "rejected", error };
+						const sample = await loadSample(key, section.validate, section.load, signal, force);
+						if (!current()) return;
+						section.render(sample.value);
+						if (sample.state === "stale") problems.push(`${section.label}上次更新 ${sampleTime(sample.timestamp)}`);
+						else times.push(sample.timestamp);
+					} catch {
+						if (!current()) return;
+						section.fail();
+						problems.push(`${section.label}读取失败`);
 					}
-				};
-				const applySectionResult = (section, result) => {
-					if (!isCurrent()) return;
-					if (result.status === "fulfilled") {
-						section.render(result.payload);
-						successful.add(section.key);
-					} else {
-						if (result.error?.name === "AbortError") return;
-						failed.add(section.key);
-						section.fallback();
-					}
-					updateProgress();
-				};
-
-				if (forceRefresh) {
-					const results = await Promise.all(sections.map(settleSection));
-					if (isCurrent() && results.some((result) => result.status === "fulfilled" || result.error?.name !== "AbortError")) {
-						replayAnalyticsAnimations();
-						results.forEach((result, index) => applySectionResult(sections[index], result));
-					}
+				}));
+				if (!current()) return;
+				if (problems.length) {
+					setStatus(root, "offline", times.length ? "部分读取失败" : "读取失败");
+					updated.textContent = problems.join(" · ");
 				} else {
-					await Promise.all(sections.map(async (section) => {
-						applySectionResult(section, await settleSection(section));
-					}));
-				}
-
-				if (isCurrent() && !cached && successful.size === sections.length) {
-					writeCache(cacheKey, {
-						pageviews: await requests.traffic,
-						paths: await requests.ranking,
-						sources: await requests.sources,
-					});
-				}
-				if (isCurrent() && successful.size === 0 && failed.size > 0) {
-					setStatus(root, "offline", "暂不可用");
-					root.querySelector("[data-analytics-last-update]").textContent = "公开接口暂时没有响应 · 可稍后重试";
-					renderTrafficSources(root, [], range, "流量来源暂不可用");
-				}
-			} catch (error) {
-				if (isCurrent() && error?.name !== "AbortError") {
-					setStatus(root, "offline", "暂不可用");
-					root.querySelector("[data-analytics-last-update]").textContent = "公开接口暂时没有响应 · 可稍后重试";
-					showUnavailableSections(root, "公开数据接口响应较慢，请稍后刷新重试。");
-					renderTrafficSources(root, [], range, "流量来源暂不可用");
+					setStatus(root, isLocal ? "local" : "online", isLocal ? "本地预览 · 已更新" : "在线");
+					updated.textContent = `更新于 ${sampleTime(Math.min(...times))} · ${range} 天区间`;
 				}
 			} finally {
 				refreshInFlight = false;
 				root.classList.remove("is-loading");
+				updateRangeButtons();
 				if (refreshButton) refreshButton.disabled = false;
 			}
 		};
 
 		for (const button of rangeButtons) {
 			const onClick = () => {
+				if (refreshInFlight) return;
 				range = Number(button.dataset.range) || 30;
 				updateRangeButtons();
 				refresh();

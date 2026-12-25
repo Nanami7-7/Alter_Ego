@@ -38,7 +38,10 @@ const walineServerUrl =
 </section>}
 
 <script>
-	const activePureCommentRequests = new Map<HTMLElement, AbortController>();
+	import { connectRecentComments } from "@/scripts/comment-service.js";
+	import { bindPageLifecycle } from "@/scripts/page-lifecycle.js";
+
+	const activePureCommentRequests = new Map<HTMLElement, () => void>();
 	const commentDateFormatter = new Intl.DateTimeFormat("zh-CN", {
 		year: "numeric",
 		month: "2-digit",
@@ -80,18 +83,6 @@ const walineServerUrl =
 		}
 	};
 
-	const getCommentRows = (payload: unknown) => {
-		if (Array.isArray(payload)) return payload;
-		if (payload && typeof payload === "object") {
-			const data = (payload as { data?: unknown }).data;
-			if (Array.isArray(data)) return data;
-			if (data && typeof data === "object" && Array.isArray((data as { data?: unknown }).data)) {
-				return (data as { data: unknown[] }).data;
-			}
-		}
-		return [];
-	};
-
 	const isSafeHttpUrl = (value: unknown) => {
 		if (typeof value !== "string" || !value.trim()) return false;
 		try {
@@ -116,10 +107,10 @@ const walineServerUrl =
 		if (status) status.textContent = title;
 	};
 
-	const renderComments = (panel: HTMLElement, payload: unknown) => {
+	const renderComments = (panel: HTMLElement, rows: unknown[]) => {
 		const list = panel.querySelector<HTMLUListElement>("[data-pure-comments-list]");
 		if (!list) return;
-		const comments = getCommentRows(payload)
+		const comments = rows
 			.filter((comment): comment is Record<string, unknown> => Boolean(comment) && typeof comment === "object")
 			.map((record) => {
 				const nick = cleanCommentText(record.nick || record.display_name, "访客");
@@ -191,46 +182,18 @@ const walineServerUrl =
 	};
 
 	const initializeRecentComments = () => {
-		for (const [panel, controller] of activePureCommentRequests) {
-			if (!panel.isConnected) {
-				controller.abort();
-				activePureCommentRequests.delete(panel);
-			}
-		}
-
 		document.querySelectorAll<HTMLElement>("[data-pure-recent-comments]").forEach((panel) => {
 			if (activePureCommentRequests.has(panel)) return;
-			const serverURL = String(panel.dataset.commentServer || "").replace(/\/+$/u, "");
-			if (!serverURL) {
-				showCommentsMessage(panel, "评论系统尚未配置", "启用 Waline 后，这里会自动显示最新评论。");
-				return;
-			}
-
-			const controller = new AbortController();
-			activePureCommentRequests.set(panel, controller);
-			const timeout = window.setTimeout(() => controller.abort("timeout"), 8000);
-			const endpoint = new URL(`${serverURL}/api/comment`, window.location.origin);
-			endpoint.searchParams.set("type", "recent");
-			endpoint.searchParams.set("count", "4");
-			endpoint.searchParams.set("lang", "zh-CN");
-
-			fetch(endpoint, { headers: { Accept: "application/json" }, signal: controller.signal })
-				.then(async (response) => {
-					if (!response.ok) throw new Error("Waline comments unavailable");
-					const payload = await response.json();
-					if (Number(payload?.errno) > 0) throw new Error(payload.errmsg || "Waline comments unavailable");
-					renderComments(panel, payload);
-				})
-				.catch(() => {
-					if (controller.signal.aborted && controller.signal.reason !== "timeout") return;
-					showCommentsMessage(panel, "最近评论暂时不可用", "稍后再试，或前往留言板查看完整讨论。");
-				})
-				.finally(() => window.clearTimeout(timeout));
+			activePureCommentRequests.set(panel, connectRecentComments(panel, 4,
+				(rows: unknown[]) => renderComments(panel, rows),
+				(title: string, detail: string) => showCommentsMessage(panel, title, detail),
+			));
 		});
 	};
 
+	bindPageLifecycle(initializeRecentComments, () => {
+		for (const dispose of activePureCommentRequests.values()) dispose();
+		activePureCommentRequests.clear();
+	});
 	initializeRecentComments();
-	for (const eventName of ["astro:page-load", "swup:contentReplaced", "swup:page:view"]) {
-		document.addEventListener(eventName, initializeRecentComments);
-	}
 </script>

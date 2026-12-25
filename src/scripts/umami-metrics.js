@@ -1,3 +1,6 @@
+import { feedback, sampleTime } from "./service-feedback.js";
+import { isCounts, isRows, readSample, saveSample } from "./analytics-data.js";
+
 (() => {
 	const config = document.querySelector('meta[name="site-umami-metrics"]');
 	if (!config?.content) return;
@@ -12,6 +15,15 @@
 	const friendClickPreviewStorageKey = "rainzt:umami:friend-click-preview";
 	const shareCacheTtl = 24 * 60 * 60 * 1000;
 	const metricsCacheTtl = 60 * 1000;
+	const getJson = async (url, options = {}) => {
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), 8000);
+		try {
+			const response = await fetch(url, { ...options, signal: controller.signal, cache: "no-store" });
+			if (!response.ok) throw new Error(`Statistics ${response.status}`);
+			return await response.json();
+		} finally { clearTimeout(timer); }
+	};
 	const pendingRequests = new Map();
 	const requestOnce = (key, factory) => {
 		const pending = pendingRequests.get(key);
@@ -263,122 +275,29 @@
 			const freshCached = readCache(shareCacheKey, shareId, shareCacheTtl);
 			if (freshCached) return freshCached;
 
-			const response = await fetch(`${apiBase}/api/share/${encodeURIComponent(shareId)}`);
-			if (!response.ok) throw new Error(`share ${response.status}`);
-			const result = await response.json();
+			const result = await getJson(`${apiBase}/api/share/${encodeURIComponent(shareId)}`);
 			if (!result?.websiteId || !result?.token) throw new Error("invalid share response");
 			writeCache(shareCacheKey, shareId, result);
 			return result;
 		});
 	}
 
-	async function getMetrics(share, forceRefresh = false) {
-		const cached = forceRefresh
-			? null
-			: readCache(metricsCacheKey, share.websiteId, metricsCacheTtl);
-		if (cached) return cached;
-
-		return requestOnce(`metrics:${share.websiteId}`, async () => {
-			const freshCached = forceRefresh
-				? null
-				: readCache(metricsCacheKey, share.websiteId, metricsCacheTtl);
-			if (freshCached) return freshCached;
-
-			const url = new URL(`${apiBase}/api/websites/${share.websiteId}/metrics`);
-			url.searchParams.set("startAt", "0");
-			url.searchParams.set("endAt", String(Date.now()));
-			url.searchParams.set("type", "path");
-			url.searchParams.set("limit", "1000");
-
-			const response = await fetch(url, {
-				headers: {
-					"x-umami-share-token": share.token,
-					"x-umami-share-context": "1",
-				},
-			});
-			if (!response.ok) throw new Error(`metrics ${response.status}`);
-			const result = await response.json();
-			writeCache(metricsCacheKey, share.websiteId, result);
-			return result;
-		});
+	function query(share, path, params) {
+		const url = new URL(`${apiBase}/api/websites/${share.websiteId}/${path}`);
+		url.search = new URLSearchParams(params);
+		return getJson(url, { headers: {
+			"x-umami-share-token": share.token, "x-umami-share-context": "1",
+		} });
 	}
 
-	async function getStats(share, startAt, endAt, cacheScope, forceRefresh = false) {
-		const cacheKey = `${statsCacheKey}:${cacheScope}`;
-		const cached = forceRefresh
-			? null
-			: readCache(cacheKey, share.websiteId, metricsCacheTtl);
-		if (cached) return cached;
-
-		return requestOnce(`stats:${share.websiteId}:${cacheScope}`, async () => {
-			const freshCached = forceRefresh
-				? null
-				: readCache(cacheKey, share.websiteId, metricsCacheTtl);
-			if (freshCached) return freshCached;
-
-			const url = new URL(`${apiBase}/api/websites/${share.websiteId}/stats`);
-			url.searchParams.set("startAt", String(startAt));
-			url.searchParams.set("endAt", String(endAt));
-
-			const response = await fetch(url, {
-				headers: {
-					"x-umami-share-token": share.token,
-					"x-umami-share-context": "1",
-				},
-			});
-			if (!response.ok) throw new Error(`stats ${response.status}`);
-			const result = await response.json();
-			writeCache(cacheKey, share.websiteId, result);
-			return result;
+	async function getClicks(share, endAt) {
+		const values = (event, propertyName) => query(share, "event-data/values", {
+			startAt: 0, endAt, event, propertyName, limit: 1000,
 		});
-	}
-
-	async function getEventDataValues(share, eventName, propertyName) {
-		const url = new URL(
-			`${apiBase}/api/websites/${share.websiteId}/event-data/values`,
-		);
-		url.searchParams.set("startAt", "0");
-		url.searchParams.set("endAt", String(Date.now()));
-		url.searchParams.set("event", eventName);
-		url.searchParams.set("propertyName", propertyName);
-		url.searchParams.set("limit", "1000");
-
-		const response = await fetch(url, {
-			headers: {
-				"x-umami-share-token": share.token,
-				"x-umami-share-context": "1",
-			},
-		});
-		if (!response.ok) throw new Error(`${eventName} values ${response.status}`);
-		return response.json();
-	}
-
-	async function getFriendClickCounts(share, forceRefresh = false) {
-		const cached = forceRefresh
-			? null
-			: readCache(friendClickCacheKey, share.websiteId, metricsCacheTtl);
-		if (cached) return cached;
-
-		return requestOnce(`friend-clicks:${share.websiteId}`, async () => {
-			const freshCached = forceRefresh
-				? null
-				: readCache(friendClickCacheKey, share.websiteId, metricsCacheTtl);
-			if (freshCached) return freshCached;
-
-			const results = await Promise.allSettled([
-				getEventDataValues(share, friendClickEventName, "site"),
-				getEventDataValues(share, legacyFriendClickEventName, "url"),
-			]);
-			if (results.every((result) => result.status === "rejected")) {
-				throw results[0].reason || new Error("friend click counts unavailable");
-			}
-			const result = {
-				friendClicks: results[0].status === "fulfilled" ? results[0].value : [],
-				legacyOutboundClicks: results[1].status === "fulfilled" ? results[1].value : [],
-			};
-			writeCache(friendClickCacheKey, share.websiteId, result);
-			return result;
-		});
+		const [friendClicks, legacyOutboundClicks] = await Promise.all([
+			values(friendClickEventName, "site"), values(legacyFriendClickEventName, "url"),
+		]);
+		return { friendClicks, legacyOutboundClicks };
 	}
 
 	function getBeijingDayStart(timestamp = Date.now()) {
@@ -492,73 +411,107 @@
 		renderFriendClickBadges();
 	}
 
-	function markUnavailable(selector = "[data-umami-pageviews], [data-umami-stat], [data-friend-clicks-value], [data-friend-site-pageviews]") {
-		document.querySelectorAll(selector).forEach((element) => {
-			// 接口暂时不可用时保留已显示的数据，包括有效的 0。
-			if (element.dataset.umamiLoaded !== "true") element.textContent = "暂不可用";
-		});
+	let revision = 0;
+	let retrying = false;
+	let lastReadFailed = false;
+	async function refresh(force = false) {
+		if (document.hidden) return;
+		const current = ++revision;
+		const endAt = Date.now();
+		const dayStart = getBeijingDayStart(endAt);
+		const counters = [
+			{
+				key: `${statsCacheKey}:all`, label: "累计",
+				selector: '[data-umami-stat="visitors"], [data-umami-stat="pageviews"], [data-friend-site-pageviews]',
+				validate: isCounts, load: (share) => query(share, "stats", { startAt: 0, endAt }),
+				render: (data) => { renderSiteStats(data, null); renderFriendSitePageviews(data); },
+			},
+			{
+				key: `${statsCacheKey}:today:${dayStart}`, label: "今日",
+				selector: '[data-umami-stat="todayVisitors"], [data-umami-stat="todayPageviews"]',
+				validate: isCounts, load: (share) => query(share, "stats", { startAt: dayStart, endAt }),
+				render: (data) => renderSiteStats(null, data),
+			},
+			{
+				key: metricsCacheKey, label: "阅读量", selector: "[data-umami-pageviews]",
+				validate: isRows, load: (share) => query(share, "metrics", { startAt: 0, endAt, type: "path", limit: 1000 }),
+				render: renderPageViews,
+			},
+			{
+				key: friendClickCacheKey, label: "友链点击", selector: "[data-friend-clicks-value]",
+				validate: (data) => [data?.friendClicks, data?.legacyOutboundClicks].every((group) => Array.isArray(group) || Array.isArray(group?.data)),
+				load: (share) => getClicks(share, endAt), render: renderFriendClickCounts,
+			},
+		].filter((item) => document.querySelector(item.selector));
+		if (!counters.length) return;
+		const areas = new Map();
+		const oldShare = readCache(shareCacheKey, shareId, Infinity);
+		for (const item of counters) {
+			item.elements = [...document.querySelectorAll(item.selector)];
+			item.sample = oldShare && readSample(item.key, item.validate, oldShare.websiteId);
+			if (item.sample) item.render(item.sample.value);
+			for (const element of item.elements) {
+				const area = element.closest(".profile-stats, .site-footer__traffic, .pure-footer__stats, .analytics-summary, [data-visitor-activity], .friends-grid") || element.parentElement;
+				if (!areas.has(area)) areas.set(area, new Set());
+				areas.get(area).add(item);
+			}
+		}
+		const updateNotes = () => {
+			for (const [area, items] of areas) {
+				const issues = [...items].filter((item) => item.failed || (item.pending && item.sample && endAt - item.sample.timestamp >= metricsCacheTtl));
+				if (!issues.length && !area.querySelector('[data-feedback="counters"]')) continue;
+				const notice = feedback(area, "counters", "重试统计", retry);
+				const message = issues.map(({ label, sample }) => sample ? `${label}上次更新 ${sampleTime(sample.timestamp)}` : `${label}读取失败`).join(" · ");
+				const stale = issues.some((item) => item.sample);
+				const failed = issues.some((item) => item.failed);
+				notice(failed ? (stale ? "stale" : "error") : issues.length ? "loading" : "", failed && stale ? `更新失败 · ${message}` : message);
+			}
+		};
+		for (const item of counters) item.pending = true;
+		if (!force) updateNotes();
+		let shareRequest;
+		await Promise.all(counters.map(async (item) => {
+			try {
+				if (!force && item.sample && endAt - item.sample.timestamp < metricsCacheTtl) return;
+				shareRequest ??= getShare();
+				const share = await shareRequest;
+				if (current !== revision) return;
+				if (oldShare?.websiteId !== share.websiteId) item.sample = null;
+				const sample = await requestOnce(`${item.key}:${share.websiteId}`, async () => {
+					const value = await item.load(share);
+					if (!item.validate(value)) throw new Error("Invalid counts");
+					return saveSample(item.key, value, share.websiteId);
+				});
+				if (current !== revision) return;
+				item.sample = sample;
+				item.render(sample.value);
+			} catch {
+				if (current !== revision) return;
+				item.failed = true;
+				if (!item.sample) {
+					for (const element of item.elements) {
+						cancelAnimationFrame(numberAnimationFrames.get(element));
+						delete element.dataset.analyticsTarget;
+						delete element.dataset.analyticsPendingCount;
+						element.textContent = "—";
+					}
+				}
+			} finally { item.pending = false; }
+		}));
+		if (current !== revision) return;
+		lastReadFailed = counters.some((item) => item.failed);
+		updateNotes();
 	}
 
-	async function refresh(forceRefresh = false) {
-		const needsViews = Boolean(document.querySelector("[data-umami-pageviews]"));
-		const statElements = [...document.querySelectorAll("[data-umami-stat]")];
-		const needsSitePageviews = Boolean(document.querySelector("[data-friend-site-pageviews]"));
-		const needsStats = statElements.length > 0 || needsSitePageviews;
-		const needsTodayStats = statElements.some((element) =>
-			["todayVisitors", "todayPageviews"].includes(element.getAttribute("data-umami-stat")),
-		);
-		const needsFriendClickCounts = Boolean(document.querySelector("[data-friend-clicks-for]"));
-		if (!needsViews && !needsStats && !needsFriendClickCounts) return;
-
-		// 切换页面时先恢复上次成功的累计值，再按原有缓存时效更新。
-		const cachedShare = readCache(shareCacheKey, shareId, Number.POSITIVE_INFINITY);
-		if (cachedShare && statElements.length > 0) {
-			const dayStart = getBeijingDayStart();
-			renderSiteStats(
-				readCache(`${statsCacheKey}:all`, cachedShare.websiteId, Number.POSITIVE_INFINITY),
-				needsTodayStats
-					? readCache(`${statsCacheKey}:today:${dayStart}`, cachedShare.websiteId, Number.POSITIVE_INFINITY)
-					: null,
-			);
+	async function retry() {
+		if (retrying) return;
+		retrying = true;
+		clearTimeout(delayedRefreshTimer);
+		for (const button of document.querySelectorAll('[data-feedback="counters"] button')) {
+			button.disabled = true;
+			button.textContent = "读取中…";
 		}
-
-		try {
-			const share = await getShare();
-			const now = Date.now();
-			const dayStart = getBeijingDayStart(now);
-			const tasks = await Promise.allSettled([
-				needsViews ? getMetrics(share, forceRefresh) : Promise.resolve(null),
-				needsStats ? getStats(share, 0, now, "all", forceRefresh) : Promise.resolve(null),
-				needsTodayStats
-					? getStats(share, dayStart, now, `today:${dayStart}`, forceRefresh)
-					: Promise.resolve(null),
-				needsFriendClickCounts
-					? getFriendClickCounts(share, forceRefresh)
-					: Promise.resolve(null),
-			]);
-			const metrics = tasks[0].status === "fulfilled" ? tasks[0].value : null;
-			const stats = tasks[1].status === "fulfilled" ? tasks[1].value : null;
-			const todayStats = tasks[2].status === "fulfilled" ? tasks[2].value : null;
-			const friendClickCounts = tasks[3].status === "fulfilled" ? tasks[3].value : null;
-			if (metrics) renderPageViews(metrics);
-			if (statElements.length > 0) {
-				renderSiteStats(stats, todayStats);
-				markUnavailable("[data-umami-stat]");
-			}
-			if (needsSitePageviews) {
-				if (stats) renderFriendSitePageviews(stats);
-				else markUnavailable("[data-friend-site-pageviews]");
-			}
-			if (friendClickCounts) renderFriendClickCounts(friendClickCounts);
-			if (!friendClickCounts && needsFriendClickCounts) {
-				markUnavailable("[data-friend-clicks-value]");
-			}
-			if (!metrics && needsViews) {
-				markUnavailable("[data-umami-pageviews]");
-			}
-		} catch {
-			markUnavailable();
-		}
+		try { await refresh(true); } finally { retrying = false; }
 	}
 
 	if (isLocalAnalytics) {
@@ -575,9 +528,15 @@
 			refresh();
 		});
 		if (delayedRefreshTimer) window.clearTimeout(delayedRefreshTimer);
-		delayedRefreshTimer = window.setTimeout(() => refresh(true), 4000);
+		delayedRefreshTimer = window.setTimeout(() => {
+			if (!lastReadFailed && !retrying && !pendingRequests.size) void refresh(true);
+		}, 4000);
 	};
 
+	document.addEventListener("visibilitychange", () => {
+		if (document.hidden) clearTimeout(delayedRefreshTimer);
+		else scheduleRefresh();
+	});
 	window[namespace] = scheduleRefresh;
 	document.addEventListener("astro:page-load", scheduleRefresh);
 	document.addEventListener("swup:contentReplaced", scheduleRefresh);

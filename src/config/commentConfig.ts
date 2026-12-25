@@ -22,11 +22,8 @@ export const commentConfig: CommentConfig = {
 
 	//waline评论系统配置
 	waline: {
-		// waline 后端服务地址
-		// 本地预览连接已部署的后端；正式站使用同源路径，方便切换域名。
-		serverURL: import.meta.env?.DEV
-			? "http://121.37.223.223/waline"
-			: "/waline",
+		// 仅正式站同源使用；开发和静态预览统一由 comment-service 隔离。
+		serverURL: "/waline",
 		// 设置 Waline 评论系统语言
 		lang: "zh-CN",
 		// 设置 Waline 评论系统表情地址

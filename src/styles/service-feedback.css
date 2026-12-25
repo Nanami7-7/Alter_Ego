@@ -1,0 +1,42 @@
+/* Inline recovery actions are scoped to their own card in either theme. */
+.service-feedback {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem 0.65rem;
+	grid-column: 1 / -1;
+	min-width: 0;
+	margin: 0.5rem auto 0;
+	color: var(--text-color);
+	font-size: 0.8125rem;
+	line-height: 1.55;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+.service-feedback[hidden], .service-retry[hidden] { display: none !important; }
+.service-retry, #waline [data-read-retry] {
+	min-height: 44px;
+	min-width: 44px;
+	padding: 0.4rem 0.85rem;
+	border-radius: 0.65rem;
+	background: var(--btn-regular-bg);
+	color: var(--btn-content);
+	font-size: 0.85rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+.service-retry:hover:not(:disabled) { background: var(--btn-regular-bg-hover, var(--line-divider)); }
+.service-retry:disabled { cursor: progress; }
+.service-retry:focus-visible, #waline [data-read-retry]:focus-visible, .comment-preview select:focus-visible {
+	outline: 2px solid var(--primary);
+	outline-offset: 3px;
+}
+.comment-preview { color: var(--text-color); font-size: 0.94rem; }
+.comment-preview p { margin: 0; padding: 0.85rem 0; border-bottom: 1px solid var(--line-divider); }
+.comment-preview select { min-height: 44px; background: var(--card-bg); color: inherit; padding: 0 0.6rem; border-radius: 0.5rem; }
+.comment-preview label { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 0.6rem; }
+
+.site-footer__traffic:has(.service-feedback:not([hidden])) { flex-wrap: wrap; }
+.site-footer__traffic .service-feedback, .pure-footer__stats .service-feedback { flex-basis: 100%; white-space: normal; }
+.service-feedback[data-state="cached"] { color: var(--content-meta); font-size: 0.76rem; }
