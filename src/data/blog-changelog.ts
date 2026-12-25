@@ -24,9 +24,9 @@ export type BlogChangelogEntry = {
  */
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
-		date: "2026-12-24",
+		date: "2026-12-25",
 		version: "v1.0.41",
-		displayDate: "2026 年 12 月 24 日",
+		displayDate: "2026 年 12 月 25 日",
 		kind: "阅读体验",
 		title: "长文按章节加载，改善首页和手机阅读",
 		summary: "RK3588 学习笔记先显示目录，展开时再载入正文。导航按剩余空间收起，避免挡住搜索。",
