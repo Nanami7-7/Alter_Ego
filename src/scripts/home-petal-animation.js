@@ -119,6 +119,8 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 	}
 
 	async function prepareMedia(downloadSignal) {
+		// CSS and the room compositor reuse this same static frame only after opt-in.
+		layer.dataset.mediaRequested = "";
 		configureMainRenderer();
 		const mainSource = lightweight ? floralVideoSources.lightweight
 			: mainRenderer ? floralVideoSources.color : floralVideoSources.original;
@@ -815,6 +817,7 @@ export function playPetalAnimation(video, { signal, onComplete }) {
 			busy = false;
 			for (const key of [
 				"bufferPercent",
+				"mediaRequested",
 				"playing",
 				"reveal",
 				"opener",

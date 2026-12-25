@@ -10,6 +10,7 @@ import {
 	getImageQuality,
 	shouldAddNoReferrer,
 } from "@/utils/image-utils";
+import { postCoverProps } from "@/utils/image-preview-utils";
 import { getLqipProps } from "@/utils/lqip-utils";
 import { url } from "@/utils/url-utils";
 
@@ -54,6 +55,7 @@ const isLocal = !(
 	src.startsWith("data:")
 );
 const isPublic = src.startsWith("/");
+const publicCover = isPublic ? postCoverProps(url(src), preview) : undefined;
 
 // 动态导入本地图片
 let img: ImageMetadata | null = null;
@@ -225,7 +227,9 @@ const remoteReferrerPolicy =
 	<!-- 远程图片 -->
 	{!isLocal && (
 		<img
-			src={isPublic ? url(src) : src}
+			{...(publicCover ?? { src: isPublic ? url(src) : src })}
+			data-src={publicCover && !preview ? url(src) : undefined}
+			data-cover-original={publicCover ? url(src) : undefined}
 			alt={alt || ""}
 			class={imageClass}
 			style={imageStyle}
@@ -338,6 +342,16 @@ const remoteReferrerPolicy =
 			// 统一的错误处理：尝试下一个API或显示回退
 			const onError = () => {
 				if (img.dataset.remote !== 'true') return;
+				if (img.dataset.coverOriginal) {
+					const original = img.dataset.coverOriginal;
+					delete img.dataset.coverOriginal;
+					img.addEventListener('load', hideLoading, { once: true });
+					img.addEventListener('error', onError, { once: true });
+					img.src = original;
+					img.removeAttribute('srcset');
+					img.removeAttribute('sizes');
+					return;
+				}
 
 				if (currentApiIndex < apiUrls.length) {
 					// 先绑定好事件，再更换src
@@ -365,4 +379,5 @@ const remoteReferrerPolicy =
 
 	initCoverImages();
 	document.addEventListener('astro:page-load', initCoverImages);
+	document.addEventListener('swup:contentReplaced', initCoverImages);
 </script>

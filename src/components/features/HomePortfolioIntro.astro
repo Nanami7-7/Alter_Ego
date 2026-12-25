@@ -339,10 +339,11 @@ const initialStyle = initialHome
 		content: "";
 		position: absolute;
 		inset: 0;
-		background: #103839 url("/assets/images/home-truncated/floral-gate.webp") center / cover no-repeat;
+		background: #103839 var(--floral-gate, none) center / cover no-repeat;
 	}
-	@media (max-width: 767px) {
-		.home-portfolio-intro__petals::before { background-image: url("/assets/images/home-truncated/floral-gate-mobile.webp"); }
+	/* Keep the gate out of both the initial paint and the direct-entry path. */
+	.home-portfolio-intro__petals[data-media-requested] {
+		--floral-gate: url("/assets/images/home-truncated/floral-gate.webp");
 	}
 	.home-portfolio-intro__petals[data-opener-phase]:not([data-opener-phase="main"])::before {
 		background: radial-gradient(ellipse at 50% 60%, #789d72, #193e3a 70%);
@@ -385,8 +386,9 @@ const initialStyle = initialHome
 	}
 	.floral-sound-choice::before {
 		content: ""; position: fixed; inset: -12px; z-index: -2;
-		background: url("/assets/images/home-truncated/floral-gate.webp") center / cover no-repeat;
-		filter: blur(6px);
+		background:
+			radial-gradient(ellipse at 48% 9%, #f2d79a66, transparent 55%),
+			radial-gradient(ellipse at 60% 54%, #d1d88b, #759967 35%, #305c48 60%, #0b3336 93%);
 	}
 	.floral-sound-choice::after { content: ""; position: fixed; inset: 0; z-index: -1; background: #102c2461; }
 	.floral-sound-card {
@@ -448,7 +450,7 @@ const initialStyle = initialHome
 	.home-portfolio-intro__petals button:disabled, .floral-controls input:disabled { opacity: .45; cursor: default; }
 	.floral-bridge {
 		position: absolute; inset: 0; transform-origin: 0 0; pointer-events: none;
-		background: #103839 url("/assets/images/home-truncated/floral-gate.webp") center / cover no-repeat;
+		background: #103839 var(--floral-gate, none) center / cover no-repeat;
 		will-change: transform, opacity;
 	}
 	.floral-opener {
@@ -465,7 +467,7 @@ const initialStyle = initialHome
 	}
 	.floral-opener[data-composition="character"] {
 		inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none;
-		background: #103839 url("/assets/images/home-truncated/floral-gate.webp") center / cover no-repeat;
+		background: #103839 var(--floral-gate, none) center / cover no-repeat;
 	}
 	.home-portfolio-intro__petals .floral-opener[data-composition="character"] video {
 		visibility: hidden;

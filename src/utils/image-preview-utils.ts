@@ -46,3 +46,28 @@ export function getImagePreview(src: string, targetWidth = 1280): {
 		revision: entry.revision,
 	};
 }
+
+// Both themes are present in the HTML. Match their candidate sizes so the
+// preload scanner and the visible cover never compete for different variants.
+export function postCoverProps(src: string, card: boolean): {
+	src: string;
+	srcset?: string;
+	sizes?: string;
+	width?: number;
+	height?: number;
+} | undefined {
+	if (!src.includes("/assets/images/post-covers/")) return;
+	const image = getImagePreview(src, card ? 400 : 800);
+	if (!image.revision) return;
+	return {
+		src: image.src,
+		srcset: image.srcset,
+		sizes: image.srcset
+			? card
+				? "(max-width: 767px) calc(100vw - 16px), (max-width: 1023px) 65vw, (max-width: 1480px) 400px, 520px"
+				: "(max-width: 767px) calc(100vw - 32px), (max-width: 1535px) 800px, 960px"
+			: undefined,
+		width: image.width,
+		height: image.height,
+	};
+}

@@ -17,7 +17,7 @@ const postUrl = getPostUrlBySlug(entry.id);
 ---
 
 <li class="pure-post-preview">
-	{cover && <ImageWrapper src={cover} alt="" basePath={getFileDirFromPath(entry.filePath || "")} class="pure-post-preview__cover" plainImage />}
+	{cover && <ImageWrapper postCover="card" src={cover} alt="" basePath={getFileDirFromPath(entry.filePath || "")} class="pure-post-preview__cover" plainImage />}
 	<a class="pure-post-preview__main" href={postUrl}>
 		<time datetime={entry.data.published.toISOString()}>{formatDateToYYYYMMDD(entry.data.published)}</time>
 		<div class="pure-post-preview__heading"><h2>{entry.data.pinned && <span class="pure-post-preview__pin">置顶</span>}{entry.data.title}</h2><span aria-hidden="true">→</span></div>

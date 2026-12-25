@@ -28,14 +28,14 @@ async function galleryFiles(directory: string): Promise<string[]> {
 	return groups.flat();
 }
 
-async function generate(file: string, widths: number[]) {
+async function generate(file: string, widths: number[], cover = false) {
 	const input = await fs.readFile(file);
 	const metadata = await sharp(input).metadata();
 	if (!metadata.width || !metadata.height || (metadata.pages || 1) > 1) return;
 	const rotated = metadata.orientation && metadata.orientation >= 5;
 	const width = rotated ? metadata.height : metadata.width;
 	const height = rotated ? metadata.width : metadata.height;
-	const hash = createHash("sha256").update(pipelineVersion).update(input).digest("hex").slice(0, 16);
+	const hash = createHash("sha256").update(cover ? "post-cover-webp-82-v1" : pipelineVersion).update(input).digest("hex").slice(0, 16);
 	const previews: Preview[] = [];
 	for (const size of [...new Set(widths.map((size) => Math.min(size, width)))]) {
 		const filename = `${hash}-${size}.webp`;
@@ -43,7 +43,12 @@ async function generate(file: string, widths: number[]) {
 		try {
 			await fs.access(output);
 		} catch {
-			await sharp(input).rotate().resize({ width: size, withoutEnlargement: true }).webp({ quality: 82, effort: 5 }).toFile(output);
+			if (cover && size === width && metadata.format === "webp" && !rotated) {
+				// Preserve the original pixels at the largest breakpoint.
+				await fs.writeFile(output, input);
+			} else {
+				await sharp(input).rotate().resize({ width: size, withoutEnlargement: true }).webp({ quality: 82, effort: 5 }).toFile(output);
+			}
 		}
 		previews.push({ src: `/assets/previews/${filename}`, width: size, height: Math.round(height * size / width) });
 	}
@@ -54,7 +59,11 @@ async function main() {
 	assertPrivateGalleryOutsidePublic(publicDir);
 	await fs.mkdir(outputDir, { recursive: true });
 	sharp.concurrency(2);
-	const jobs = (await galleryFiles(path.join(publicDir, "gallery"))).sort().map((file) => ({ file, widths: [480, 1280] }));
+	const jobs: { file: string; widths: number[]; cover?: boolean }[] = (await galleryFiles(path.join(publicDir, "gallery"))).sort().map((file) => ({ file, widths: [480, 1280] }));
+	// Only raster covers go through this path. Vector art and gallery originals stay untouched.
+	for (const file of (await galleryFiles(path.join(publicDir, "assets/images/post-covers"))).sort()) {
+		jobs.push({ file, widths: [400, 800, 1200, 1600], cover: true });
+	}
 	for (const [file, widths] of [
 		["assets/chengshan-avatar.png", [192]],
 		["assets/images/profile-covers/profile-cover-01.webp", [640]],
@@ -68,7 +77,7 @@ async function main() {
 	await Promise.all([0, 1].map(async () => {
 		while (next < jobs.length) {
 			const job = jobs[next++];
-			await generate(job.file, job.widths);
+			await generate(job.file, job.widths, job.cover);
 		}
 	}));
 	const mobilePreviews: Record<string, string> = {};
