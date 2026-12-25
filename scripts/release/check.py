@@ -1,5 +1,6 @@
 """Read-only release gates. Reports stay outside dist and never include secret values."""
 import argparse
+import gzip
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -179,6 +180,27 @@ def valid_comments(data):
     return isinstance(data, dict) and isinstance(data.get('data'), list) and type(data.get('count')) is int and data['count'] >= 0
 
 
+def check_feed(origin, entry, match_build):
+    """Check the negotiated representation against the uncompressed build, with a read limit."""
+    request = Request(origin + '/rss.xml', headers={'Accept-Encoding': 'gzip'})
+    result = {'path': '/rss.xml', 'ok': False}
+    try:
+        with urlopen(request, timeout=60) as response:
+            headers = response.headers
+            vary = {v.strip().lower() for line in headers.get_all('Vary', []) for v in line.split(',')}
+            compressed = headers.get('Content-Encoding', '').lower() == 'gzip'
+            result.update(status=response.status, gzip=compressed, varies='accept-encoding' in vary)
+            if response.status != 200 or not compressed or not result['varies']:
+                return result
+            with gzip.GzipFile(fileobj=response) as stream:
+                body = stream.read(entry['bytes'] + 1)
+            matches = len(body) == entry['bytes'] and hashlib.sha256(body).hexdigest() == entry['sha256']
+            result.update(matchesLocalBuild=matches, ok=matches if match_build else b'<rss' in body[:1024])
+    except Exception as error:
+        result['error'] = type(error).__name__
+    return result
+
+
 def remote(base, manifest, match_build=False):
     """Bounded GETs only. No comments, login, emails, SSH mutations or full video downloads."""
     parsed = urlsplit(base)
@@ -197,6 +219,8 @@ def remote(base, manifest, match_build=False):
         except Exception as error:
             checks.append({'path': route, 'ok': False, 'error': type(error).__name__})
     for file in manifest['files']:
+        if file['path'] == 'rss.xml':
+            checks.append(check_feed(opener, file, match_build))
         if 'floral-playback-4k' not in file['path'] or not file['path'].endswith('.webm'):
             continue
         try:

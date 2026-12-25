@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import tempfile
+import gzip
 import hashlib
 import json
 import threading
@@ -57,10 +58,18 @@ class ReleaseCheckTests(unittest.TestCase):
 
     def test_remote_smoke_and_strict_build_are_distinct(self):
         body = b'<title>Alter Ego</title>'
+        feed = b'<rss><channel><item><guid>abc</guid></item></channel></rss>'
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *args):
                 pass
             def do_GET(self):
+                if self.path == '/rss.xml' and self.headers.get('Accept-Encoding') == 'gzip':
+                    self.send_response(200)
+                    self.send_header('Content-Encoding', 'gzip')
+                    self.send_header('Vary', 'Origin, Accept-Encoding')
+                    self.end_headers()
+                    self.wfile.write(gzip.compress(feed))
+                    return
                 if self.path in check.ROUTES:
                     data, kind, status = body, 'text/html', 200
                 elif self.path.startswith('/api/server-status'):
@@ -79,7 +88,11 @@ class ReleaseCheckTests(unittest.TestCase):
         try:
             origin = f'http://127.0.0.1:{server.server_port}'
             manifest = {'files': [{'path': route.lstrip('/') + 'index.html', 'sha256': hashlib.sha256(body).hexdigest()} for route in check.ROUTES]}
+            entry = {'path': 'rss.xml', 'bytes': len(feed), 'sha256': hashlib.sha256(feed).hexdigest()}
+            manifest['files'].append(entry)
             self.assertTrue(all(c['ok'] for c in check.remote(origin, manifest, True)))
+            self.assertFalse(check.check_feed(origin, {**entry, 'sha256': 'wrong'}, True)['ok'])
+            self.assertFalse(check.check_feed(origin, {**entry, 'bytes': 10}, True)['ok'])
             manifest['files'][0]['sha256'] = 'wrong'
             self.assertTrue(all(c['ok'] for c in check.remote(origin, manifest, False)))
             self.assertFalse(all(c['ok'] for c in check.remote(origin, manifest, True)))

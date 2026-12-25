@@ -25,6 +25,22 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-25",
+		version: "v1.0.43",
+		displayDate: "2026 年 12 月 25 日",
+		kind: "加载优化",
+		title: "按屏幕加载文章封面，跳过开场更省流量",
+		summary: "手机和电脑按需选取封面尺寸，切页时复用播放器、日历和统计数据，全文订阅支持压缩传输。",
+		details: [
+			"首页和文章页按屏幕宽度与像素密度选择封面，文章放大查看仍可读原图。",
+			"选择播放后才加载开场背景与视频，关闭开场或直接进入时不下载这些素材。默认 4K 播放不变。",
+			"日历、推荐与本地搜索共享文章列表，首页统计在缓存有效时不重复读取。",
+			"订阅仍是全文，文章链接和订阅标识保持不变。",
+		],
+		tags: ["文章封面", "开场动画", "性能", "RSS"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-25",
 		version: "v1.0.42",
 		displayDate: "2026 年 12 月 25 日",
 		kind: "体验修复",
