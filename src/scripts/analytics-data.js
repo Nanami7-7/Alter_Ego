@@ -65,6 +65,75 @@ export async function loadSample(
 	}
 }
 
+export const fetchJson = async (url, options = {}, timeoutMs = 8000) => {
+	const timeoutController = new AbortController();
+	let didTimeout = false;
+	const timeoutId = setTimeout(() => {
+		didTimeout = true;
+		timeoutController.abort();
+	}, timeoutMs);
+	const sourceSignal = options.signal;
+	const abortFromSource = () => timeoutController.abort();
+	if (sourceSignal?.aborted) timeoutController.abort();
+	else sourceSignal?.addEventListener("abort", abortFromSource, { once: true });
+
+	try {
+		const response = await fetch(url, {
+			cache: "no-store",
+			...options,
+			signal: timeoutController.signal,
+		});
+		if (!response.ok)
+			throw Object.assign(new Error(`Statistics ${response.status}`), {
+				status: response.status,
+			});
+		return await response.json();
+	} catch (error) {
+		if (didTimeout) {
+			const timeoutError = new Error(`request timeout after ${timeoutMs}ms`);
+			timeoutError.name = "TimeoutError";
+			throw timeoutError;
+		}
+		throw error;
+	} finally {
+		clearTimeout(timeoutId);
+		sourceSignal?.removeEventListener("abort", abortFromSource);
+	}
+};
+
+// All panels use one public share lookup. Leaving one panel must not abort
+// the lookup for others; each consumer checks its own signal before reading.
+const shareRequests = new Map();
+const validShare = (data) => Boolean(data?.websiteId && data?.token);
+const shareKey = (base) => `rainzt:umami:share:${base}`;
+export const cachedShare = (base, id) =>
+	readSample(shareKey(base), validShare, id)?.value;
+export async function fetchShare(base, id, signal) {
+	signal?.throwIfAborted();
+	const cached = cachedShare(base, id);
+	if (cached) return cached;
+	const encoded = encodeURIComponent(id);
+	const url = `${base}/api/share/${encoded}`;
+	if (!shareRequests.has(url)) {
+		const pending = fetchJson(url, {}, 6000)
+			.catch((error) => {
+				if (error.status !== 404) throw error;
+				return fetchJson(`${base}/api/share/id/${encoded}`, {}, 6000);
+			})
+			.then((share) => {
+				if (!validShare(share))
+					throw new Error("Invalid public statistics configuration");
+				saveSample(shareKey(base), share, id);
+				return share;
+			})
+			.finally(() => shareRequests.delete(url));
+		shareRequests.set(url, pending);
+	}
+	const share = await shareRequests.get(url);
+	signal?.throwIfAborted();
+	return share;
+}
+
 // Region, activity and chart requests fail independently. A mounted panel can
 // only have one read in flight and never updates after navigation.
 export const panelReader = (

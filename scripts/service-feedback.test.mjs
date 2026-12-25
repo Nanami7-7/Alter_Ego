@@ -114,3 +114,24 @@ test("isolate sites, expire old or future samples and ignore cancelled reads", a
 	);
 	assert.equal(readSample("away", isRows), null);
 });
+
+test("statistics panels share a public lookup but not their cancellation", async (t) => {
+	const { fetchShare } = await import("../src/scripts/analytics-data.js");
+	const controller = new AbortController();
+	const request = t.mock.method(globalThis, "fetch", async () =>
+		Response.json({ websiteId: "test", token: "example" }),
+	);
+	const base = "https://stats.example";
+	const aborted = fetchShare(base, "sample", controller.signal);
+	const remaining = [fetchShare(base, "sample"), fetchShare(base, "sample")];
+	controller.abort();
+	await assert.rejects(aborted);
+	await Promise.all(remaining);
+	assert.equal((await fetchShare(base, "sample")).websiteId, "test");
+	assert.equal(request.mock.callCount(), 1);
+	request.mock.mockImplementation(
+		async () => new Response(null, { status: 503 }),
+	);
+	await assert.rejects(fetchShare(base, "other"));
+	assert.equal(request.mock.callCount(), 2);
+});

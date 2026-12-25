@@ -1,29 +1,18 @@
 import { feedback, sampleTime } from "./service-feedback.js";
-import { isCounts, isRows, readSample, saveSample } from "./analytics-data.js";
+import { cachedShare, fetchJson, fetchShare, isCounts, isRows, readSample, saveSample } from "./analytics-data.js";
 
 (() => {
 	const config = document.querySelector('meta[name="site-umami-metrics"]');
 	if (!config?.content) return;
 	const { shareId, shareApiBase, historicalVisitors, historicalPageviews, localPreview } = JSON.parse(config.content);
 	const namespace = "__rainztUmamiMetrics";
-	const shareCacheKey = "rainzt:umami:share";
 	const metricsCacheKey = "rainzt:umami:metrics";
 	const statsCacheKey = "rainzt:umami:stats";
 	const friendClickCacheKey = "rainzt:umami:friend-clicks:v2";
 	const friendClickEventName = "friend-link-click";
 	const legacyFriendClickEventName = "outbound-link-click";
 	const friendClickPreviewStorageKey = "rainzt:umami:friend-click-preview";
-	const shareCacheTtl = 24 * 60 * 60 * 1000;
 	const metricsCacheTtl = 60 * 1000;
-	const getJson = async (url, options = {}) => {
-		const controller = new AbortController();
-		const timer = setTimeout(() => controller.abort(), 8000);
-		try {
-			const response = await fetch(url, { ...options, signal: controller.signal, cache: "no-store" });
-			if (!response.ok) throw new Error(`Statistics ${response.status}`);
-			return await response.json();
-		} finally { clearTimeout(timer); }
-	};
 	const pendingRequests = new Map();
 	const requestOnce = (key, factory) => {
 		const pending = pendingRequests.get(key);
@@ -96,35 +85,6 @@ import { isCounts, isRows, readSample, saveSample } from "./analytics-data.js";
 	}
 
 	if (!shareId || !apiBase) return;
-
-	function readCache(key, tag, ttl) {
-		try {
-			const raw = localStorage.getItem(key);
-			if (!raw) return null;
-			const cached = JSON.parse(raw);
-			if (
-				cached?.tag === tag &&
-				typeof cached.timestamp === "number" &&
-				Date.now() - cached.timestamp < ttl
-			) {
-				return cached.value;
-			}
-		} catch {
-			// 本地缓存不可用时直接请求 Umami，不影响页面阅读。
-		}
-		return null;
-	}
-
-	function writeCache(key, tag, value) {
-		try {
-			localStorage.setItem(
-				key,
-				JSON.stringify({ tag, timestamp: Date.now(), value }),
-			);
-		} catch {
-			// Safari 无痕等场景可能禁用本地缓存，无需额外提示。
-		}
-	}
 
 	function normalizePath(value) {
 		const path = String(value || "").split(/[?#]/, 1)[0].replace(/\/+$/, "");
@@ -267,25 +227,10 @@ import { isCounts, isRows, readSample, saveSample } from "./analytics-data.js";
 		numberAnimationFrames.set(element, frame);
 	}
 
-	async function getShare() {
-		const cached = readCache(shareCacheKey, shareId, shareCacheTtl);
-		if (cached) return cached;
-
-		return requestOnce(`share:${shareId}`, async () => {
-			const freshCached = readCache(shareCacheKey, shareId, shareCacheTtl);
-			if (freshCached) return freshCached;
-
-			const result = await getJson(`${apiBase}/api/share/${encodeURIComponent(shareId)}`);
-			if (!result?.websiteId || !result?.token) throw new Error("invalid share response");
-			writeCache(shareCacheKey, shareId, result);
-			return result;
-		});
-	}
-
 	function query(share, path, params) {
 		const url = new URL(`${apiBase}/api/websites/${share.websiteId}/${path}`);
 		url.search = new URLSearchParams(params);
-		return getJson(url, { headers: {
+		return fetchJson(url, { headers: {
 			"x-umami-share-token": share.token, "x-umami-share-context": "1",
 		} });
 	}
@@ -387,7 +332,7 @@ import { isCounts, isRows, readSample, saveSample } from "./analytics-data.js";
 	const replaySummaryAnimations = () => {
 		document.querySelectorAll(".analytics-summary [data-umami-stat]").forEach((element) => {
 			const target = Number(element.dataset.analyticsTarget);
-			if (!Number.isFinite(target)) return;
+			if (!Number.isFinite(target) || element.dataset.stale === "true") return;
 			element.dataset.analyticsCount = "0";
 			element.textContent = formatNumber(0);
 			renderStatValue(element, target);
@@ -445,11 +390,14 @@ import { isCounts, isRows, readSample, saveSample } from "./analytics-data.js";
 		].filter((item) => document.querySelector(item.selector));
 		if (!counters.length) return;
 		const areas = new Map();
-		const oldShare = readCache(shareCacheKey, shareId, Infinity);
+		const oldShare = cachedShare(apiBase, shareId);
 		for (const item of counters) {
 			item.elements = [...document.querySelectorAll(item.selector)];
 			item.sample = oldShare && readSample(item.key, item.validate, oldShare.websiteId);
 			if (item.sample) item.render(item.sample.value);
+			else if (force) {
+				for (const el of item.elements) el.textContent = "…";
+			}
 			for (const element of item.elements) {
 				const area = element.closest(".profile-stats, .site-footer__traffic, .pure-footer__stats, .analytics-summary, [data-visitor-activity], .friends-grid") || element.parentElement;
 				if (!areas.has(area)) areas.set(area, new Set());
@@ -461,7 +409,8 @@ import { isCounts, isRows, readSample, saveSample } from "./analytics-data.js";
 				const issues = [...items].filter((item) => item.failed || (item.pending && item.sample && endAt - item.sample.timestamp >= metricsCacheTtl));
 				if (!issues.length && !area.querySelector('[data-feedback="counters"]')) continue;
 				const notice = feedback(area, "counters", "重试统计", retry);
-				const message = issues.map(({ label, sample }) => sample ? `${label}上次更新 ${sampleTime(sample.timestamp)}` : `${label}读取失败`).join(" · ");
+				const sameTime = issues.length > 1 && issues[0].sample && issues.every((item) => item.sample && sampleTime(item.sample.timestamp) === sampleTime(issues[0].sample.timestamp));
+				const message = sameTime ? `上次更新 ${sampleTime(issues[0].sample.timestamp)}` : issues.map(({ label, sample }) => sample ? `${label}上次更新 ${sampleTime(sample.timestamp)}` : `${label}读取失败`).join(" · ");
 				const stale = issues.some((item) => item.sample);
 				const failed = issues.some((item) => item.failed);
 				notice(failed ? (stale ? "stale" : "error") : issues.length ? "loading" : "", failed && stale ? `更新失败 · ${message}` : message);
@@ -473,7 +422,7 @@ import { isCounts, isRows, readSample, saveSample } from "./analytics-data.js";
 		await Promise.all(counters.map(async (item) => {
 			try {
 				if (!force && item.sample && endAt - item.sample.timestamp < metricsCacheTtl) return;
-				shareRequest ??= getShare();
+				shareRequest ??= fetchShare(apiBase, shareId);
 				const share = await shareRequest;
 				if (current !== revision) return;
 				if (oldShare?.websiteId !== share.websiteId) item.sample = null;
@@ -496,7 +445,20 @@ import { isCounts, isRows, readSample, saveSample } from "./analytics-data.js";
 						element.textContent = "—";
 					}
 				}
-			} finally { item.pending = false; }
+			} finally {
+				item.pending = false;
+				if (current === revision) {
+					for (const element of item.elements) {
+						element.dataset.stale = String(Boolean(item.failed && item.sample));
+						if (item.failed && item.sample && element.dataset.analyticsTarget) {
+							cancelAnimationFrame(numberAnimationFrames.get(element));
+							delete element.dataset.analyticsPendingCount;
+							element.dataset.analyticsCount = element.dataset.analyticsTarget;
+							element.textContent = formatNumber(element.dataset.analyticsTarget);
+						}
+					}
+				}
+			}
 		}));
 		if (current !== revision) return;
 		lastReadFailed = counters.some((item) => item.failed);

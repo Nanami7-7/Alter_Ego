@@ -1,4 +1,4 @@
-import { isCounts, isRows, isSeries, panelReader } from "./analytics-data.js";
+import { fetchJson, fetchShare, isCounts, isRows, isSeries, panelReader } from "./analytics-data.js";
 import { bindPageLifecycle } from "./page-lifecycle.js";
 	(() => {
 		const runtimeKey = "__rainztAnalyticsSnapshotRuntime";
@@ -46,60 +46,6 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 			root.querySelectorAll(selector).forEach((element) => {
 				element.textContent = value;
 			});
-		};
-
-		const fetchJson = async (url, options = {}, timeoutMs = 7000) => {
-			const controller = new AbortController();
-			const sourceSignal = options.signal;
-			const abort = () => controller.abort();
-			if (sourceSignal?.aborted) abort();
-			else sourceSignal?.addEventListener("abort", abort, { once: true });
-			const timer = window.setTimeout(() => controller.abort(), timeoutMs);
-			try {
-				const response = await fetch(url, { cache: "no-store", ...options, signal: controller.signal });
-				if (!response.ok) throw new Error(`umami ${response.status}`);
-				return await response.json();
-			} finally {
-				window.clearTimeout(timer);
-				sourceSignal?.removeEventListener("abort", abort);
-			}
-		};
-
-		const readCache = (key, ttl) => {
-			try {
-				const cached = JSON.parse(localStorage.getItem(key) || "null");
-				return cached?.timestamp && Date.now() - cached.timestamp < ttl ? cached.value : null;
-			} catch {
-				return null;
-			}
-		};
-
-		const writeCache = (key, value) => {
-			try {
-				localStorage.setItem(key, JSON.stringify({ timestamp: Date.now(), value }));
-			} catch {
-				// 无痕模式或禁用本地存储时，继续使用本次请求的数据。
-			}
-		};
-
-		const fetchShare = async (apiBase, shareId, signal) => {
-			signal.throwIfAborted();
-			const cached = readCache(`rainzt:umami:share:${shareId}`, dayMs);
-			if (cached?.websiteId && cached?.token) return cached;
-			let lastError;
-			for (const path of [`/api/share/${encodeURIComponent(shareId)}`, `/api/share/id/${encodeURIComponent(shareId)}`]) {
-				try {
-					const share = await fetchJson(`${apiBase}${path}`, { signal });
-					if (share?.websiteId && share?.token) {
-						writeCache(`rainzt:umami:share:${shareId}`, share);
-						return share;
-					}
-				} catch (error) {
-					if (signal.aborted) throw error;
-					lastError = error;
-				}
-			}
-			throw lastError || new Error("public share unavailable");
 		};
 
 		const showMessage = (root, message) => {
@@ -437,13 +383,8 @@ const normalizeBreakdown = (rows) => {
 			}
 			requestController = new AbortController();
 			const { signal } = requestController;
-			let shareRequest;
 			const request = async (path, params = {}, offset = 0) => {
-				shareRequest ??= fetchShare(apiBase, shareId, signal).catch((error) => {
-					shareRequest = undefined;
-					throw error;
-				});
-				const share = await shareRequest;
+				const share = await fetchShare(apiBase, shareId, signal);
 				const endAt = Date.now() - offset * rangeDays * dayMs;
 				const url = new URL(`${apiBase}/api/websites/${share.websiteId}/${path}`);
 				url.search = new URLSearchParams({ startAt: endAt - rangeDays * dayMs, endAt, ...params });
