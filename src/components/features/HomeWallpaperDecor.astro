@@ -5,12 +5,13 @@ import quoteArt from "../../../public/images/home-stickers/claudecode.webp";
 import anniversaryArt from "../../../public/images/home-stickers/anniversary-77.webp";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import { backgroundWallpaper, profileConfig, siteConfig } from "@/config";
+import { hasSubscriptions } from "@/config/friendsConfig";
 import { url } from "@/utils/url-utils";
 
 const quickLinks = [
 	{ label: "文章", href: url("/archive/") },
 	{ label: "实用链接", href: url("/friends/") },
-	{ label: "朋友圈", href: url("/moments/") },
+	...(hasSubscriptions() ? [{ label: "朋友圈", href: url("/moments/") }] : []),
 	{ label: "留言板", href: url("/guestbook/") },
 	{ label: "关于", href: url("/about/") },
 ];

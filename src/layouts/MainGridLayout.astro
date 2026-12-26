@@ -112,7 +112,7 @@ const getWallpaperPosition = (src: string) => {
 };
 const getWallpaperOriginalUrl = (src: string) => {
 	const original = getIllustrationWallpaperOriginal(src);
-	if (!original || original === openingDesktopWallpaper) return undefined;
+	if (!original) return undefined;
 	const source = url(original);
 	const preview = getImagePreview(source);
 	if (getImagePreview(url(src)).src === source) return undefined;

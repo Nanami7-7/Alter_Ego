@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-26",
+		version: "v1.0.48",
+		displayDate: "2026 年 12 月 26 日",
+		kind: "导航优化",
+		title: "实用链接和朋友圈入口调整",
+		summary: "实用链接页的「链接漫游」可随机访问收录站点。暂无订阅时，朋友圈可从「关于」菜单进入。",
+		details: ["首页首张壁纸先显示预览，再平滑切到原图；自动轮播等下一张原图准备好再切换。", "朋友圈原网址不变，没有文章时可转到本站归档。", "只将明确配置订阅的站点加入朋友圈。"],
+		tags: ["导航", "实用链接", "朋友圈"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-26",
 		version: "v1.0.47",
 		displayDate: "2026 年 12 月 26 日",
 		kind: "体验优化",

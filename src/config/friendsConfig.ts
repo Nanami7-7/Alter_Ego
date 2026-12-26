@@ -182,3 +182,22 @@ export const getEnabledFriends = (): FriendLink[] => {
 		? friends.sort(() => Math.random() - 0.5)
 		: friends.sort((a, b) => b.weight - a.weight);
 };
+
+// A directory entry alone is not permission to discover or fetch its feeds.
+export function hasSubscription(friend: FriendLink): boolean {
+	if (!friend.enabled) return false;
+	const feeds = Array.isArray(friend.rss) ? friend.rss : [friend.rss];
+	return feeds.some((value) => {
+		if (!value?.trim()) return false;
+		try {
+			const { protocol } = new URL(value.trim(), friend.siteurl);
+			return protocol === "https:" || protocol === "http:";
+		} catch {
+			return false;
+		}
+	});
+}
+
+export function hasSubscriptions(): boolean {
+	return friendsConfig.some(hasSubscription);
+}

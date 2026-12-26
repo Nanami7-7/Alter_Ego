@@ -13,7 +13,10 @@ const siteKey = (value: string): string => {
 	}
 };
 
+let countdown: number | undefined;
 function applyVisibility(): void {
+	window.clearTimeout(countdown);
+	let ticking = false;
 	for (const anchor of document.querySelectorAll<HTMLAnchorElement>("a[data-friend-site-url]")) {
 		const siteurl = anchor.dataset.friendSiteUrl || "";
 		if (!siteurl) continue;
@@ -27,6 +30,9 @@ function applyVisibility(): void {
 			? Number(anchor.dataset.friendUnavailableStartedAt || 0) || stored?.unavailableStartedAt || 0
 			: Number(anchor.dataset.friendViolationStartedAt || 0) || stored?.violationStartedAt || 0;
 		const blocked = status !== "normal";
+		if (blocked && startedAt > 0 && startedAt + remediationSeconds(status) > Date.now() / 1000) {
+			ticking = true;
+		}
 		if (!anchor.hasAttribute("data-friend-original-tabindex")) {
 			anchor.dataset.friendOriginalTabindex = anchor.getAttribute("tabindex") || "";
 		}
@@ -63,8 +69,8 @@ function applyVisibility(): void {
 				else timer.removeAttribute("datetime");
 			}
 		}
-		const title = anchor.dataset.friendTitle || anchor.querySelector(".friend-card-title")?.textContent?.trim() || "友链";
-		anchor.setAttribute("aria-label", status === "temporarily_unavailable" ? `${title}，短暂失联，${formatRemediationCountdown(startedAt, status)}` : status === "policy_violation" ? `${title}，违规友链，${formatRemediationCountdown(startedAt, status)}` : anchor.dataset.friendOwnSite === "true" ? `${title}，本站` : anchor.dataset.friendRecommended === "true" ? `${title}，推荐友链` : title);
+		const title = anchor.dataset.friendTitle || anchor.querySelector(".friend-card-title")?.textContent?.trim() || "链接";
+		anchor.setAttribute("aria-label", status === "temporarily_unavailable" ? `${title}，短暂失联，${formatRemediationCountdown(startedAt, status)}` : status === "policy_violation" ? `${title}，违规链接，${formatRemediationCountdown(startedAt, status)}` : anchor.dataset.friendOwnSite === "true" ? `${title}，本站` : anchor.dataset.friendRecommended === "true" ? `${title}，推荐链接` : title);
 	}
 
 	for (const image of document.querySelectorAll<HTMLImageElement>("img[data-portal-target][data-friend-site-url]")) {
@@ -72,6 +78,7 @@ function applyVisibility(): void {
 		if (blocked && blocked !== "normal") image.removeAttribute("data-portal-target");
 		else image.dataset.portalTarget = image.dataset.friendSiteUrl || "";
 	}
+	if (ticking && !document.hidden) countdown = window.setTimeout(applyVisibility, 1000);
 }
 
 async function refreshVisibility(): Promise<void> {
@@ -98,7 +105,7 @@ async function refreshVisibility(): Promise<void> {
 
 applyVisibility();
 void refreshVisibility();
-window.setInterval(applyVisibility, 1000);
+document.addEventListener("visibilitychange", applyVisibility);
 new MutationObserver((mutations) => {
 	const hasFriendLinks = mutations.some((mutation) =>
 		[...mutation.addedNodes].some(
@@ -111,7 +118,10 @@ new MutationObserver((mutations) => {
 	if (hasFriendLinks) applyVisibility();
 }).observe(document.body, { childList: true, subtree: true });
 for (const event of ["astro:page-load", "astro:after-swap", "swup:contentReplaced", "swup:page:view"]) {
-	document.addEventListener(event, () => void refreshVisibility());
+	document.addEventListener(event, () => {
+		applyVisibility();
+		if (document.querySelector("[data-friend-site-url]")) void refreshVisibility();
+	});
 }
 window.addEventListener("focus", () => void refreshVisibility());
 document.addEventListener("click", (event) => {

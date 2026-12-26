@@ -20,6 +20,7 @@ import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import type { FriendLatencySnapshot } from "@/types/friendLatency";
 import { getFriendLatencyDisplay } from "@/utils/friend-latency";
+import { hasSubscription } from "@/config/friendsConfig";
 import { loadFriendsFeed } from "@/utils/friends-feed";
 import { formatRemediationCountdown, remediationSeconds } from "@/utils/friend-remediation";
 import "@/styles/friends-magic-link.css";
@@ -68,7 +69,7 @@ const ownSiteUrl = normalizeFriendUrl(siteConfig.site_url);
 const recommendedFriends = items.filter(
 	(item) => item.recommended === true && normalizeFriendUrl(item.siteurl) !== ownSiteUrl,
 );
-const feed = await loadFriendsFeed(items.filter((item) => item.rss), { cachedOnly: import.meta.env.DEV });
+const feed = await loadFriendsFeed(items.filter(hasSubscription), { cachedOnly: import.meta.env.DEV });
 const rssUpdates = new Map<string, { date: Date; title: string; stale: boolean }>();
 const staleFeeds = new Set(feed.sources.filter(source => source.stale).map(source => normalizeFriendUrl(source.friendUrl)));
 for (const entry of feed.items) {
@@ -127,10 +128,10 @@ const description =
             href="#post-comments"
             class="friends-apply-button"
             data-friends-application
-            aria-label="申请友链，前往评论区提交申请"
+            aria-label="申请收录站点，前往评论区填写资料"
           >
             <Icon is:inline name="material-symbols:link-rounded" aria-hidden="true" />
-            <span>申请友链</span>
+            <span>申请收录</span>
           </a>}
           {items.length > 0 && <FriendsMagicLink />}
         </div>
@@ -237,9 +238,9 @@ const description =
                   isTemporarilyUnavailable
                     ? `${item.title}，短暂失联，${formatRemediationCountdown(remediationStartedAt, visibilityStatus)}`
                     : isPolicyViolation
-                    ? `${item.title}，违规友链，${formatRemediationCountdown(remediationStartedAt, visibilityStatus)}`
+                    ? `${item.title}，违规链接，${formatRemediationCountdown(remediationStartedAt, visibilityStatus)}`
                     : isRecommended
-                    ? `${item.title}，推荐友链`
+                    ? `${item.title}，推荐链接`
                     : isOwnSite
                       ? `${item.title}，本站`
                       : item.title
@@ -347,7 +348,7 @@ const description =
                           <path d="M12 3.1c.7 0 1.32.42 1.6 1.06l1.41 3.32c.18.43.58.73 1.04.77l3.59.32c.7.06 1.29.54 1.49 1.22.2.67-.03 1.4-.59 1.82l-2.73 2.08c-.37.28-.53.76-.4 1.2l.84 3.49c.17.69-.09 1.41-.68 1.79-.58.39-1.35.39-1.94 0l-3.02-1.96a1.37 1.37 0 0 0-1.5 0l-3.02 1.96c-.59.39-1.36.39-1.94 0-.59-.38-.85-1.1-.68-1.79l.84-3.49c.13-.44-.03-.92-.4-1.2l-2.73-2.08c-.56-.42-.79-1.15-.59-1.82.2-.68.79-1.16 1.49-1.22l3.59-.32c.46-.04.86-.34 1.04-.77l1.41-3.32A1.73 1.73 0 0 1 12 3.1Z" />
                         )}
                       </svg>
-                      <span data-sweep-text={isRecommended && !isDegradedRecommended && recommendedSweepEnabled ? "推荐友链" : undefined}>{isOwnSite ? "本站主理人" : "推荐友链"}</span>
+                      <span data-sweep-text={isRecommended && !isDegradedRecommended && recommendedSweepEnabled ? "推荐链接" : undefined}>{isOwnSite ? "本站主理人" : "推荐链接"}</span>
                     </span>
                   )}
                   {item.rss && (rssUpdate ? (
@@ -378,7 +379,7 @@ const description =
                   <div class="friend-card-remediation-overlay" hidden={!isTemporarilyUnavailable && !isPolicyViolation}>
                     <span class="friend-card-remediation-title" title={item.title}>{item.title}</span>
                     <div class="friend-card-status-badge" hidden={!isTemporarilyUnavailable}><Icon is:inline name="material-symbols:cloud-off-rounded" aria-hidden="true" /><span>短暂失联</span></div>
-                    <span class="friend-card-policy-label" hidden={!isPolicyViolation}><Icon is:inline name="material-symbols:warning-rounded" aria-hidden="true" />违规友链</span>
+                    <span class="friend-card-policy-label" hidden={!isPolicyViolation}><Icon is:inline name="material-symbols:warning-rounded" aria-hidden="true" />违规链接</span>
                     <time class="friend-card-remediation-countdown" datetime={remediationDeadline ? new Date(remediationDeadline * 1000).toISOString() : undefined} data-friend-remediation-countdown aria-live="off">
                       {formatRemediationCountdown(remediationStartedAt, visibilityStatus)}
                     </time>
@@ -448,7 +449,7 @@ const description =
                 data-friend-original-tabindex=""
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={isTemporarilyUnavailable ? `${item.title}，短暂失联，${formatRemediationCountdown(remediationStartedAt, visibilityStatus)}` : isPolicyViolation ? `${item.title}，违规友链，${formatRemediationCountdown(remediationStartedAt, visibilityStatus)}` : `${item.title}，加入的项目`}
+                aria-label={isTemporarilyUnavailable ? `${item.title}，短暂失联，${formatRemediationCountdown(remediationStartedAt, visibilityStatus)}` : isPolicyViolation ? `${item.title}，违规链接，${formatRemediationCountdown(remediationStartedAt, visibilityStatus)}` : `${item.title}，加入的项目`}
                 aria-disabled={isTemporarilyUnavailable || isPolicyViolation ? "true" : undefined}
                 tabindex={isTemporarilyUnavailable || isPolicyViolation ? -1 : undefined}
                 style={avatarTagStyle(item.imgurl)}
@@ -462,7 +463,7 @@ const description =
                   <div class="friend-card-remediation-overlay" hidden={!isTemporarilyUnavailable && !isPolicyViolation}>
                     <span class="friend-card-remediation-title" title={item.title}>{item.title}</span>
                     <div class="friend-card-status-badge" hidden={!isTemporarilyUnavailable}><Icon is:inline name="material-symbols:cloud-off-rounded" aria-hidden="true" /><span>短暂失联</span></div>
-                    <span class="friend-card-policy-label" hidden={!isPolicyViolation}><Icon is:inline name="material-symbols:warning-rounded" aria-hidden="true" />违规友链</span>
+                    <span class="friend-card-policy-label" hidden={!isPolicyViolation}><Icon is:inline name="material-symbols:warning-rounded" aria-hidden="true" />违规链接</span>
                     <time class="friend-card-remediation-countdown" datetime={remediationDeadline ? new Date(remediationDeadline * 1000).toISOString() : undefined} data-friend-remediation-countdown aria-live="off">
                       {formatRemediationCountdown(remediationStartedAt, visibilityStatus)}
                     </time>

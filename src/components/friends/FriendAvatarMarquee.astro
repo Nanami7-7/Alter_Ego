@@ -15,7 +15,7 @@ const normalizeFriendUrl = (url: string) =>
 <friend-avatar-marquee
 	class="friend-avatar-marquee"
 	role="navigation"
-	aria-label="友链头像快捷访问"
+	aria-label="实用链接快捷访问"
 	style={`--friend-avatar-duration: ${duration}s`}
 >
 	<div class="friend-avatar-marquee-track">
@@ -47,7 +47,7 @@ const normalizeFriendUrl = (url: string) =>
 							aria-label={
 								isTemporarilyUnavailable
 									? `${friend.title}，短暂失联`
-									: blocked ? `${friend.title}，违规友链` : `${friend.title}，在新标签页打开友链`
+									: blocked ? `${friend.title}，违规链接` : `${friend.title}，在新标签页打开站点`
 							}
 							title={friend.title}
 							tabindex={copy === 0 || blocked ? -1 : undefined}

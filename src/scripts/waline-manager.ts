@@ -3976,7 +3976,7 @@ import {
 		document.addEventListener("swup:contentReplaced", cleanup, { once: true });
 		observer.observe(root, { childList: true, subtree: true });
 		timeout = window.setTimeout(() => {
-			status.textContent = "评论区加载较慢，请检查网络后再次点击申请友链。";
+			status.textContent = "评论区加载较慢，请检查网络后再次点击「申请收录」。";
 		}, 10000);
 		void initWaline(root);
 		window.setTimeout(fillEditor, 0);

@@ -1,11 +1,13 @@
 ---
 import { Icon } from "astro-icon/components";
+import { hasSubscription } from "@/config/friendsConfig";
+import { url } from "@/utils/url-utils";
 import { getEnabledFriends, siteConfig } from "@/config";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { loadFriendsFeed } from "@/utils/friends-feed";
 
-const friends = getEnabledFriends().filter((friend) => friend.rss);
+const friends = getEnabledFriends().filter(hasSubscription);
 const feed = await loadFriendsFeed(friends);
 const title = "朋友圈";
 const description = "浏览已订阅站点最近发布的文章。";
@@ -30,7 +32,7 @@ const unsubscribedFriends = friends.filter(
 	(friend) => !subscribedFriendUrls.has(normalizeFriendUrl(friend.siteurl)),
 );
 const emptyFeed = friends.length === 0
-	? { title: "还没有订阅源", description: "添加 RSS 订阅源后，这里会显示博客的最新文章。" }
+	? { title: "还没有订阅站点", description: "这里会汇集订阅站点的最新文章。现在可以先看看本站的文章。" }
 	: feed.freshSources === 0
 		? { title: "暂时无法读取订阅", description: "当前没有可显示的更新，晚些时候再来看看吧。" }
 		: { title: "暂时没有新文章", description: "已读取订阅，当前没有可显示的文章。" };
@@ -64,7 +66,7 @@ const randomArticleItems = JSON.stringify(
 				</div>
 				<div>
 					<h1 id="moments-title">朋友圈</h1>
-					<p>来自已订阅站点的最近更新。</p>
+					<p>{friends.length ? "来自已订阅站点的最近更新。" : "站外文章订阅"}</p>
 				</div>
 			</div>
 			<div class="moments-stats" aria-label="朋友圈更新统计">
@@ -253,11 +255,12 @@ const randomArticleItems = JSON.stringify(
 				<Icon is:inline name="material-symbols:rss-feed-rounded" aria-hidden="true" />
 				<h2>{emptyFeed.title}</h2>
 				<p>{emptyFeed.description}</p>
+				<a href={url("/archive/")}>浏览本站归档</a>
 			</div>
 		)}
 	</section>
 
-<script is:inline>
+{feed.items.length > 0 && <script is:inline>
 	(() => {
 		const runtimeKey = "__rainztMomentsRuntime";
 		const runtime = window[runtimeKey] || {
@@ -829,7 +832,7 @@ const randomArticleItems = JSON.stringify(
 		bindSwupHooks();
 		initMomentsPage();
 	})();
-</script>
+</script>}
 </MainGridLayout>
 
 <style>
@@ -2152,6 +2155,15 @@ const randomArticleItems = JSON.stringify(
 		gap: 0.5rem;
 		padding: 3.5rem 1.5rem;
 		text-align: center;
+	}
+
+	.moments-empty a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		color: var(--primary);
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
 	}
 
 	.moments-empty svg {

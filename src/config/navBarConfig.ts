@@ -1,3 +1,4 @@
+import { hasSubscriptions } from "./friendsConfig";
 import {
 	type NavBarConfig,
 	type NavBarLink,
@@ -9,7 +10,7 @@ import {
 // 导航栏配置 - 根据顺序动态生成导航栏链接
 // NavBar Configuration - Dynamically generate navigation bar links based on order
 // ============================================================================
-const getDynamicNavBarConfig = (): NavBarConfig => ({
+const getDynamicNavBarConfig = (showMoments: boolean): NavBarConfig => ({
 	links: [
 		LinkPresets.Home,
 		{
@@ -22,7 +23,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => ({
 		LinkPresets.Analytics,
 		LinkPresets.Friends,
 		LinkPresets.Guestbook,
-		LinkPresets.Moments,
+		...(showMoments ? [LinkPresets.Moments] : []),
 		{
 			name: "我的",
 			url: "#",
@@ -39,7 +40,12 @@ const getDynamicNavBarConfig = (): NavBarConfig => ({
 			name: "关于",
 			url: "#",
 			icon: "material-symbols:info-rounded",
-			children: [LinkPresets.About, LinkPresets.BlogChangelog, LinkPresets.Rss],
+			children: [
+				LinkPresets.About,
+				LinkPresets.BlogChangelog,
+				...(showMoments ? [] : [LinkPresets.Moments]),
+				LinkPresets.Rss,
+			],
 		},
 	],
 });
@@ -163,4 +169,6 @@ export const LinkPresets: Record<string, NavBarLink> = {
 	},
 };
 
-export const navBarConfig: NavBarConfig = getDynamicNavBarConfig();
+export const navBarConfig: NavBarConfig = /* @__PURE__ */ getDynamicNavBarConfig(
+	/* @__PURE__ */ hasSubscriptions(),
+);

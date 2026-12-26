@@ -18,7 +18,8 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 	var transitioning = false;
 	var wallpaperWrapper = document.getElementById("wallpaper-wrapper");
 	var qualityTask = null;
-	var QUALITY_TIMEOUT_MS = 8000;
+	var preparedTask = null;
+	var QUALITY_TIMEOUT_MS = 60000;
 
 	function syncOriginalWallpaperState(slide) {
 		if (!wallpaperWrapper) return;
@@ -248,46 +249,9 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 	loadSlideImage(initialSlides[getCurrentIndex(initialSlides)]);
 	syncOriginalWallpaperState(initialSlides[getCurrentIndex(initialSlides)]);
 
-	var prepareTimer = 0;
-	var prepareIdle = 0;
-	var prepareGeneration = 0;
 	function cancelNextSlidePreparation() {
-		prepareGeneration += 1;
-		window.clearTimeout(prepareTimer);
-		if (prepareIdle && window.cancelIdleCallback)
-			window.cancelIdleCallback(prepareIdle);
-		prepareTimer = 0;
-		prepareIdle = 0;
-	}
-
-	function prepareNextSlide(nextSlide) {
-		cancelNextSlidePreparation();
-		if (!isWallpaperVisible()) return;
-		var generation = prepareGeneration;
-		var slides = getVisibleSlides();
-		var current = getSlideImage(slides[getCurrentIndex(slides)]);
-		var ready =
-			current && current.decode
-				? current.decode().catch(() => {})
-				: Promise.resolve();
-		ready.then(() => {
-			if (generation !== prepareGeneration || !isWallpaperVisible()) return;
-			// Keep the next wallpaper off the initial image/font request burst.
-			prepareTimer = window.setTimeout(() => {
-				prepareTimer = 0;
-				if (generation !== prepareGeneration || !isWallpaperVisible()) return;
-				var prepare = () => {
-					prepareIdle = 0;
-					if (generation === prepareGeneration && isWallpaperVisible())
-						loadSlideImage(nextSlide);
-				};
-				if (window.requestIdleCallback) {
-					prepareIdle = window.requestIdleCallback(prepare, { timeout: 1000 });
-				} else {
-					prepare();
-				}
-			}, 1500);
-		});
+		disposeTask(preparedTask);
+		preparedTask = null;
 	}
 
 	function getSlideImage(slide) {
@@ -311,32 +275,49 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		return img;
 	}
 
+	function disposeTask(task) {
+		if (!task) return;
+		task.controller.abort();
+		task.image?.remove();
+		if (task.objectUrl) URL.revokeObjectURL(task.objectUrl);
+	}
+
 	function cancelWallpaperQuality() {
-		if (!qualityTask) return;
-		qualityTask.controller.abort();
-		qualityTask.image?.remove();
-		if (qualityTask.objectUrl) URL.revokeObjectURL(qualityTask.objectUrl);
+		disposeTask(qualityTask);
 		qualityTask = null;
+	}
+
+	// The character animation starts only after the video downloads finish.
+	function canLoadOriginal() {
+		return isWallpaperVisible() || (
+			!document.hidden && root.dataset.siteTheme === "aemeath" &&
+			isBannerWallpaperMode() && !wallpaperWrapper?.classList.contains("non-home-wallpaper-hidden") &&
+			root.classList.contains("home-portfolio-intro-active") &&
+			!!document.querySelector('#home-portfolio-intro [data-opener-phase]:not([data-opener-phase="sound-choice"])')
+		);
 	}
 
 	function syncWallpaperQuality() {
 		var slides = getVisibleSlides();
 		var slide = slides[getCurrentIndex(slides)];
-		var source = slide?.dataset.wallpaperFullSrc;
 		var fixed = isFixedWallpaperSelected();
-		if (!source || !isWallpaperVisible()) {
+		if (!slide?.dataset.wallpaperFullSrc || !canLoadOriginal()) {
 			cancelWallpaperQuality();
 			return;
 		}
-		if (qualityTask?.slide === slide && qualityTask.fixed === fixed)
+		if (qualityTask?.slide === slide && (qualityTask.image || qualityTask.fixed === fixed))
 			return qualityTask.ready;
 		cancelWallpaperQuality();
-		var preview = loadSlideImage(slide);
-		if (!preview) return;
+		qualityTask = loadOriginal(slide, fixed);
+		return qualityTask?.ready;
+	}
 
+	function loadOriginal(slide, fixed) {
+		var source = slide.dataset.wallpaperFullSrc;
+		var preview = loadSlideImage(slide);
+		if (!source || !preview) return null;
 		var controller = new AbortController();
 		var task = { slide, fixed, controller, image: null, objectUrl: null, ready: null };
-		qualityTask = task;
 		task.ready = (async () => {
 			var timeout;
 			try {
@@ -345,7 +326,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 					// Give the decoded thumbnail a paint before requesting the full image.
 					await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 				}
-				if (controller.signal.aborted || !isWallpaperVisible()) return;
+				if (controller.signal.aborted || !canLoadOriginal()) return;
 				if (!fixed) timeout = window.setTimeout(() => controller.abort(), QUALITY_TIMEOUT_MS);
 				var response = await fetch(source, {
 					signal: controller.signal,
@@ -361,7 +342,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 				image.style.objectPosition = preview.style.objectPosition;
 				image.src = task.objectUrl;
 				await image.decode();
-				if (controller.signal.aborted || !isWallpaperVisible()) return;
+				if (controller.signal.aborted || !canLoadOriginal()) return;
 				task.image = image;
 				preview.after(image);
 				URL.revokeObjectURL(task.objectUrl);
@@ -374,17 +355,23 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 				task.objectUrl = null;
 			}
 		})();
-		return task.ready;
+		return task;
 	}
 
 	if (wallpaperWrapper) {
+		var introLayer = document.querySelector("#home-portfolio-intro .home-portfolio-intro__petals");
+		if (introLayer) {
+			new MutationObserver(() => {
+				if (introLayer.dataset.openerPhase === "intro") syncWallpaperQuality();
+			}).observe(introLayer, { attributes: true, attributeFilter: ["data-opener-phase"] });
+		}
 		var wasWallpaperVisible = isWallpaperVisible();
 		var visibilityObserver = new MutationObserver(() => {
 			var visible = isWallpaperVisible();
 			var becameVisible = visible && !wasWallpaperVisible;
 			wasWallpaperVisible = visible;
 			if (!visible) {
-				cancelWallpaperQuality();
+				syncWallpaperQuality();
 				stopAutoPlay();
 				return;
 			}
@@ -451,6 +438,7 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		var nextSlide = slides[nextIndex];
 		var currentSlide = slides[currentIndex];
 		var switchId = ++slideSwitchId;
+		if (preparedTask?.slide !== nextSlide) cancelNextSlidePreparation();
 		var canSwitch = () => {
 			var visibleSlides = getVisibleSlides();
 			return switchId === slideSwitchId && isWallpaperVisible() &&
@@ -459,6 +447,13 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		};
 		var finishSwitch = () => {
 			if (!canSwitch()) return;
+			if (preparedTask?.slide === nextSlide && preparedTask.image) {
+				// Keep the outgoing original through the crossfade, then release it.
+				var outgoing = qualityTask;
+				qualityTask = preparedTask;
+				preparedTask = null;
+				setTimeout(() => disposeTask(outgoing), FADE_MS);
+			}
 			applySlideChange(slides, nextIndex);
 			if (appState.isPlaying) startAutoPlay();
 			else syncWallpaperQuality();
@@ -504,18 +499,29 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 		var currentIndex = getCurrentIndex(slides);
 		var offset = 1 + Math.floor(Math.random() * (slides.length - 1));
 		var nextSlide = slides[(currentIndex + offset) % slides.length];
-		prepareNextSlide(nextSlide);
 		var generation = appState.autoPlayGeneration;
 		var image = loadSlideImage(slides[getCurrentIndex(slides)]);
 		var ready = image?.decode ? image.decode().catch(() => {}) : Promise.resolve();
-		// Allow a bounded download attempt before counting the display interval.
+		// Decode only one upcoming original, in parallel with the display interval.
+		var current = () => generation === appState.autoPlayGeneration && isWallpaperVisible();
 		Promise.all([ready, quality]).then(() => {
-			if (generation !== appState.autoPlayGeneration || !isWallpaperVisible()) return;
+			if (!current()) return;
 			appState.autoPlayTimer = setTimeout(() => {
-				var visibleSlides = getVisibleSlides();
-				var index = visibleSlides.indexOf(nextSlide);
-				if (index >= 0) changeToSlide(index);
-			}, interval);
+				if (!current()) return;
+				var task = preparedTask = loadOriginal(nextSlide, false);
+				appState.autoPlayTimer = setTimeout(async () => {
+					await task?.ready;
+					if (!current() || preparedTask !== task) return;
+					if (task && !task.image) {
+						// Do not replace a sharp wallpaper with a failed preview.
+						startAutoPlay();
+						return;
+					}
+					var visibleSlides = getVisibleSlides();
+					var index = visibleSlides.indexOf(nextSlide);
+					if (index >= 0) changeToSlide(index);
+				}, Math.max(0, interval - 1500));
+			}, Math.min(interval, 1500));
 		});
 	}
 

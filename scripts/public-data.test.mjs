@@ -1,3 +1,4 @@
+import { hasSubscription } from "../src/config/friendsConfig.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
@@ -105,3 +106,13 @@ for (const [name, change, reason] of [
 		change(b);
 		assert.throws(() => prepareBills(b), reason);
 	});
+
+test("moments requires an enabled directory entry with an explicit web feed", () => {
+	const site = { enabled: true, siteurl: "https://example.org/" };
+	for (const rss of [undefined, "", "  ", [], [" "], "file:///feed", "https://"]) {
+		assert.equal(hasSubscription({ ...site, rss }), false);
+	}
+	assert.equal(hasSubscription({ ...site, rss: ["", "/rss.xml"] }), true);
+	assert.equal(hasSubscription({ ...site, rss: "https://example.org/feed" }), true);
+	assert.equal(hasSubscription({ ...site, enabled: false, rss: "/feed" }), false);
+});

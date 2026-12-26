@@ -811,7 +811,7 @@ const setupPortal = () => {
 		if (!target) {
 			tunnel?.setBoost(false);
 			holdCompleted = false;
-			updateJump(0, "暂无可跳转友链");
+			updateJump(0, "暂无可访问的站点");
 			window.setTimeout(() => {
 				if (isOpen) {
 					holdCompleted = false;

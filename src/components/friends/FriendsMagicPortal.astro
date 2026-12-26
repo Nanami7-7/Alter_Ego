@@ -31,7 +31,7 @@ const availableItems = items.filter((item) => !item.temporarilyUnavailable && (!
 			class="friends-portal-frame"
 			data-portal-frame
 			tabindex="0"
-			aria-label="友链全屏漫游区域，长按 1.2 秒或空格键随机跳转一个友链"
+			aria-label="实用链接全屏漫游区域，长按 1.2 秒或空格键随机访问一个站点"
 		>
 			<canvas class="friends-portal-canvas" data-portal-canvas aria-hidden="true"></canvas>
 			<div class="friends-portal-scanlines" aria-hidden="true"></div>
@@ -46,7 +46,7 @@ const availableItems = items.filter((item) => !item.temporarilyUnavailable && (!
 					type="button"
 					class="friends-portal-jump"
 					data-portal-jump
-					aria-label="长按 1.2 秒或空格键随机跳转友链"
+					aria-label="长按 1.2 秒或空格键随机访问一个站点"
 				>
 					<span data-portal-jump-label>长按跳转</span>
 				</button>
@@ -54,15 +54,15 @@ const availableItems = items.filter((item) => !item.temporarilyUnavailable && (!
 					type="button"
 					class="friends-portal-exit"
 					data-portal-close
-					aria-label={routeMode ? "返回友链列表" : "退出友链漫游"}
+					aria-label={routeMode ? "返回实用链接列表" : "退出实用链接漫游"}
 				>
 					<span aria-hidden="true">Esc</span>
-					<span>{routeMode ? "返回友链" : "退出"}</span>
+					<span>{routeMode ? "返回实用链接" : "退出"}</span>
 				</button>
 			</div>
 			<div class="friends-portal-fallback" data-portal-fallback>
-				<strong>友链漫游暂时不可用</strong>
-				<span>你仍然可以从这里认识这些朋友：</span>
+				<strong>实用链接漫游暂时不可用</strong>
+				<span>也可以直接选择下方的站点：</span>
 				<div class="friends-portal-fallback-list">
 					{availableItems.map((item) => (
 						<a href={item.siteurl} data-friend-site-url={item.siteurl} data-friend-unavailable="false" data-friend-title={item.title} data-friend-original-tabindex="" target="_blank" rel="noopener noreferrer">
@@ -94,18 +94,18 @@ const availableItems = items.filter((item) => !item.temporarilyUnavailable && (!
 			<div class="friends-portal-brand">
 				<span class="friends-portal-live-dot" aria-hidden="true"></span>
 				<div>
-					<h2 id="friends-portal-title">友链漫游舱</h2>
-					<p>每一面墙，都是一位正在写作的朋友。</p>
+					<h2 id="friends-portal-title">实用链接漫游舱</h2>
+					<p>穿过这条隧道，随机发现一个实用站点。</p>
 				</div>
 			</div>
 			<button
 				type="button"
 				class="friends-portal-close"
 				data-portal-close
-				aria-label={routeMode ? "返回友链列表" : "退出友链漫游舱"}
+				aria-label={routeMode ? "返回实用链接列表" : "退出实用链接漫游舱"}
 			>
 				<Icon is:inline name="material-symbols:close-rounded" aria-hidden="true" />
-				<span>{routeMode ? "返回友链" : "退出"}</span>
+				<span>{routeMode ? "返回实用链接" : "退出"}</span>
 			</button>
 		</header>
 
@@ -114,8 +114,8 @@ const availableItems = items.filter((item) => !item.temporarilyUnavailable && (!
 				<Icon is:inline name="material-symbols:touch-app-rounded" aria-hidden="true" />
 				移动鼠标看向不同方向，长按或按住空格键跳转
 			</span>
-			<span class="friends-portal-count">{availableItems.length} 个友链已加入漫游</span>
-			<span class="friends-portal-mobile-note">手机端会保留普通友链卡片，桌面端体验更完整。</span>
+			<span class="friends-portal-count">{availableItems.length} 个站点已加入漫游</span>
+			<span class="friends-portal-mobile-note">手机端会保留实用链接卡片，桌面端体验更完整。</span>
 		</footer>
 	</div>
 </div>

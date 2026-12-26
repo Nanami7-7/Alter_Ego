@@ -5,6 +5,7 @@ import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import Markdown from "@/components/common/Markdown.astro";
 import AboutServerMetrics from "@/components/features/AboutServerMetrics.astro";
 import { profileConfig, siteConfig } from "@/config";
+import { hasSubscriptions } from "@/config/friendsConfig";
 import { aboutConfig } from "@/config/aboutConfig";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { url } from "@/utils/url-utils";
@@ -107,7 +108,7 @@ const foundations = [
 
 		<footer class="about-panel about-invitation card-base">
 			<div><p class="about-eyebrow">OPEN SOURCE, OPEN CHANNEL</p><h2>{aboutConfig.footerTitle}</h2></div>
-			<div class="about-invitation-links"><a class="about-button about-button-primary" href={url("/friends/")}>实用链接<Icon is:inline name="material-symbols:arrow-right-alt-rounded" aria-hidden="true" /></a><a class="about-button" href={url("/moments/")}>看看朋友圈</a></div>
+			<div class="about-invitation-links"><a class="about-button about-button-primary" href={url("/friends/")}>实用链接<Icon is:inline name="material-symbols:arrow-right-alt-rounded" aria-hidden="true" /></a>{hasSubscriptions() && <a class="about-button" href={url("/moments/")}>看看朋友圈</a>}</div>
 		</footer>
 	</div>
 </MainGridLayout>
