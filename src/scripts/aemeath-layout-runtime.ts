@@ -567,6 +567,8 @@ const setup = () => {
 	);
 	window.swup.hooks.on("content:replace", () => {
 		syncPostListPageClass();
+		// Disconnected Astro islands wait for this event before releasing their listeners.
+		document.dispatchEvent(new Event("astro:after-swap"));
 		if (returnHomeExitActive) {
 			document.body.classList.add("is-home", "lg:is-home");
 			document.getElementById("navbar")?.setAttribute("data-is-home", "true");
@@ -1144,10 +1146,7 @@ const setup = () => {
 		}
 
 		// 同步主题状态 - 解决从首页进入文章页面时代码块渲染问题
-		const storedTheme =
-			localStorage.getItem("theme") ||
-			siteConfig.themeColor.defaultMode ||
-			"light";
+		const storedTheme = getStoredTheme();
 		let isDark = false;
 
 		// 处理 system 模式
@@ -1683,6 +1682,7 @@ import { initIconLoader } from "@/utils/icon-loader";
 // Initialize wallpaper mode
 import {
 	applyStoredSelectedWallpaper,
+	getStoredTheme,
 	initThemeListener,
 	initWallpaperMode,
 } from "@/utils/setting-utils";

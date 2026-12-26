@@ -45,6 +45,7 @@ const choices = [
 )}
 
 <script>
+	import { bindOnce } from "@/scripts/bind-once";
 	import { siteThemeConfig } from "@/config/siteThemeConfig";
 	import type { SiteTheme } from "@/types/siteThemeConfig";
 
@@ -69,39 +70,41 @@ const choices = [
 		window.location.assign(destination.href);
 	}
 
-	document.addEventListener("click", (event) => {
-		const target = event.target;
-		if (!(target instanceof Element)) return;
-		const button = target.closest<HTMLButtonElement>("[data-site-theme-choice]");
-		const choice = button?.dataset.siteThemeChoice;
-		if (choice === "aemeath" || choice === "pure") chooseTheme(choice);
-		document.querySelectorAll<HTMLDetailsElement>(".site-theme-switch[open]").forEach((panel) => {
-			if (!panel.contains(target) || button) panel.open = false;
+	bindOnce("ThemeSwitch", () => {
+		document.addEventListener("click", (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const button = target.closest<HTMLButtonElement>("[data-site-theme-choice]");
+			const choice = button?.dataset.siteThemeChoice;
+			if (choice === "aemeath" || choice === "pure") chooseTheme(choice);
+			document.querySelectorAll<HTMLDetailsElement>(".site-theme-switch[open]").forEach((panel) => {
+				if (!panel.contains(target) || button) panel.open = false;
+			});
 		});
-	});
-	document.addEventListener("keydown", (event) => {
-		if (event.key !== "Escape") return;
-		const panels = document.querySelectorAll<HTMLDetailsElement>(".site-theme-switch[open]");
-		if (!panels.length) return;
-		event.stopImmediatePropagation();
-		panels.forEach((panel) => {
-			panel.open = false;
-			panel.querySelector<HTMLElement>("summary")?.focus();
+		document.addEventListener("keydown", (event) => {
+			if (event.key !== "Escape") return;
+			const panels = document.querySelectorAll<HTMLDetailsElement>(".site-theme-switch[open]");
+			if (!panels.length) return;
+			event.stopImmediatePropagation();
+			panels.forEach((panel) => {
+				panel.open = false;
+				panel.querySelector<HTMLElement>("summary")?.focus();
+			});
 		});
+		window.addEventListener("pageshow", (event) => {
+			if (event.persisted && siteThemeConfig.enabled && !new URLSearchParams(location.search).has("siteTheme")) {
+				try {
+					const saved = localStorage.getItem("rainzt.site-theme.v1");
+					if ((saved === "pure" || saved === "aemeath") && saved !== document.documentElement.dataset.siteTheme) {
+						location.reload();
+						return;
+					}
+				} catch { /* The current document still works without storage. */ }
+			}
+			syncThemeChoices();
+		});
+		document.addEventListener("swup:content:replace", syncThemeChoices);
 	});
-	window.addEventListener("pageshow", (event) => {
-		if (event.persisted && siteThemeConfig.enabled && !new URLSearchParams(location.search).has("siteTheme")) {
-			try {
-				const saved = localStorage.getItem("rainzt.site-theme.v1");
-				if ((saved === "pure" || saved === "aemeath") && saved !== document.documentElement.dataset.siteTheme) {
-					location.reload();
-					return;
-				}
-			} catch { /* The current document still works without storage. */ }
-		}
-		syncThemeChoices();
-	});
-	document.addEventListener("swup:content:replace", syncThemeChoices);
 	syncThemeChoices();
 </script>
 

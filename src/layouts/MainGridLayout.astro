@@ -418,7 +418,7 @@ const hasMultipleImages =
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
 {isHomePageCheck && (
-	<script is:inline>
+	<script is:inline data-swup-ignore-script>
 		(() => {
 			const variant = new URLSearchParams(window.location.search).get("intro");
 			const preview = variant === "night-door" || variant === "petals";

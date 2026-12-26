@@ -46,31 +46,21 @@ const len = page.data.length;
 </MainGridLayout>
 
 <script>
-  // 响应式分页处理脚本
-  document.addEventListener("DOMContentLoaded", function () {
-    // 如果启用了响应式分页，添加相应的CSS类
-    const responsiveEnabled = true; // ${siteConfig.pagination.responsive}
-    if (responsiveEnabled) {
-      const deviceType = getDeviceType();
-      document.body.classList.add(`device-${deviceType}`);
+  import { bindOnce } from "@/scripts/bind-once";
 
-      // 监听窗口大小变化
-      let resizeTimeout: any;
-      window.addEventListener("resize", function () {
-        clearTimeout(resizeTimeout);
-        resizeTimeout = setTimeout(function () {
-          const newDeviceType = getDeviceType();
-          const currentDeviceType = document.body.className.match(
-            /device-(mobile|tablet|desktop)/
-          )?.[1];
-
-          if (currentDeviceType !== newDeviceType) {
-            document.body.classList.remove(`device-${currentDeviceType}`);
-            document.body.classList.add(`device-${newDeviceType}`);
-          }
-        }, 250);
-      });
-    }
+  function syncDevice() {
+    document.body.classList.remove("device-mobile", "device-tablet", "device-desktop");
+    document.body.classList.add(`device-${getDeviceType()}`);
+  }
+  syncDevice();
+  bindOnce("responsivePagination", () => {
+    let timer: number;
+    window.addEventListener("resize", () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(syncDevice, 250);
+    });
+    document.addEventListener("astro:page-load", syncDevice);
+    document.addEventListener("swup:page:view", syncDevice);
   });
 
   function getDeviceType() {

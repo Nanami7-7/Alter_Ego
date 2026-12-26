@@ -138,7 +138,7 @@ export {};
 			});
 	};
 
-	const bindMobileStickerLayout = (decor) => {
+	const bindMobileStickerLayout = (decor, signal) => {
 		const mediaQuery = window.matchMedia("(max-width: 767px)");
 		const applyLayout = () => {
 			if (mediaQuery.matches) {
@@ -149,7 +149,7 @@ export {};
 		};
 
 		applyLayout();
-		mediaQuery.addEventListener?.("change", applyLayout);
+		mediaQuery.addEventListener?.("change", applyLayout, { signal });
 	};
 
 	const themeLayoutEventKey = "__rainztNationalDayStickerLayoutBound";
@@ -250,7 +250,7 @@ export {};
 		loadImages();
 	};
 
-	const bindHomeWallpaperReveal = (decor) => {
+	const bindHomeWallpaperReveal = (decor, signal) => {
 		if (!(decor instanceof HTMLElement)) return;
 		if (decor.dataset.modeRevealBound !== "true") {
 			decor.dataset.modeRevealBound = "true";
@@ -262,20 +262,24 @@ export {};
 					decor.classList.remove("is-ready");
 					wallpaper?.classList.remove("home-wallpaper-motion-ready");
 				}
-			});
+			}, { signal });
 		}
 
 		revealHomeWallpaperDecor(decor);
 	};
 
+	let decorController;
 	const bindHomeWallpaperStickers = () => {
 		const decor = document.querySelector(".home-wallpaper-decor");
-		if (!decor || decor.getAttribute("data-stickers-bound") === "true") return;
+		if (decor?.getAttribute("data-stickers-bound") === "true") return;
+		decorController?.abort();
+		if (!decor) return;
+		decorController = new AbortController();
 
 		decor.setAttribute("data-stickers-bound", "true");
 		applyNationalDayStickerPositions(decor);
-		bindMobileStickerLayout(decor);
-		bindHomeWallpaperReveal(decor);
+		bindMobileStickerLayout(decor, decorController.signal);
+		bindHomeWallpaperReveal(decor, decorController.signal);
 		const wallpaper = decor.closest("#wallpaper-wrapper") || decor;
 		const stickers = decor.querySelectorAll("[data-home-wallpaper-sticker]");
 

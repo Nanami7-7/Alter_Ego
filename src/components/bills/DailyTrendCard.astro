@@ -262,6 +262,7 @@ const cutoffLabel = `${String(month).padStart(2, "0")}.${String(highlightDay).pa
 </div>
 
 <script>
+	import { bindOnce } from "@/scripts/bind-once";
 	function initDailyTrendCards() {
 		document.querySelectorAll<HTMLElement>("[data-daily-trend]").forEach((card) => {
 			if (card.dataset.trendInit === "true") return;
@@ -345,9 +346,10 @@ const cutoffLabel = `${String(month).padStart(2, "0")}.${String(highlightDay).pa
 	}
 
 	initDailyTrendCards();
-	document.addEventListener("astro:page-load", initDailyTrendCards);
-	document.addEventListener("swup:contentReplaced", initDailyTrendCards);
-	document.addEventListener("swup:page:view", initDailyTrendCards);
+	bindOnce("DailyTrendCard", () => {
+		document.addEventListener("astro:page-load", initDailyTrendCards);
+		document.addEventListener("swup:page:view", initDailyTrendCards);
+	});
 </script>
 
 <style>

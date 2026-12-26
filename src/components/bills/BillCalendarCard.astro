@@ -57,11 +57,7 @@ const WEEK_HEADS = ["日", "一", "二", "三", "四", "五", "六"];
 </div>
 <script is:inline>
 (function(){
-  function init(root){
-    if(!root || root.dataset.calInit === "1") return;
-    root.dataset.calInit = "1";
-    var currentMonth = root.dataset.currentMonth || "";
-    function apply(month){
+  function apply(root, month){
       var asOfDate = "";
       root.querySelectorAll('[data-month-block]').forEach(function(el){
         el.hidden = el.dataset.monthBlock !== month;
@@ -71,15 +67,14 @@ const WEEK_HEADS = ["日", "一", "二", "三", "四", "五", "六"];
         el.classList.toggle('is-as-of', el.dataset.calDate === asOfDate);
       });
     }
-    apply(currentMonth);
-    document.addEventListener('bills:month-change', function(event){
-      var month = event.detail && event.detail.month;
-      if(month) apply(month);
-    });
+  function scan(month) {
+    document.querySelectorAll('[data-cal-card]').forEach(root => apply(root, month || root.dataset.currentMonth));
   }
-  function scan(){ document.querySelectorAll('[data-cal-card]').forEach(init); }
   scan();
-  document.addEventListener('swup:content:replaced', scan);
+  if (!window.__alterBillMonthBound) {
+    window.__alterBillMonthBound = true;
+    document.addEventListener('bills:month-change', event => scan(event.detail?.month));
+  }
 })();
 </script>
 <style>

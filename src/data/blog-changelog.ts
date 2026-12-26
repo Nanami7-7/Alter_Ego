@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-26",
+		version: "v1.0.47",
+		displayDate: "2026 年 12 月 26 日",
+		kind: "体验优化",
+		title: "刷新和切页时沿用同一套外观偏好",
+		summary: "首页和内页统一读取主题、色相、卡片样式与导航设置，保留已保存的选择。",
+		details: ["合并同一次切页的重复初始化，切换页面实例时解除旧监听。", "地区问候仍默认开启，已手动关闭的访客无需重新设置。"],
+		tags: ["偏好设置", "站内导航"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-26",
 		version: "v1.0.46",
 		displayDate: "2026 年 12 月 26 日",
 		kind: "访客偏好",

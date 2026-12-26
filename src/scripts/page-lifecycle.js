@@ -1,32 +1,59 @@
-// Processed page scripts run once. Reconnect their UI on Swup/Astro navigation.
+// Callers mount once on first load. Swup and Astro can signal the same swap
+// through both hooks and DOM events, sometimes on different animation frames.
 export function bindPageLifecycle(setup, cleanup) {
-	let frame = 0;
-	let boundSwup;
-	const schedule = () => {
-		cancelAnimationFrame(frame);
+	const page = () => document.getElementById("swup-container") ?? document.body;
+	let mounted = page();
+	let active = true;
+	let frame = null;
+	let hooks;
+	const controller = new AbortController();
+	const { signal } = controller;
+	function stop() {
+		if (frame !== null) cancelAnimationFrame(frame);
+		frame = null;
+		if (!active) return;
+		active = false;
+		mounted = null;
+		cleanup();
+	}
+	function schedule() {
+		if (signal.aborted || frame !== null) return;
 		frame = requestAnimationFrame(() => {
-			frame = 0;
+			frame = null;
+			const next = page();
+			if (active && mounted === next) return;
+			stop();
+			mounted = next;
+			active = true;
 			setup();
 		});
-	};
-	const stop = () => {
-		cancelAnimationFrame(frame);
-		frame = 0;
-		cleanup();
-	};
-	const bindSwup = () => {
-		const swup = window.swup;
-		if (!swup?.hooks || boundSwup === swup) return;
-		swup.hooks.on("visit:start", stop);
-		swup.hooks.on("content:replace", schedule);
-		swup.hooks.on("page:view", schedule);
-		boundSwup = swup;
-	};
-	for (const event of ["astro:page-load", "astro:after-swap", "swup:contentReplaced", "swup:page:view"]) {
-		document.addEventListener(event, schedule);
 	}
-	document.addEventListener("astro:before-swap", stop);
-	document.addEventListener("swup:visit:start", stop);
-	document.addEventListener("swup:enable", bindSwup);
+	const handlers = [
+		["visit:start", stop],
+		["content:replace", schedule],
+		["page:view", schedule],
+	];
+	function detach() {
+		for (const [name, handler] of handlers) hooks?.off(name, handler);
+		hooks = undefined;
+	}
+	function bindSwup() {
+		const next = window.swup?.hooks;
+		if (hooks === next) return;
+		detach();
+		hooks = next;
+		for (const [name, handler] of handlers) hooks?.on(name, handler);
+	}
+	for (const event of ["astro:page-load", "astro:after-swap", "swup:contentReplaced", "swup:page:view"]) {
+		document.addEventListener(event, schedule, { signal });
+	}
+	document.addEventListener("astro:before-swap", stop, { signal });
+	document.addEventListener("swup:visit:start", stop, { signal });
+	document.addEventListener("swup:enable", bindSwup, { signal });
 	bindSwup();
+	return () => {
+		controller.abort();
+		detach();
+		stop();
+	};
 }

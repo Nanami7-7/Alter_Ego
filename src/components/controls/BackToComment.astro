@@ -41,7 +41,10 @@ import FloatingButton from "@/components/common/FloatingButton.astro";
   setTimeout(updateCommentButtonVisibility, 0);
   requestAnimationFrame(updateCommentButtonVisibility);
 
-  document.addEventListener("astro:page-load", updateCommentButtonVisibility);
-  document.addEventListener("swup:contentReplaced", updateCommentButtonVisibility);
-  document.addEventListener("swup:enable", updateCommentButtonVisibility);
+  if (!window.__alterBackToCommentBound) {
+    window.__alterBackToCommentBound = true;
+    document.addEventListener("astro:page-load", updateCommentButtonVisibility);
+    document.addEventListener("swup:page:view", updateCommentButtonVisibility);
+    document.addEventListener("swup:enable", updateCommentButtonVisibility);
+  }
 </script>

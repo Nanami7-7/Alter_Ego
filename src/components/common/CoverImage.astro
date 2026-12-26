@@ -308,6 +308,7 @@ const remoteReferrerPolicy =
 </style>
 
 <script>
+	import { bindOnce } from "@/scripts/bind-once";
 	function initCoverImages() {
 		const containers = document.querySelectorAll('.cover-image-container');
 		containers.forEach((container) => {
@@ -378,6 +379,8 @@ const remoteReferrerPolicy =
 	}
 
 	initCoverImages();
-	document.addEventListener('astro:page-load', initCoverImages);
-	document.addEventListener('swup:contentReplaced', initCoverImages);
+	bindOnce("CoverImage", () => {
+		document.addEventListener('astro:page-load', initCoverImages);
+		document.addEventListener('swup:page:view', initCoverImages);
+	});
 </script>

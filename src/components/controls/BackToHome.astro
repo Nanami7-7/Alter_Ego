@@ -54,6 +54,9 @@ import { url } from "@/utils/url-utils";
   updateBackToHomeVisibility();
   
   // Re-check on view transitions or swup navigation
-  document.addEventListener("astro:page-load", updateBackToHomeVisibility);
-  document.addEventListener("swup:contentReplaced", updateBackToHomeVisibility);
+  if (!window.__alterBackToHomeBound) {
+    window.__alterBackToHomeBound = true;
+    document.addEventListener("astro:page-load", updateBackToHomeVisibility);
+    document.addEventListener("swup:page:view", updateBackToHomeVisibility);
+  }
 </script>

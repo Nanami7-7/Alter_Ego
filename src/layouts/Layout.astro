@@ -31,7 +31,8 @@ import {
 	BANNER_HEIGHT_HOME,
 	PAGE_WIDTH,
 } from "@/constants/constants";
-import { DEFAULT_HOME_CARD_OPACITY, HOME_CARD_OPACITY_KEY } from "@/constants/home-card";
+import { appearance, appearanceKeys } from "@/utils/appearance";
+import { DEFAULT_HOME_CARD_OPACITY } from "@/constants/home-card";
 import { defaultFavicons } from "@/constants/icon";
 import type { Favicon } from "@/types/config";
 import { isHomePage } from "@/utils/layout-utils";
@@ -285,7 +286,8 @@ const canonicalUrl = new URL(
       </script>
     )}
 
-    <!-- Set the theme before the page is rendered to avoid a flash -->
+    <!-- Use the runtime reader before paint without a blocking network request. -->
+    <script is:inline set:html={`window.__alterAppearance = (${appearance.toString()})(${JSON.stringify(appearanceKeys)}, ${DEFAULT_HOME_CARD_OPACITY});`}></script>
     <script
       is:inline
       define:vars={{
@@ -301,43 +303,14 @@ const canonicalUrl = new URL(
         lightTheme: expressiveCodeConfig.lightTheme,
         baseUrl: import.meta.env.BASE_URL,
         cardTransparentOpacity: backgroundWallpaper.overlay?.cardOpacity ?? 0.6,
-        homeCardOpacityKey: HOME_CARD_OPACITY_KEY,
-        defaultHomeCardOpacity: DEFAULT_HOME_CARD_OPACITY,
       }}
     >
-      let homeCardOpacity = defaultHomeCardOpacity;
-      try {
-        const stored = localStorage.getItem(homeCardOpacityKey);
-        const value = stored === null || stored.trim() === ""
-          ? defaultHomeCardOpacity : Number(stored);
-        if (Number.isFinite(value)) {
-          homeCardOpacity = Math.min(100, Math.max(0, value));
-        }
-      } catch {
-        // Preserve the default appearance when browser storage is unavailable.
-      }
+      const preferences = window.__alterAppearance;
       document.documentElement.style.setProperty(
-        "--home-wallpaper-card-opacity", String(homeCardOpacity / 100)
+        "--home-wallpaper-card-opacity", String(preferences.opacity() / 100)
       );
-
-      try {
-        const storedCardDecorationMode = localStorage.getItem("cardDecorationMode");
-        document.documentElement.setAttribute(
-          "data-card-decoration",
-          storedCardDecorationMode === "soft" ? "soft" : "flat"
-        );
-      } catch {
-        document.documentElement.setAttribute("data-card-decoration", "flat");
-      }
-
-      try {
-        document.documentElement.setAttribute(
-          "data-navbar-behavior",
-          localStorage.getItem("navbarBehaviorV2") === "auto" ? "auto" : "static"
-        );
-      } catch {
-        document.documentElement.setAttribute("data-navbar-behavior", "static");
-      }
+      document.documentElement.dataset.cardDecoration = preferences.decoration();
+      document.documentElement.dataset.navbarBehavior = preferences.navbar();
 
       // 主题初始化 - 与setting-utils.ts保持一致
       const LIGHT_MODE = "light";
@@ -345,7 +318,7 @@ const canonicalUrl = new URL(
       const SYSTEM_MODE = "system";
 
       // 获取存储的主题，如果没有则使用默认值
-      const theme = localStorage.getItem("theme") || defaultMode;
+      const theme = preferences.theme() ?? defaultMode;
 
       // 获取系统主题
       function getSystemTheme() {
@@ -379,28 +352,18 @@ const canonicalUrl = new URL(
       );
 
       // Restore the site-wide seasonal theme preference before first paint.
-      const storedNationalDayTheme = localStorage.getItem("nationalDayThemeEnabled");
-      const legacyColorPreset = localStorage.getItem("themeColorPreset");
+      const storedNationalDayTheme = preferences.read("nationalDayThemeEnabled");
       const nationalDayThemeEnabled = storedNationalDayTheme === null
         ? nationalDayThemeDefaultEnabled
         : storedNationalDayTheme === "true";
-      let hue = localStorage.getItem("hue") || configHue;
-      if (
-        storedNationalDayTheme === null &&
-        legacyColorPreset === "china-red" &&
-        hue === "5"
-      ) {
-        hue = String(configHue);
-        localStorage.setItem("hue", hue);
-      }
+      const hue = preferences.hue(configHue);
       document.documentElement.dataset.nationalDayTheme = String(
         nationalDayThemeEnabled
       );
-      localStorage.removeItem("themeColorPreset");
       document.documentElement.style.setProperty("--hue", hue);
 
       // 设置卡片透明度（全屏透明模式下使用），优先使用用户自定义值
-      const storedCardOpacity = localStorage.getItem("overlayCardOpacity");
+      const storedCardOpacity = preferences.read("overlayCardOpacity");
       const parsedCardOpacity = storedCardOpacity === null ? NaN : Number.parseFloat(storedCardOpacity);
       const resolvedCardOpacity = Number.isFinite(parsedCardOpacity)
         ? Math.min(1, Math.max(0, parsedCardOpacity))
@@ -449,7 +412,7 @@ const canonicalUrl = new URL(
       const WALLPAPER_OVERLAY = "overlay";
       const WALLPAPER_NONE = "none";
       const wallpaperMode = isWallpaperSwitchable
-        ? localStorage.getItem("wallpaperMode") || defaultWallpaperMode
+        ? preferences.read("wallpaperMode") || defaultWallpaperMode
         : defaultWallpaperMode;
 
       // 设置data-wallpaper-mode属性
@@ -616,7 +579,7 @@ const canonicalUrl = new URL(
 
       // 初始化水波纹动画状态 - 在 html 元素上设置属性，CSS 会立即生效
       (function applyWavesEnabled() {
-        const wavesEnabled = localStorage.getItem("wavesEnabled");
+        const wavesEnabled = preferences.read("wavesEnabled");
         if (wavesEnabled !== null) {
           document.documentElement.setAttribute("data-waves-enabled", wavesEnabled);
         }
@@ -624,7 +587,7 @@ const canonicalUrl = new URL(
 
       // 初始化渐变过渡状态 - 在 html 元素上设置属性，CSS 会立即生效
       (function applyGradientEnabled() {
-        const gradientEnabled = localStorage.getItem("gradientEnabled");
+        const gradientEnabled = preferences.read("gradientEnabled");
         if (gradientEnabled !== null) {
           document.documentElement.setAttribute("data-gradient-enabled", gradientEnabled);
         }
@@ -632,7 +595,7 @@ const canonicalUrl = new URL(
 
       // 初始化横幅标题显示状态 - 在 html 元素上设置属性，CSS 会立即生效
       (function applyBannerTitleEnabled() {
-        const bannerTitleEnabled = localStorage.getItem("bannerTitleEnabled");
+        const bannerTitleEnabled = preferences.read("bannerTitleEnabled");
         if (bannerTitleEnabled !== null) {
           document.documentElement.setAttribute("data-banner-title-enabled", bannerTitleEnabled);
         }

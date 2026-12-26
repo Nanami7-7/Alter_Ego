@@ -212,5 +212,8 @@ const stats: SiteStat[] = [
   }
 
   updateDynamicStats();
-  document.addEventListener("swup:contentReplaced", updateDynamicStats);
+  if (!window.__alterSiteStatsBound) {
+    window.__alterSiteStatsBound = true;
+    document.addEventListener("swup:page:view", updateDynamicStats);
+  }
 </script>

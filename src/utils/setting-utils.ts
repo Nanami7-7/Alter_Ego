@@ -1,3 +1,4 @@
+import { appearance, appearanceKeys } from "./appearance";
 import {
 	BANNER_HEIGHT_EXTEND,
 	DARK_MODE,
@@ -47,10 +48,7 @@ const SELECTED_WALLPAPER_INDEX_SCHEMA_KEY = "selectedWallpaperIndexSchemaVersion
 const SELECTED_WALLPAPER_SCHEMA_VERSION = "3";
 const SELECTED_WALLPAPER_SOURCE_KEY = "selectedWallpaperSourceByTheme";
 const LEGACY_CUSTOM_WALLPAPER_KEY = "customWallpaper";
-const CARD_DECORATION_MODE_KEY = "cardDecorationMode";
-// The previous key stored "auto" even when it was the default. Use a new key
-// so existing visitors receive the new expanded default once.
-const NAVBAR_BEHAVIOR_KEY = "navbarBehaviorV2";
+const preferences = appearance(appearanceKeys, DEFAULT_HOME_CARD_OPACITY);
 const NATIONAL_DAY_THEME_KEY = "nationalDayThemeEnabled";
 const BANNER_CAROUSEL_KEY = "bannerCarouselEnabled";
 const BANNER_CAROUSEL_MODE_KEY = "bannerCarouselEnabledByTheme";
@@ -117,14 +115,7 @@ export type CardDecorationMode = "soft" | "flat";
 export type NavbarBehavior = "auto" | "static";
 
 export function getStoredNavbarBehavior(): NavbarBehavior {
-	if (typeof window === "undefined") return "static";
-	try {
-		return window.localStorage.getItem(NAVBAR_BEHAVIOR_KEY) === "auto"
-			? "auto"
-			: "static";
-	} catch {
-		return "static";
-	}
+	return preferences.navbar();
 }
 
 export function setNavbarBehavior(behavior: NavbarBehavior): void {
@@ -135,7 +126,7 @@ export function setNavbarBehavior(behavior: NavbarBehavior): void {
 	}
 	if (typeof window === "undefined") return;
 	try {
-		window.localStorage.setItem(NAVBAR_BEHAVIOR_KEY, safeBehavior);
+		window.localStorage.setItem(appearanceKeys.navbar, safeBehavior);
 	} catch {
 		// Keep the selected behavior active for the current page.
 	}
@@ -147,14 +138,7 @@ export function setNavbarBehavior(behavior: NavbarBehavior): void {
 }
 
 export function getStoredCardDecorationMode(): CardDecorationMode {
-	if (typeof window === "undefined") return "flat";
-	try {
-		return window.localStorage.getItem(CARD_DECORATION_MODE_KEY) === "soft"
-			? "soft"
-			: "flat";
-	} catch {
-		return "flat";
-	}
+	return preferences.decoration();
 }
 
 export function setCardDecorationMode(mode: CardDecorationMode): void {
@@ -164,7 +148,7 @@ export function setCardDecorationMode(mode: CardDecorationMode): void {
 	}
 	try {
 		if (typeof window !== "undefined") {
-			window.localStorage.setItem(CARD_DECORATION_MODE_KEY, safeMode);
+			window.localStorage.setItem(appearanceKeys.decoration, safeMode);
 		}
 	} catch {
 		// The appearance change still applies for this page when storage is unavailable.
@@ -172,17 +156,7 @@ export function setCardDecorationMode(mode: CardDecorationMode): void {
 }
 
 export function getStoredHomeCardOpacity(): number {
-	if (typeof window === "undefined") return DEFAULT_HOME_CARD_OPACITY;
-	try {
-		const stored = window.localStorage.getItem(HOME_CARD_OPACITY_KEY);
-		if (stored === null || stored.trim() === "") return DEFAULT_HOME_CARD_OPACITY;
-		const value = Number(stored);
-		return Number.isFinite(value)
-			? Math.min(100, Math.max(0, value))
-			: DEFAULT_HOME_CARD_OPACITY;
-	} catch {
-		return DEFAULT_HOME_CARD_OPACITY;
-	}
+	return preferences.opacity();
 }
 
 export function setHomeCardOpacity(value: number): void {
@@ -292,12 +266,7 @@ export function resolveTheme(theme: LIGHT_DARK_MODE): LIGHT_DARK_MODE {
 }
 
 export function getHue(): number {
-	// 先检查全局对象
-	if (typeof window === "undefined" || !window.localStorage) {
-		return getDefaultHue();
-	}
-	const stored = localStorage.getItem("hue");
-	return stored ? Number.parseInt(stored, 10) : getDefaultHue();
+	return preferences.hue(siteConfig.themeColor.hue);
 }
 
 export function getNationalDayThemeEnabled(): boolean {
@@ -521,16 +490,7 @@ function cleanupSystemThemeListener() {
 }
 
 export function getStoredTheme(): LIGHT_DARK_MODE {
-	// 检查是否在浏览器环境中
-	if (
-		typeof localStorage === "undefined" ||
-		typeof localStorage.getItem !== "function"
-	) {
-		return getDefaultTheme();
-	}
-	return (
-		(localStorage.getItem("theme") as LIGHT_DARK_MODE) || getDefaultTheme()
-	);
+	return preferences.theme() ?? getDefaultTheme();
 }
 
 // 初始化主题监听器（用于页面加载后）
