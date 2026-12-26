@@ -278,8 +278,8 @@ const walineServerUrl =
 				<header class="analytics-panel__header analytics-panel__header--compact analytics-deployment__header">
 					<div class="analytics-deployment__heading">
 						<p class="analytics-section-kicker">OPERATIONS / RELEASES</p>
-						<h2 id="analytics-push-title">推送节奏</h2>
-						<p class="analytics-panel__description">按 GitHub main 分支推送时间观察活动密度</p>
+						<h2 id="analytics-push-title">提交节奏</h2>
+						<p class="analytics-panel__description">按构建时的 Git 提交时间观察活动密度</p>
 					</div>
 					<div class="analytics-deployment__art" aria-hidden="true">
 						<p>持续热爱，<br />一直在更新！</p>
@@ -292,7 +292,7 @@ const walineServerUrl =
 					<div class="analytics-deployment__metric analytics-deployment__metric--latest analytics-deployment__metric--blue">
 						<span class="analytics-deployment__metric-icon" aria-hidden="true"><Icon is:inline name="material-symbols:schedule-rounded" /></span>
 						<span class="analytics-deployment__metric-copy">
-							<span>最近一次推送</span>
+							<span>最近一次提交</span>
 							<strong data-push-latest>—</strong>
 						</span>
 						<em data-push-latest-badge>—</em>
@@ -310,13 +310,13 @@ const walineServerUrl =
 						<span class="analytics-deployment__metric-copy">
 							<span>平均节奏</span>
 							<strong data-push-average>—</strong>
-							<small>基于全部推送</small>
+							<small>基于全部提交</small>
 						</span>
 					</div>
 					<div class="analytics-deployment__metric analytics-deployment__metric--violet">
 						<span class="analytics-deployment__metric-icon" aria-hidden="true"><Icon is:inline name="material-symbols:local-fire-department-rounded" /></span>
 						<span class="analytics-deployment__metric-copy">
-							<span>连续推送</span>
+							<span>连续提交</span>
 							<strong data-push-streak>—</strong>
 							<small data-push-streak-note>继续加油！</small>
 						</span>
@@ -324,7 +324,7 @@ const walineServerUrl =
 				</div>
 					<div class="analytics-deployment__heatmap" data-push-heatmap>
 						<div class="analytics-deployment__heatmap-head">
-							<div class="analytics-deployment__heatmap-title"><strong>推送活动</strong><span title="每格代表一天，颜色越深表示推送越多" aria-label="每格代表一天，颜色越深表示推送越多"><Icon is:inline name="material-symbols:info-outline-rounded" aria-hidden="true" /></span></div>
+							<div class="analytics-deployment__heatmap-title"><strong>提交活动</strong><span title="每格代表一天，颜色越深表示提交越多" aria-label="每格代表一天，颜色越深表示提交越多"><Icon is:inline name="material-symbols:info-outline-rounded" aria-hidden="true" /></span></div>
 							<div class="analytics-deployment__snake-controls" aria-label="贪吃蛇设置">
 								<div class="analytics-deployment__snake-control" role="group" aria-label="蛇速度">
 									<span>蛇速度</span>
@@ -352,21 +352,21 @@ const walineServerUrl =
 						<div class="analytics-deployment__heatmap-scroll" data-push-heatmap-scroll>
 							<div class="analytics-deployment__heatmap-layout">
 								<div class="analytics-deployment__heatmap-main">
-									<div class="analytics-deployment__heatmap-grid" data-push-heatmap-grid role="grid" aria-label="近一年 GitHub 推送活动，每格代表一天，颜色越深表示当天推送越多"></div>
+									<div class="analytics-deployment__heatmap-grid" data-push-heatmap-grid role="grid" aria-label="近一年 Git 提交活动，每格代表一天，颜色越深表示当天提交越多"></div>
 									<div class="analytics-deployment__months" data-push-heatmap-months aria-hidden="true"></div>
 								</div>
 							</div>
 						</div>
 						<div class="analytics-deployment__heatmap-foot">
-							<span class="analytics-deployment__source"><Icon is:inline name="simple-icons:github" aria-hidden="true" /><span data-push-note>按 GitHub main 分支推送时间统计 · 已扣除每日 2 次固定 Actions</span></span>
-							<span class="analytics-deployment__heatmap-legend" aria-label="推送次数图例">
+							<span class="analytics-deployment__source"><Icon is:inline name="simple-icons:github" aria-hidden="true" /><span data-push-note>按构建时近 53 周的 Git 提交时间统计，包含自动提交</span></span>
+							<span class="analytics-deployment__heatmap-legend" aria-label="提交次数图例">
 								<span>少</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>多</span>
 							</span>
 							<strong data-push-count>—</strong>
 						</div>
 						<div class="analytics-deployment__message">
 							<span class="analytics-deployment__message-icon" aria-hidden="true"><Icon is:inline name="material-symbols:lightbulb-rounded" /></span>
-							<div><strong data-push-heatmap-detail>快来和小蛇蛇交互一下。</strong><span>「每一次推送，都是让想法变成现实的一小步。」</span></div>
+							<div><strong data-push-heatmap-detail>快来和小蛇蛇交互一下。</strong><span>「每一次提交，都是让想法变成现实的一小步。」</span></div>
 							<Icon class="analytics-deployment__message-plane" is:inline name="material-symbols:send-rounded" aria-hidden="true" />
 						</div>
 					</div>

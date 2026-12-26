@@ -3,40 +3,29 @@ import type { APIRoute } from "astro";
 
 export const prerender = true;
 
-const repository = "Jarvis0227/Aemeath";
-
-const readCommitDates = () => {
+// The legacy URL is kept for compatibility. HEAD is not a GitHub push log.
+function readCommitDates() {
+	const git = (...args: string[]) =>
+		execFileSync("git", args, {
+			cwd: process.cwd(),
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "pipe"],
+		}).trim();
 	try {
-		return execFileSync(
-			"git",
-			["log", "HEAD", "--since=53 weeks ago", "--format=%cI"],
-			{
-				cwd: process.cwd(),
-				encoding: "utf8",
-			},
-		)
-			.split(/\r?\n/)
-			.map((value) => value.trim())
-			.filter(Boolean);
+		if (git("rev-parse", "--is-shallow-repository") !== "false") return null;
+		const history = git("log", "HEAD", "--since=53 weeks ago", "--format=%cI");
+		return history ? history.split(/\r?\n/) : [];
 	} catch {
-		return [];
+		return null;
 	}
-};
+}
 
-export const GET: APIRoute = () =>
-	new Response(
-		JSON.stringify({
-			ok: true,
-			source: "github-main-commits",
-			repository,
-			branch: "main",
-			generatedAt: new Date().toISOString(),
-			commits: readCommitDates(),
-		}),
-		{
-			headers: {
-				"Content-Type": "application/json; charset=utf-8",
-				"Cache-Control": "public, max-age=300",
-			},
-		},
-	);
+export const GET: APIRoute = () => {
+	const commits = readCommitDates();
+	return Response.json({
+		ok: commits !== null,
+		source: "git-head-commits",
+		generatedAt: new Date().toISOString(),
+		commits,
+	});
+};

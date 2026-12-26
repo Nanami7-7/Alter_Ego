@@ -11,7 +11,6 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		bound: false,
 	};
 	const timeZone = "Asia/Shanghai";
-	const defaultActionRunsPerDay = 2;
 	const numberFormatter = new Intl.NumberFormat("zh-CN");
 	const animationClockKey = "__rainztAnalyticsAnimationClock";
 	const datePartsFormatter = new Intl.DateTimeFormat("zh-CN", {
@@ -128,16 +127,14 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
 		return `${map.year}-${map.month}-${map.day}`;
 	};
-	const getActionAdjustedDailyCounts = (timestamps) => {
+	const getDailyCommitCounts = (timestamps) => {
 		const rawCounts = new Map();
 		for (const timestamp of timestamps) {
 			const key = dateKey(timestamp);
 			rawCounts.set(key, (rawCounts.get(key) || 0) + 1);
 		}
-		return new Map([...rawCounts.entries()].map(([key, value]) => [key, Math.max(0, value - defaultActionRunsPerDay)]));
+		return rawCounts;
 	};
-	const getActionAdjustedTotal = (timestamps) => [...getActionAdjustedDailyCounts(timestamps).values()]
-		.reduce((sum, value) => sum + value, 0);
 	const dateLabel = (key) => String(key || "").slice(5).replace("-", ".");
 	const getLocalDayStart = () => {
 		const now = new Date();
@@ -1655,7 +1652,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		return { refresh, start, destroy, setRevealProgress, setSpeedMultiplier, setFoodGrowthMultiplier };
 	};
 
-	const renderPushHeatmap = (panel, timestamps, noun = "推送", mode = "daily", heatmapWeeks = 53) => {
+	const renderPushHeatmap = (panel, timestamps, noun = "提交", mode = "daily", heatmapWeeks = 53) => {
 		const grid = panel.querySelector("[data-push-heatmap-grid]");
 		const months = panel.querySelector("[data-push-heatmap-months]");
 		const heatmapScroll = panel.querySelector("[data-push-heatmap-scroll]");
@@ -1693,12 +1690,12 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		const monthFormatter = new Intl.DateTimeFormat("zh-CN", { timeZone, month: "numeric" });
 		const counts = new Map();
 		const weekCounts = new Map();
-		const adjustedDailyCounts = getActionAdjustedDailyCounts(timestamps);
+		const dailyCommitCounts = getDailyCommitCounts(timestamps);
 		const toLocalDay = (value) => {
 			const [year, month, day] = dateKey(value).split("-").map(Number);
 			return new Date(Date.UTC(year, month - 1, day, 12));
 		};
-		for (const [dayKey, adjustedCount] of adjustedDailyCounts) {
+		for (const [dayKey, adjustedCount] of dailyCommitCounts) {
 			const localDay = toLocalDay(`${dayKey}T12:00:00Z`);
 			counts.set(dayKey, adjustedCount);
 			localDay.setUTCDate(localDay.getUTCDate() - localDay.getUTCDay());
@@ -1727,7 +1724,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		grid.style.gridTemplateRows = `repeat(7, ${cellSize}px)`;
 		grid.style.width = `${gridWidth}px`;
 		months.style.width = `${gridWidth}px`;
-		grid.setAttribute("aria-label", mode === "daily" ? `${heatmapRangeLabel} GitHub 推送活动，每格代表一天，颜色越深表示当天推送越多` : mode === "weekly" ? `${heatmapRangeLabel} GitHub 每周推送活动，每列从下向上表示当周推送量` : `${heatmapRangeLabel} GitHub 累计推送活动，每列从下向上表示累计推送量`);
+		grid.setAttribute("aria-label", mode === "daily" ? `${heatmapRangeLabel} Git 提交活动，每格代表一天，颜色越深表示当天提交越多` : mode === "weekly" ? `${heatmapRangeLabel} Git 每周提交活动，每列从下向上表示当周提交量` : `${heatmapRangeLabel} Git 累计提交活动，每列从下向上表示累计提交量`);
 		grid.replaceChildren();
 		months.replaceChildren();
 		const maxWeeklyCount = Math.max(0, ...weekCounts.values());
@@ -1787,7 +1784,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 				: totalCount ? Math.ceil((cumulativeCount / totalCount) * 7) : 0;
 			for (let row = 0; row < 7; row += 1) {
 				const isFilled = row >= 7 - activeRows;
-				appendCell(weekStart, isFilled ? periodCount : 0, false, week === heatmapWeeks - 1, isFilled ? 4 : 0, isFilled ? "，有推送" : "，无推送", week * 7 + (6 - row));
+				appendCell(weekStart, isFilled ? periodCount : 0, false, week === heatmapWeeks - 1, isFilled ? 4 : 0, isFilled ? "，有提交" : "，无提交", week * 7 + (6 - row));
 			}
 		}
 
@@ -1847,7 +1844,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 			if (element) element.textContent = value;
 		};
 		const getPushDayStreak = (timestamps) => {
-			const dayKeys = [...getActionAdjustedDailyCounts(timestamps).entries()]
+			const dayKeys = [...getDailyCommitCounts(timestamps).entries()]
 				.filter(([, count]) => count > 0)
 				.map(([key]) => key)
 				.sort();
@@ -1954,7 +1951,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 		const renderCurrentHeatmap = () => {
 			renderedHeatmapWeeks = getHeatmapWeeks();
 			renderedHeatmapWidth = Math.round(heatmapScroll?.getBoundingClientRect().width || panel.getBoundingClientRect().width || window.innerWidth);
-			renderPushHeatmap(panel, pushTimestamps, "推送", selectedMode, renderedHeatmapWeeks);
+			renderPushHeatmap(panel, pushTimestamps, "提交", selectedMode, renderedHeatmapWeeks);
 			snake.refresh({ deferStart: true });
 			animatePushHeatmap();
 			if (heatmapDetail) heatmapDetail.textContent = defaultHeatmapDetail;
@@ -2016,7 +2013,10 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 				}, 5000);
 				if (controller.signal.aborted) return;
 
-				pushTimestamps = (Array.isArray(pushesPayload?.commits) ? pushesPayload.commits : [])
+				if (pushesPayload?.ok !== true || !Array.isArray(pushesPayload.commits)) {
+					throw new Error("Commit history unavailable");
+				}
+				pushTimestamps = pushesPayload.commits
 					.map((value) => new Date(value).getTime())
 					.filter((value) => Number.isFinite(value))
 					.sort((a, b) => b - a);
@@ -2028,9 +2028,9 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 					setText(interval, "—");
 					setText(average, "—");
 					setText(streak, "—");
-					setText(streakNote, "等待第一次推送");
+					setText(streakNote, "近 53 周没有提交");
 					setText(count, "—");
-					setText(note, "等待 GitHub main 分支的下一次推送");
+					setText(note, "近 53 周没有提交记录");
 					return;
 				}
 
@@ -2041,11 +2041,11 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 				const streakDays = getPushDayStreak(pushTimestamps);
 				setText(streak, streakDays ? `${streakDays} 天` : "—");
 				setText(streakNote, streakDays > 1 ? "保持连续更新" : "从今天开始");
-				setText(count, `最近 ${getActionAdjustedTotal(pushTimestamps)} 次`);
+				setText(count, `最近 ${pushTimestamps.length} 次`);
 				if (pushTimestamps.length < 2) {
-					setText(interval, "首次推送");
+					setText(interval, "首次提交");
 					setText(average, "等待下一次");
-					setText(note, "按 GitHub main 分支推送时间统计 · 已扣除每日 2 次固定 Actions");
+					setText(note, "按构建时近 53 周的 Git 提交时间统计，包含自动提交");
 					return;
 				}
 
@@ -2054,7 +2054,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 				const averageInterval = intervals.reduce((sum, value) => sum + value, 0) / intervals.length / 1000;
 				setText(interval, formatDeploymentDuration(latestInterval));
 				setText(average, formatDeploymentDuration(averageInterval));
-				setText(note, "按 GitHub main 分支推送时间统计 · 已扣除每日 2 次固定 Actions");
+				setText(note, "按构建时近 53 周的 Git 提交时间统计，包含自动提交");
 			} catch (error) {
 				if (error?.name === "AbortError") return;
 				setText(status, "暂不可用");
@@ -2065,7 +2065,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 				setText(streak, "—");
 				setText(streakNote, "等待接口恢复");
 				setText(count, "—");
-				setText(note, "GitHub 推送记录接口暂时没有响应");
+				setText(note, "暂时无法读取完整的 Git 提交记录");
 				pushTimestamps = [];
 				renderCurrentHeatmap();
 			}

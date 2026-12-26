@@ -24,6 +24,20 @@ export type BlogChangelogEntry = {
  */
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
+		date: "2026-12-26",
+		version: "v1.0.44",
+		displayDate: "2026 年 12 月 26 日",
+		kind: "统计修正",
+		title: "侧栏总字数与文章卡片统一",
+		summary: "侧栏直接汇总各篇文章的阅读估算字数，包含代码。数字变化不代表正文增删。",
+		details: [
+			"文章卡片和详情页的字数与阅读时间算法保持不变。",
+			"区分提交历史不可用和没有提交，提交面板仍保持关闭。",
+		],
+		tags: ["文章", "统计"],
+		tone: "fix",
+	},
+	{
 		date: "2026-12-25",
 		version: "v1.0.43",
 		displayDate: "2026 年 12 月 25 日",
