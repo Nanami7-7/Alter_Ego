@@ -6,7 +6,6 @@ import json
 import logging
 import os
 from pathlib import Path
-import platform
 import shutil
 import signal
 import threading
@@ -45,18 +44,17 @@ def read_memory(path=Path("/proc/meminfo")):
 
 def snapshot(previous, current):
     disk = shutil.disk_usage("/")
-    system_name = platform.freedesktop_os_release().get("PRETTY_NAME", "Linux")
+    memory = read_memory()
     return {
         "ok": True,
         "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "cpu": {"usage": cpu_usage(previous, current), "cores": os.cpu_count() or 1,
                 "load1": round(os.getloadavg()[0], 2)},
-        "memory": read_memory(),
+        "memory": {key: memory[key] for key in ("usage", "usedBytes", "totalBytes", "availableBytes")},
         "disk": {"usage": round(disk.used / disk.total * 100, 2),
                  "usedBytes": disk.used, "totalBytes": disk.total,
                  "availableBytes": disk.free},
-        "system": {"name": system_name, "kernel": platform.release(),
-                   "arch": platform.machine()},
+        "system": {"name": "Linux"},
     }
 
 

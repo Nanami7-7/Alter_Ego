@@ -25,6 +25,20 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-26",
+		version: "v1.0.45",
+		displayDate: "2026 年 12 月 26 日",
+		kind: "数据校验",
+		title: "精简公开信息，按日期核对示例账单",
+		summary: "实用链接目录只提供展示信息，服务器概况保留资源用量，不再展示具体内核和架构。",
+		details: [
+			"日历和趋势图按日期对应收支，不再依赖输入顺序。",
+			"发布前检查日期、流水、分类和年月合计，账单仍为虚构示例。",
+		],
+		tags: ["账单", "实用链接", "服务器状态"],
+		tone: "fix",
+	},
+	{
+		date: "2026-12-26",
 		version: "v1.0.44",
 		displayDate: "2026 年 12 月 26 日",
 		kind: "统计修正",

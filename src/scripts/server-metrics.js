@@ -99,7 +99,7 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 			setMetric(
 				"cpu",
 				Number.isFinite(cpuUsage) ? `${cpuUsage.toFixed(1)}%` : "--",
-				`${Number.isFinite(cores) ? `${cores} vCPU` : "CPU"}${cpu.model ? ` · ${cpu.model}` : ""} · 负载 ${Number.isFinite(load) ? load.toFixed(2) : "--"}`,
+				`${Number.isFinite(cores) ? `${cores} vCPU` : "CPU"} · 负载 ${Number.isFinite(load) ? load.toFixed(2) : "--"}`,
 				cpuUsage,
 			);
 			setMetric(
@@ -116,8 +116,8 @@ import { bindPageLifecycle } from "./page-lifecycle.js";
 			);
 			setMetric(
 				"system",
-				system.name || "Linux",
-				`${system.kernel || ""}${system.arch ? ` · ${system.arch}` : ""}`,
+				system.name ? "Linux" : "—",
+				"每 5 秒采样一次",
 				null,
 			);
 

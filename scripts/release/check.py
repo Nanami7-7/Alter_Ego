@@ -295,7 +295,7 @@ def main():
                     report[label] = {'error': 'No structured audit response; inspect log'}
         else:
             if args.mode == 'full':
-                for command, label in (([sys.executable, '-m', 'unittest', 'discover', '-s', 'scripts/release', '-p', 'test_*.py'], 'release-tests'), (['node', '--test', 'scripts/split-long-posts.test.mjs'], 'section-tests'), (['node', '--test', 'scripts/service-feedback.test.mjs'], 'service-tests'), (['pnpm', 'security:verify'], 'waline-security'), (['pnpm', 'security:build'], 'build-security'), (['pnpm', 'check'], 'astro-check'), (['pnpm', 'type-check'], 'typescript'), (['pnpm', 'build'], 'build')):
+                for command, label in (([sys.executable, '-m', 'unittest', 'discover', '-s', 'scripts/release', '-p', 'test_*.py'], 'release-tests'), (['node', '--test', 'scripts/split-long-posts.test.mjs'], 'section-tests'), (['node', '--test', 'scripts/service-feedback.test.mjs'], 'service-tests'), (['node', '--import', 'tsx', '--test', 'scripts/public-data.test.mjs'], 'public-data-tests'), ([sys.executable, '-m', 'unittest', 'discover', '-s', 'scripts/server-status'], 'status-tests'), (['pnpm', 'security:verify'], 'waline-security'), (['pnpm', 'security:build'], 'build-security'), (['pnpm', 'check'], 'astro-check'), (['pnpm', 'type-check'], 'typescript'), (['pnpm', 'build'], 'build')):
                     step = run(command, folder, label)
                     report['steps'].append(step)
                     print(f'{label}: {step["exitCode"]}', flush=True)

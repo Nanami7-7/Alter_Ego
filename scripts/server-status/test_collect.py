@@ -1,7 +1,10 @@
 import json
 from pathlib import Path
 import tempfile
+import shutil
 import unittest
+from unittest.mock import patch
+from collect import snapshot
 from collect import cpu_usage, read_cpu, read_memory, write_snapshot
 
 
@@ -28,6 +31,18 @@ class MetricsTests(unittest.TestCase):
             data = read_memory(fixture)
             self.assertEqual(data["usage"], 25.0)
             self.assertEqual(data["usedBytes"], 512 * 1024)
+
+    def test_snapshot_only_exposes_display_fields(self):
+        memory = dict(usage=50, usedBytes=1, totalBytes=2, availableBytes=1, internal="private")
+        with patch("collect.read_memory", return_value=memory), \
+             patch("collect.os.getloadavg", return_value=(0, 0, 0), create=True), \
+             patch("collect.shutil.disk_usage", return_value=shutil.disk_usage(Path.cwd())):
+            data = snapshot((10, 1), (20, 2))
+        self.assertEqual(set(data), {"ok", "timestamp", "cpu", "memory", "disk", "system"})
+        self.assertEqual(data["system"], {"name": "Linux"})
+        self.assertEqual(set(data["cpu"]), {"usage", "cores", "load1"})
+        for key in ("memory", "disk"):
+            self.assertEqual(set(data[key]), {"usage", "usedBytes", "totalBytes", "availableBytes"})
 
     def test_publication_replaces_complete_json(self):
         with tempfile.TemporaryDirectory() as directory:

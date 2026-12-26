@@ -12,18 +12,9 @@ import billSummary from "@/data/billsSummary.json";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getCalendarObservances } from "@/utils/calendar-observances";
 
-const latestKey = billSummary.latestMonth;
-const monthlySummary =
-	billSummary.months.find((item) => item.key === latestKey) ??
-	billSummary.months[billSummary.months.length - 1];
-if (!monthlySummary) throw new Error("No monthly bill summary is available.");
-const year = monthlySummary.year;
-const asOfDay = Number(monthlySummary.asOfDate.slice(-2));
-const yearSummary =
-	billSummary.years.find((item) => item.year === year) ??
-	billSummary.years[billSummary.years.length - 1];
-if (!yearSummary) throw new Error("No yearly bill summary is available.");
+import { prepareBills } from "@/utils/bill-summary";
 
+const bills = prepareBills(billSummary);
 const lunarFormatter = new Intl.DateTimeFormat("zh-CN-u-ca-chinese", {
 	month: "long",
 	day: "numeric",
@@ -64,53 +55,56 @@ type CalendarCell = {
 	expense: number;
 	dateKey: string;
 };
-const calendarCells: CalendarCell[] = [];
-const daysInMonth = new Date(year, monthlySummary.month, 0).getDate();
-const firstDayOffset = new Date(year, monthlySummary.month - 1, 1).getDay();
-const appendDay = (date: Date, inMonth: boolean) => {
-	const day = date.getDate();
-	const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-	const daily = inMonth ? monthlySummary.days[day - 1] : undefined;
-	calendarCells.push({
-		day,
-		lunar: getLunarLabel(date),
-		observances: getCalendarObservances(date),
-		inMonth,
-		income: daily?.income ?? 0,
-		expense: daily?.expense ?? 0,
-		dateKey,
-	});
-};
-for (let offset = firstDayOffset; offset > 0; offset--) {
-	appendDay(new Date(year, monthlySummary.month - 1, 1 - offset), false);
+function makeCalendar({ current: monthlySummary, byDate }: NonNullable<typeof bills>) {
+	const year = monthlySummary.year;
+	const calendarCells: CalendarCell[] = [];
+	const daysInMonth = new Date(year, monthlySummary.month, 0).getDate();
+	const firstDayOffset = new Date(year, monthlySummary.month - 1, 1).getDay();
+	const appendDay = (date: Date, inMonth: boolean) => {
+		const day = date.getDate();
+		const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+		const daily = inMonth ? byDate.get(dateKey) : undefined;
+		calendarCells.push({
+			day,
+			lunar: getLunarLabel(date),
+			observances: getCalendarObservances(date),
+			inMonth,
+			income: daily?.income ?? 0,
+			expense: daily?.expense ?? 0,
+			dateKey,
+		});
+	};
+	for (let offset = firstDayOffset; offset > 0; offset--) {
+		appendDay(new Date(year, monthlySummary.month - 1, 1 - offset), false);
+	}
+	for (let day = 1; day <= daysInMonth; day++) {
+		appendDay(new Date(year, monthlySummary.month - 1, day), true);
+	}
+	let nextMonthDay = 1;
+	while (calendarCells.length % 7 !== 0) {
+		appendDay(
+			new Date(year, monthlySummary.month - 1, daysInMonth + nextMonthDay),
+			false,
+		);
+		nextMonthDay++;
+	}
+	const calendarWeeks: CalendarCell[][] = [];
+	for (let index = 0; index < calendarCells.length; index += 7) {
+		calendarWeeks.push(calendarCells.slice(index, index + 7));
+	}
+	return {
+		key: monthlySummary.key,
+		label: monthlySummary.label,
+		asOfDate: monthlySummary.asOfDate,
+		weeks: calendarWeeks,
+	};
 }
-for (let day = 1; day <= daysInMonth; day++) {
-	appendDay(new Date(year, monthlySummary.month - 1, day), true);
-}
-let nextMonthDay = 1;
-while (calendarCells.length % 7 !== 0) {
-	appendDay(
-		new Date(year, monthlySummary.month - 1, daysInMonth + nextMonthDay),
-		false,
-	);
-	nextMonthDay++;
-}
-const calendarWeeks: CalendarCell[][] = [];
-for (let index = 0; index < calendarCells.length; index += 7) {
-	calendarWeeks.push(calendarCells.slice(index, index + 7));
-}
-const calendarMonth = {
-	key: latestKey,
-	label: monthlySummary.label,
-	asOfDate: monthlySummary.asOfDate,
-	weeks: calendarWeeks,
-};
 
 const formatDate = (value: string) => value.replace(/-/g, ".");
 ---
 
-<MainGridLayout title="账单" description={billSummary.demoMode || billSummary.templateMode ? "账单面板与收支统计" : `${formatDate(billSummary.source.periodStart)} 至 ${formatDate(billSummary.source.periodEnd)} 的收支汇总`}>
-	{billSummary.templateMode ? (
+<MainGridLayout title="账单" description={billSummary.demoMode || !bills ? "账单面板与收支统计" : `${formatDate(billSummary.source.periodStart)} 至 ${formatDate(billSummary.source.periodEnd)} 的收支汇总`}>
+	{!bills ? (
 		<section class="card-base p-6 sm:p-9" aria-labelledby="bills-empty-title">
 			<Icon is:inline name="material-symbols:receipt-long-rounded" class="text-3xl text-(--primary)" aria-hidden="true" />
 			<h2 id="bills-empty-title" class="mt-3 text-xl font-bold">暂无公开账单</h2>
@@ -123,11 +117,11 @@ const formatDate = (value: string) => value.replace(/-/g, ".");
 		)}
 		<div class="bills-grid">
 			<div class="bills-col">
-				<div class="order-net"><BalanceCard year={year} income={yearSummary.income} expense={yearSummary.expense} balance={yearSummary.balance} /></div>
+				<div class="order-net"><BalanceCard year={bills.current.year} income={bills.year.income} expense={bills.year.expense} balance={bills.year.balance} /></div>
 			</div>
 			<div class="bills-col">
 				<div class="order-monthly">
-					<MonthlySummaryCard label={`${monthlySummary.label}收支情况`} income={monthlySummary.income} expense={monthlySummary.expense} balance={monthlySummary.balance} />
+					<MonthlySummaryCard label={`${bills.current.label}收支情况`} income={bills.current.income} expense={bills.current.expense} balance={bills.current.balance} />
 				</div>
 			</div>
 		</div>
@@ -135,42 +129,42 @@ const formatDate = (value: string) => value.replace(/-/g, ".");
 			统计至 {formatDate(billSummary.source.periodEnd)} · {billSummary.source.basis} 流水仅展示分类、时间和金额
 		</p>
 		<div class="order-today">
-			<MonthlyFlowCard days={billSummary.latestFlow.days} />
+			<MonthlyFlowCard days={bills.flowDays} />
 		</div>
 		<div class="order-cal">
-			<BillCalendarCard months={[calendarMonth]} currentMonth={latestKey} />
+			<BillCalendarCard months={[makeCalendar(bills)]} currentMonth={bills.current.key} />
 		</div>
 		<div class="bills-grid">
 			<div class="bills-col">
 				<div class="order-daily">
 					<DailyTrendCard
-						year={monthlySummary.year}
-						month={monthlySummary.month}
-						highlightDay={asOfDay}
-						data={monthlySummary.days.map((item) => ({
-							day: `${String(monthlySummary.month).padStart(2, "0")}.${String(item.day).padStart(2, "0")}`,
-							income: item.day <= asOfDay ? item.income : null,
-							expense: item.day <= asOfDay ? item.expense : null,
+						year={bills.current.year}
+						month={bills.current.month}
+						highlightDay={bills.cutoff}
+						data={bills.days.map((item) => ({
+							day: `${String(bills.current.month).padStart(2, "0")}.${String(item.day).padStart(2, "0")}`,
+							income: item.income,
+							expense: item.expense,
 						}))}
 					/>
 				</div>
 				<div class="order-income">
-					<IncomeCategoryCard periodLabel={monthlySummary.label} data={monthlySummary.categories.income} totalCount={monthlySummary.incomeCount} totalIncome={monthlySummary.income} />
+					<IncomeCategoryCard periodLabel={bills.current.label} data={bills.current.categories.income} totalCount={bills.current.incomeCount} totalIncome={bills.current.income} />
 				</div>
 			</div>
 			<div class="bills-col">
 				<div class="order-yearly">
 					<YearlyFlowCard
-						year={yearSummary.year}
-						startMonth={yearSummary.startMonth}
-						endMonth={yearSummary.endMonth}
-						highlightMonth={yearSummary.endMonth}
-						activeMonths={yearSummary.activeMonths}
-						data={yearSummary.months.map((item) => ({ ...item, month: String(item.month) }))}
+						year={bills.year.year}
+						startMonth={bills.year.startMonth}
+						endMonth={bills.year.endMonth}
+						highlightMonth={bills.year.endMonth}
+						activeMonths={bills.year.activeMonths}
+						data={bills.yearMonths.map(({ month, income, expense, balance }) => ({ month: String(month), income, expense, balance }))}
 					/>
 				</div>
 				<div class="order-expense">
-					<ExpenseRankCard periodLabel={monthlySummary.label} data={monthlySummary.categories.expense} totalCount={monthlySummary.expenseCount} totalExpense={monthlySummary.expense} />
+					<ExpenseRankCard periodLabel={bills.current.label} data={bills.current.categories.expense} totalCount={bills.current.expenseCount} totalExpense={bills.current.expense} />
 				</div>
 			</div>
 		</div>

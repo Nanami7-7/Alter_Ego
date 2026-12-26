@@ -6,12 +6,12 @@
 
 - 前端配置：`src/config/serviceConfig.ts` 的 `serverStatusUrl`，当前为 `/api/server-status`。
 - 卡片：`src/components/features/AboutServerMetrics.astro`。
-- 刷新逻辑：`src/layouts/Layout.astro`，每 5 秒请求一次；后台标签页暂停请求。超时为 8 秒，超过 30 秒未更新的采集数据会被标记为不可用。
+- 刷新逻辑：`src/scripts/server-metrics.js`，每 5 秒请求一次；后台标签页暂停请求。超时为 8 秒，超过 30 秒未更新的采集数据会被标记为不可用。
 - 采集器：`scripts/server-status/collect.py`，仅用 Python 标准库，每 5 秒原子替换一个 JSON 文件。CPU 百分比取相邻采样的计数差；内存按 MemAvailable 计算；磁盘为根文件系统的已用 / 总量。
 - 系统服务：`nanami-server-status.service`，随开机启动，以 systemd 动态用户运行，没有网络能力，内存上限 48 MiB。
 - Nginx 只读接口：`/api/server-status`，通过宝塔站点扩展配置指向 `/run/nanami-server-status/status.json`。不开额外端口，不依赖宝塔管理 API。
 
-公开 JSON 仅有采集时间、CPU 使用率/核数/负载、内存/磁盘总量及用量、系统名称/内核/架构；不采集主机名、IP、进程、账号或任何密钥。接口禁止缓存，不提供历史记录。
+公开 JSON 仅有采集时间、CPU 使用率/核数/负载、内存/磁盘总量及用量、系统类型（Linux，不含发行版、内核版本及架构）；不采集主机名、IP、进程、账号或任何密钥。接口禁止缓存，不提供历史记录。
 
 ## 本地预览
 
