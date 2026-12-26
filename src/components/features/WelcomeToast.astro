@@ -70,6 +70,7 @@ import { url } from "@/utils/url-utils";
 	}
 
 	:global(html[data-site-theme="pure"]) .welcome-toast,
+	:global(html.display-settings-open) .welcome-toast,
 	:global(html.home-portfolio-intro-active) .welcome-toast {
 		visibility: hidden;
 	}
@@ -148,6 +149,7 @@ import { url } from "@/utils/url-utils";
 
 <script>
 	import { serviceConfig } from "@/config/serviceConfig";
+	import { regionEnabled, regionEvent } from "@/utils/region-greeting";
 	const welcomeSessionKey = "rain_welcome_seen_v1";
 
 	function getTimeGreeting(hour: number): string {
@@ -168,9 +170,9 @@ import { url } from "@/utils/url-utils";
 				: data;
 
 		const candidates = [
-			nested.address,
-			nested.location,
 			nested.city,
+			nested.location,
+			nested.address,
 			data.address,
 			data.location,
 		];
@@ -178,7 +180,7 @@ import { url } from "@/utils/url-utils";
 		return (
 			candidates.find(
 				(value): value is string =>
-					typeof value === "string" && value.trim().length > 0,
+					typeof value === "string" && /^[\p{L}\p{M} ·，,–-]{1,40}$/u.test(value.trim()),
 			) ?? ""
 		).trim();
 	}
@@ -189,7 +191,16 @@ import { url } from "@/utils/url-utils";
 		private pointerInside = false;
 		private abortController?: AbortController;
 
+		private syncRegion = () => {
+			if (regionEnabled()) return;
+			this.abortController?.abort();
+			const message = this.querySelector(".welcome-toast-message");
+			if (message) message.textContent = "很高兴在这里遇见你。";
+		};
+
 		connectedCallback() {
+			window.addEventListener(regionEvent, this.syncRegion);
+			window.addEventListener("storage", this.syncRegion);
 			this.addEventListener("pointerenter", this.pauseOnHover);
 			this.addEventListener("pointerleave", this.resumeAfterHover);
 			this.addEventListener("focusin", this.pauseDismissal);
@@ -202,6 +213,8 @@ import { url } from "@/utils/url-utils";
 		}
 
 		disconnectedCallback() {
+			window.removeEventListener(regionEvent, this.syncRegion);
+			window.removeEventListener("storage", this.syncRegion);
 			this.close();
 			this.removeEventListener("pointerenter", this.pauseOnHover);
 			this.removeEventListener("pointerleave", this.resumeAfterHover);
@@ -269,7 +282,7 @@ import { url } from "@/utils/url-utils";
 			this.inert = false;
 			this.dataset.state = "visible";
 
-			if (message && serviceConfig.visitorLocationUrl) {
+			if (message && serviceConfig.visitorLocationUrl && regionEnabled()) {
 				await this.updateLocation(message);
 			}
 			if (this.dataset.state !== "visible") return;
@@ -316,11 +329,12 @@ import { url } from "@/utils/url-utils";
 				const response = await fetch(serviceConfig.visitorLocationUrl, {
 					signal: controller.signal,
 					credentials: "omit",
+					redirect: "error",
 					referrerPolicy: "no-referrer",
 				});
 				if (!response.ok) return;
 				const location = readLocation(await response.json());
-				if (location && this.dataset.state === "visible") {
+				if (location && !controller.signal.aborted && regionEnabled() && this.dataset.state === "visible") {
 					message.textContent = `来自 ${location}，很高兴遇见你。`;
 				}
 			} catch {

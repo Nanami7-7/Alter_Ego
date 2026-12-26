@@ -25,6 +25,20 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-26",
+		version: "v1.0.46",
+		displayDate: "2026 年 12 月 26 日",
+		kind: "访客偏好",
+		title: "首页地区问候可以关闭了",
+		summary: "地区问候仍默认开启。关闭后保留按时段显示的欢迎语，不再为问候查询 IP 所在地区。",
+		details: [
+			"外观设置中说明了地区查询的用途与服务来源，手机端请切换到偏好。",
+			"地区服务不可用时仍显示普通欢迎语。",
+		],
+		tags: ["欢迎提示", "偏好设置"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-26",
 		version: "v1.0.45",
 		displayDate: "2026 年 12 月 26 日",
 		kind: "数据校验",

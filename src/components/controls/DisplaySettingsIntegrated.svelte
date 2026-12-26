@@ -51,6 +51,8 @@ import {
 	setWavesEnabled,
 } from "@utils/setting-utils";
 import { onMount } from "svelte";
+import { serviceConfig } from "@/config/serviceConfig";
+import { regionEnabled, regionEvent, regionKey, saveRegion } from "@/utils/region-greeting";
 import Icon from "@/components/common/Icon.svelte";
 import FontSwitch from "@/components/controls/FontSwitch.svelte";
 import { backgroundWallpaper, sakuraConfig, siteConfig } from "@/config";
@@ -187,6 +189,26 @@ const defaultOverlayBlur = getDefaultOverlayBlur();
 let overlayCardOpacity = $state(getDefaultOverlayCardOpacity());
 const defaultOverlayCardOpacity = getDefaultOverlayCardOpacity();
 let introOpener = $state("random");
+let regionGreeting = $state(true);
+let regionSaveFailed = $state(false);
+const regionProvider = serviceConfig.visitorLocationUrl ? new URL(serviceConfig.visitorLocationUrl).hostname : "";
+
+onMount(() => {
+	const sync = (event?: StorageEvent) => {
+		if (event?.key && event.key !== regionKey) return;
+		regionGreeting = regionEnabled();
+		regionSaveFailed = false;
+	};
+	const refresh = () => sync();
+	sync();
+	window.addEventListener("storage", sync);
+	window.addEventListener(regionEvent, refresh);
+	return () => {
+		window.removeEventListener("storage", sync);
+		window.removeEventListener(regionEvent, refresh);
+	};
+});
+
 let introEnabled = $state(homePortfolioIntroSettings.defaultEnabled);
 const defaultIntroEnabled = homePortfolioIntroSettings.defaultEnabled;
 
@@ -1425,6 +1447,23 @@ $effect(() => {
             </label>
         </div>
     </div>
+
+    {#if regionProvider}
+        <div class="mt-2 mb-2 mobile-settings-section" class:mobile-settings-section-hidden={mobileSettingsTab !== "preferences"}>
+            <button type="button" aria-pressed={regionGreeting} aria-describedby="region-greeting-help"
+                class="w-full btn-regular rounded-md min-h-11 px-3 flex items-center gap-3 text-left touch-manipulation"
+                onclick={() => { regionSaveFailed = !saveRegion(!regionGreeting); }}>
+                <span class="text-sm flex-1">地区问候</span>
+                <span aria-hidden="true" class="relative w-10 h-5 rounded-full bg-(--btn-regular-bg-active)" style:background-color={regionGreeting ? "var(--primary)" : undefined}>
+                    <span class="absolute top-0.5 w-4 h-4 rounded-full bg-white shadow" class:left-5={regionGreeting} class:left-0.5={!regionGreeting}></span>
+                </span>
+            </button>
+            <p id="region-greeting-help" class="px-3 pt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+                默认开启。首页欢迎提示会向 {regionProvider} 查询 IP 所在地区，不使用设备定位。关闭后只显示普通问候。
+            </p>
+            {#if regionSaveFailed}<p role="status" class="px-3 text-sm">浏览器未能保存设置，请检查网站存储权限。</p>{/if}
+        </div>
+    {/if}
 
     <!-- Effects Settings Section -->
     {#if isSakuraSwitchable}
