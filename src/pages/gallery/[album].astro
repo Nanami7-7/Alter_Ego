@@ -46,7 +46,7 @@ const coverLqipProps = cover
   <!-- 相册封面横幅 -->
   <div class="w-full rounded-(--radius-large) overflow-hidden relative">
     {cover ? (
-      <div class="relative w-full aspect-[3/1] min-h-[200px] max-h-[360px] overflow-hidden">
+      <div class="relative w-full aspect-[2/1] min-h-[200px] overflow-hidden">
         <div class="lqip-placeholder absolute inset-0 pointer-events-none" style={coverLqipProps.style} aria-hidden="true"></div>
         <img
           src={getImagePreview(cover).src}
@@ -68,7 +68,7 @@ const coverLqipProps = cover
           {i18n(I18nKey.galleryBackToAlbums)}
         </a>
         <!-- 封面上的信息 -->
-        <div class="absolute bottom-0 left-0 right-0 p-6">
+        <div class="absolute bottom-0 left-0 right-0 p-4 sm:p-6">
           <div class="text-2xl sm:text-3xl font-bold text-white mb-2 drop-shadow-lg">
             {albumMeta.name}
           </div>

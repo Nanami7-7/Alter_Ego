@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import type { WidgetComponentConfig } from "@/types/config";
+import { visibleFraction } from "@/utils/image-framing";
 import { scanAlbumPhotos } from "@/utils/gallery-utils";
 import { getImagePreview } from "@/utils/image-preview-utils";
 
@@ -17,8 +18,7 @@ const illustrations = scanAlbumPhotos("illustrations")
 	.filter(({ revision, width, height }) => {
 		// Keep at least 97% of either axis when covering the 16:9 card.
 		if (!revision || !width || !height) return false;
-		const ratio = (width * 9) / (height * 16);
-		return Math.min(ratio, 1 / ratio) >= 0.97;
+		return visibleFraction(width / height, 16 / 9) >= 0.97;
 	})
 	.map((preview) => preview.src);
 const illustrationPreviews = [...new Set(illustrations)];

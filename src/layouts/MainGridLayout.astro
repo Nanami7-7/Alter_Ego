@@ -103,12 +103,17 @@ const fallbackNationalMobile =
 const homepageWallpaperActiveByDefault =
 	nationalDayTheme.defaultEnabled && Boolean(fallbackNationalDesktop);
 const getWallpaperPosition = (src: string) => {
+	if (src === openingMobileWallpaper && src !== openingDesktopWallpaper) return "49% center";
 	if (backgroundWallpaper.mode !== "fullscreen") {
 		return backgroundWallpaper.banner?.position ?? "center";
 	}
 	return isNationalDayWallpaper(src)
 		? "center top"
 		: (backgroundWallpaper.fullscreen?.position ?? "center");
+};
+const getWallpaperRatio = (src: string) => {
+	const { width, height } = getImagePreview(url(getIllustrationWallpaperOriginal(src) ?? src));
+	return width && height ? Number((width / height).toFixed(4)) : undefined;
 };
 const getWallpaperOriginalUrl = (src: string) => {
 	const original = getIllustrationWallpaperOriginal(src);
@@ -502,7 +507,7 @@ const hasMultipleImages =
          data-carousel-interval={bannerCarouselInterval}
          data-carousel-effect={bannerCarouselEffect}>
         {backgroundImages.mobile.map((src, index) => (
-            <div class:list={["slide-item block lg:hidden", src === (nationalDayTheme.defaultEnabled ? mobileHomepageWallpaper : openingMobileWallpaper) && "active"]} data-index={index} data-wallpaper-full-src={getWallpaperOriginalUrl(src)} data-wallpaper-device="mobile" data-original-wallpaper={isNationalDayWallpaper(src) ? "true" : undefined}>
+            <div class:list={["slide-item block lg:hidden", src === (nationalDayTheme.defaultEnabled ? mobileHomepageWallpaper : openingMobileWallpaper) && "active"]} data-index={index} data-image-ratio={getWallpaperRatio(src)} data-wallpaper-full-src={getWallpaperOriginalUrl(src)} data-wallpaper-device="mobile" data-original-wallpaper={isNationalDayWallpaper(src) ? "true" : undefined}>
                 <ImageWrapper
                     alt="Mobile background image of the blog"
                     class="object-cover h-full w-full"
@@ -519,7 +524,7 @@ const hasMultipleImages =
             </div>
         ))}
         {backgroundImages.desktop.map((src, index) => (
-            <div class:list={["slide-item hidden lg:block", src === (nationalDayTheme.defaultEnabled ? homepageWallpaper : openingDesktopWallpaper) && "active"]} data-index={index} data-wallpaper-full-src={getWallpaperOriginalUrl(src)} data-wallpaper-device="desktop" data-original-wallpaper={isNationalDayWallpaper(src) ? "true" : undefined}>
+            <div class:list={["slide-item hidden lg:block", src === (nationalDayTheme.defaultEnabled ? homepageWallpaper : openingDesktopWallpaper) && "active"]} data-index={index} data-image-ratio={getWallpaperRatio(src)} data-wallpaper-full-src={getWallpaperOriginalUrl(src)} data-wallpaper-device="desktop" data-original-wallpaper={isNationalDayWallpaper(src) ? "true" : undefined}>
                 <ImageWrapper
                     id="banner"
                     alt="Desktop background image of the blog"

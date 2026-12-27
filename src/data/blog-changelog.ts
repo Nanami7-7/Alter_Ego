@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-27",
+		version: "v1.0.50",
+		displayDate: "2026 年 12 月 27 日",
+		kind: "显示优化",
+		title: "按屏幕比例挑选轮播壁纸",
+		summary: "自动轮播优先选裁切较少的图片，设置中可看完整构图，相册封面也给画面留出更多空间。",
+		details: ["保留 Jinxi1 首图、手动选图和高清原图。"],
+		tags: ["壁纸", "相册"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-27",
 		version: "v1.0.49",
 		displayDate: "2026 年 12 月 27 日",
 		kind: "显示修复",

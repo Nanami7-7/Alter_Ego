@@ -1214,7 +1214,8 @@ $effect(() => {
                                     type="button"
                                     title={wallpaper.label}
                                     aria-label={wallpaper.label}
-                                    class="wallpaper-picker-item relative aspect-video overflow-hidden rounded-md border-2 transition-all active:scale-95"
+                                    class="wallpaper-picker-item relative w-full overflow-hidden bg-black/5 dark:bg-white/5 rounded-md border-2 transition-all active:scale-95"
+                                    style:aspect-ratio={isDesktopWallpaperViewport ? "16 / 9" : "3 / 4"}
                                     class:border-(--primary)={isWallpaperOptionSelected(wallpaper.index, wallpaper.src)}
                                     class:border-transparent={!isWallpaperOptionSelected(wallpaper.index, wallpaper.src)}
                                     class:ring-2={isWallpaperOptionSelected(wallpaper.index, wallpaper.src)}
@@ -1226,7 +1227,7 @@ $effect(() => {
                                     <img
                                         data-wallpaper-src={wallpaper.preview}
                                         alt=""
-                                        class="absolute inset-0 h-full w-full object-cover"
+                                        class="absolute inset-0 h-full w-full object-contain"
                                         loading="lazy"
                                         decoding="async"
                                     />
@@ -1290,7 +1291,8 @@ $effect(() => {
                                 type="button"
                                 title={wallpaper.label}
                                 aria-label={wallpaper.label}
-                                class="wallpaper-picker-item relative aspect-video overflow-hidden rounded-md border-2 transition-all active:scale-95"
+                                class="wallpaper-picker-item relative w-full overflow-hidden bg-black/5 dark:bg-white/5 rounded-md border-2 transition-all active:scale-95"
+                                style:aspect-ratio={isDesktopWallpaperViewport ? "16 / 9" : "3 / 4"}
                                 class:border-(--primary)={isWallpaperOptionSelected(wallpaper.index, wallpaper.src)}
                                 class:border-transparent={!isWallpaperOptionSelected(wallpaper.index, wallpaper.src)}
                                 class:ring-2={isWallpaperOptionSelected(wallpaper.index, wallpaper.src)}
@@ -1302,7 +1304,7 @@ $effect(() => {
                                 <img
                                     data-wallpaper-src={wallpaper.preview}
                                     alt=""
-                                    class="absolute inset-0 h-full w-full object-cover"
+                                    class="absolute inset-0 h-full w-full object-contain"
                                     loading="lazy"
                                     decoding="async"
                                 />
@@ -1883,7 +1885,6 @@ $effect(() => {
 
             .wallpaper-picker-item
                 min-width 0
-                aspect-ratio 16 / 9
                 contain none
                 content-visibility visible
                 contain-intrinsic-size auto

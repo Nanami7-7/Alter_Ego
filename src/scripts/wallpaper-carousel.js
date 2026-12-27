@@ -1,3 +1,4 @@
+import { rotationCandidates } from "@/utils/image-framing";
 import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 
 (function initBannerCarousel() {
@@ -497,8 +498,11 @@ import { applyStoredSelectedWallpaper } from "@/utils/setting-utils";
 
 		appState.isPlaying = true;
 		var currentIndex = getCurrentIndex(slides);
-		var offset = 1 + Math.floor(Math.random() * (slides.length - 1));
-		var nextSlide = slides[(currentIndex + offset) % slides.length];
+		// Only automatic rotation is filtered; manual choices keep their stable indices.
+		var options = slides.filter((_, index) => index !== currentIndex);
+		var candidates = rotationCandidates(options, container.clientWidth / container.clientHeight,
+			(slide) => Number(slide.dataset.imageRatio));
+		var nextSlide = candidates[Math.floor(Math.random() * candidates.length)];
 		var generation = appState.autoPlayGeneration;
 		var image = loadSlideImage(slides[getCurrentIndex(slides)]);
 		var ready = image?.decode ? image.decode().catch(() => {}) : Promise.resolve();
