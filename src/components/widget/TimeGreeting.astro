@@ -14,7 +14,12 @@ const { class: className, style } = Astro.props;
 const illustrations = scanAlbumPhotos("illustrations")
 	.filter((src) => src.startsWith("/") && !src.startsWith("//"))
 	.map((src) => getImagePreview(src, 480))
-	.filter((preview) => preview.revision)
+	.filter(({ revision, width, height }) => {
+		// Keep at least 97% of either axis when covering the 16:9 card.
+		if (!revision || !width || !height) return false;
+		const ratio = (width * 9) / (height * 16);
+		return Math.min(ratio, 1 / ratio) >= 0.97;
+	})
 	.map((preview) => preview.src);
 const illustrationPreviews = [...new Set(illustrations)];
 ---
@@ -195,14 +200,11 @@ const illustrationPreviews = [...new Set(illustrations)];
 	.time-greeting-image {
 		position: relative;
 		width: 100%;
-		height: 9rem;
+		aspect-ratio: 16 / 9;
 		overflow: hidden;
 		flex: none;
 		opacity: 0;
-		transform: scale(1.025);
-		transition:
-			opacity 650ms ease,
-			transform 5s ease;
+		transition: opacity 650ms ease;
 	}
 
 	.time-greeting-image img {
@@ -213,7 +215,6 @@ const illustrationPreviews = [...new Set(illustrations)];
 
 	time-greeting-widget[data-image-ready="true"] .time-greeting-image {
 		opacity: 1;
-		transform: scale(1);
 	}
 
 	.time-greeting-image-placeholder {

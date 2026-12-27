@@ -24,6 +24,17 @@ export type BlogChangelogEntry = {
  */
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
+		date: "2026-12-27",
+		version: "v1.0.49",
+		displayDate: "2026 年 12 月 27 日",
+		kind: "显示修复",
+		title: "时钟卡片插画比例调整",
+		summary: "时钟卡片只随机展示接近 16:9 的横图，避免竖图被裁得只剩中间一截。",
+		details: ["插画随卡片宽度等比显示，不改变首页壁纸和相册原图。"],
+		tags: ["侧栏", "插画"],
+		tone: "fix",
+	},
+	{
 		date: "2026-12-26",
 		version: "v1.0.48",
 		displayDate: "2026 年 12 月 26 日",

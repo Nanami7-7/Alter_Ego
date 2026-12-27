@@ -12,7 +12,7 @@
 
 ## 时钟卡片与壁纸
 
-时钟卡片从公开插画已有的 WebP 缩略图中随机选一张，卡片接近视野时加载。相册、时钟卡片和外观设置中的壁纸列表共用 `public/assets/previews/` 下自动生成的预览图。高清壁纸直接读取 `public/gallery/illustrations/`。桌面和手机的壁纸轮播顺序分别由 `src/config/backgroundWallpaper.ts` 和 `src/config/mobileIllustrationFiles.ts` 设置，国庆主题也从公开插画中选图。
+时钟卡片从公开插画已有的 WebP 缩略图中随机选一张适合 16:9 横框的图片（任一方向裁切不超过 3%），卡片接近视野时加载。相册、时钟卡片和外观设置中的壁纸列表共用 `public/assets/previews/` 下自动生成的预览图。高清壁纸直接读取 `public/gallery/illustrations/`。桌面和手机的壁纸轮播顺序分别由 `src/config/backgroundWallpaper.ts` 和 `src/config/mobileIllustrationFiles.ts` 设置，国庆主题也从公开插画中选图。
 
 ## 隐藏相册
 
