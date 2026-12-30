@@ -25,6 +25,17 @@ export type BlogChangelogEntry = {
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
 		date: "2026-12-30",
+		version: "v1.0.52",
+		displayDate: "2026 年 12 月 30 日",
+		kind: "访问调整",
+		title: "现有文章启用密码阅读",
+		summary: "三篇现有文章改为输入密码阅读正文，标题、封面及公开摘要继续展示。",
+		details: ["正文不进入当前搜索和 RSS，历史正文分段与过期搜索索引停止对外提供。", "公开仓库及读者已经保存的旧副本不在网站密码的保护范围内。"],
+		tags: ["文章", "访问权限"],
+		tone: "minor",
+	},
+	{
+		date: "2026-12-30",
 		version: "v1.0.51",
 		displayDate: "2026 年 12 月 30 日",
 		kind: "功能增加",

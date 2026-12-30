@@ -5,9 +5,10 @@ published: 2026-12-18
 foldSections: true
 description: '跟着一次 100 字节的申请读懂 heap_4.c：为什么扣掉 112 字节，free 怎么找回块头，以及一次大小算对、链表却成环的合并实验。'
 category: 嵌入式开发
-tags: [FreeRTOS, STM32, C语言, 内存管理, 源码分析]
+tags: [ FreeRTOS, STM32, C语言, 内存管理, 源码分析 ]
 draft: false
 aiPolished: true
+passwordEnv: ARTICLE_PASSWORD_7870E3658D841870B0EB545F_B64
 ---
 
 [FreeRTOS V11.2.0 · heap_4.c 官方源码](https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/V11.2.0/portable/MemMang/heap_4.c)
