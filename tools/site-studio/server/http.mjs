@@ -1,3 +1,4 @@
+import {getPostAccess,setPostAccess} from "./post-access.mjs";
 import fs from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import path from 'node:path';
@@ -55,6 +56,7 @@ export async function startServer({port=0,persist=true,handlers}={}) {
      if(p==='/api/overview')return json(res,{root:ROOT,node:process.version,tools:REGISTRY,configIds:Object.keys(CONFIGS),tasks:tasks.list(),preview:preview.url??externalPreview.url,previewOwned:!!preview.child,backup,releases:(await release.listReleases()).map(({baseline,files,sourceScope,...r})=>({...r,changed:Object.keys(files).length})),git:await gitStatus()});
      if(p==='/api/tasks')return json(res,tasks.list());
      if(p==='/api/posts')return json(res,await content.listPosts());
+     if(p==='/api/post/access')return json(res,await getPostAccess(u.searchParams.get('path')));
      if(p==='/api/post')return json(res,await content.getPost(u.searchParams.get('path')));
      if(p==='/api/media')return json(res,await content.mediaList(u.searchParams.get('kind')));
      if(p==='/api/media/references')return json(res,await content.references(u.searchParams.get('kind'),u.searchParams.get('name')));
@@ -82,6 +84,7 @@ export async function startServer({port=0,persist=true,handlers}={}) {
      if(p==='/api/preview')return json(res,await (input.connect?externalPreview:preview).start(input));
      if(p==='/api/preview/article'){await content.getPost(input.path);return json(res,await preview.article(input.path));}
      return await serial('studio-operation',async()=>{tasks.assertEditable();
+     if(p==='/api/post/access')return json(res,await setPostAccess(input));
      if(p==='/api/post')return json(res,await content.savePost(input));
      if(p==='/api/config')return json(res,await saveConfig(input.id,input));
      if(p==='/api/bills')return json(res,await content.saveBills(input));

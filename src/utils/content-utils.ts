@@ -1,3 +1,4 @@
+import { isProtectedPost } from "@/utils/post-access";
 import { type CollectionEntry, getCollection } from "astro:content";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
@@ -51,7 +52,7 @@ export async function getSortedPostsList(): Promise<PostForList[]> {
 	// delete post.body
 	const sortedPostsList = sortedFullPosts.map((post) => ({
 		id: post.id,
-		data: post.data,
+		data: { ...post.data, password: isProtectedPost(post.data) ? "protected" : "", passwordEnv: "", aiSummary: isProtectedPost(post.data) ? "" : post.data.aiSummary },
 	}));
 
 	return sortedPostsList;
@@ -171,7 +172,7 @@ export async function getRelatedPosts(
 
 	// 排除自身和加密文章
 	const candidates = allPosts.filter(
-		(p) => p.id !== currentPost.id && !p.data.password,
+		(p) => p.id !== currentPost.id && !isProtectedPost(p.data),
 	);
 
 	const currentTags = new Set(currentPost.data.tags || []);

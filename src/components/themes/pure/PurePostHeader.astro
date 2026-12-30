@@ -1,4 +1,5 @@
 ---
+import { isProtectedPost } from "@/utils/post-access";
 // Adapted from Astro Theme Pure's Hero component (Apache-2.0).
 import type { CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
@@ -25,7 +26,7 @@ const basePath = getFileDirFromPath(entry.filePath || "");
 		<span><Icon is:inline name="material-symbols:calendar-today-outline-rounded" /><time datetime={entry.data.published.toISOString()}>{formatDateToYYYYMMDD(entry.data.published)}</time>{entry.data.updated && entry.data.updated.getTime() !== entry.data.published.getTime() && <> / 更新 <time datetime={entry.data.updated.toISOString()}>{formatDateToYYYYMMDD(entry.data.updated)}</time></>}</span>
 		<span><Icon is:inline name="material-symbols:schedule-outline-rounded" />{minutes} 分钟</span>
 		{entry.data.tags.length > 0 && <span><Icon is:inline name="material-symbols:tag-rounded" />{entry.data.tags.map((tag, index) => <>{index > 0 && " / "}<a href={getTagUrl(tag)}>{tag}</a></>)}</span>}
-		{entry.data.password && <span><Icon is:inline name="material-symbols:lock-outline" />加密文章</span>}
+		{isProtectedPost(entry.data) && <span><Icon is:inline name="material-symbols:lock-outline" />加密文章</span>}
 	</div>
 	<h1>{entry.data.title}</h1>
 	{entry.data.description && <p class="pure-post-hero__description">“{entry.data.description}”</p>}

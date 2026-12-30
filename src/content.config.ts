@@ -27,6 +27,7 @@ type PostData = {
 	licenseUrl: string;
 	comment: boolean;
 	password: string;
+	passwordEnv: string;
 	passwordHint: string;
 	prevTitle: string;
 	prevSlug: string;
@@ -62,6 +63,7 @@ const postsCollection: PostsCollection = defineCollection({
 		licenseUrl: z.string().optional().default(""),
 		comment: z.boolean().optional().default(true),
 		password: z.string().optional().default(""),
+		passwordEnv: z.string().regex(/^(?:ARTICLE_PASSWORD_[A-F0-9]{24}_B64)?$/).default(""),
 		passwordHint: z.string().optional().default(""),
 
 		/* For internal use */

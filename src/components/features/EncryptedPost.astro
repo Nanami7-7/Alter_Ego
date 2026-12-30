@@ -1,13 +1,15 @@
 ---
+import { resolvePostPassword } from "@/utils/post-password";
 import EncryptedContent from "./EncryptedContent.astro";
 
 interface Props {
 	password: string;
+	passwordEnv?: string;
 	slug: string;
 	hint?: string;
 }
 ---
 
-<EncryptedContent {...Astro.props}>
+<EncryptedContent {...Astro.props} password={resolvePostPassword(Astro.props)} article>
   <slot />
 </EncryptedContent>

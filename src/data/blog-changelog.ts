@@ -24,6 +24,17 @@ export type BlogChangelogEntry = {
  */
 export const blogChangelogEntries: BlogChangelogEntry[] = [
 	{
+		date: "2026-12-30",
+		version: "v1.0.51",
+		displayDate: "2026 年 12 月 30 日",
+		kind: "功能增加",
+		title: "文章可选密码访问",
+		summary: "写作台可为单篇文章设置访问密码和公开提示，正文解锁后阅读，普通文章保持原样。",
+		details: ["加密正文不进入搜索、RSS、目录和自动摘要；支持本标签页记住解锁及重新锁定。", "标题、封面、分类和手写公开摘要仍可见；公开仓库原文和公开附件不受此功能保护。"],
+		tags: ["文章", "访问权限"],
+		tone: "feature",
+	},
+	{
 		date: "2026-12-27",
 		version: "v1.0.50",
 		displayDate: "2026 年 12 月 27 日",

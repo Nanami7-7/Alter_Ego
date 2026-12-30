@@ -8,9 +8,10 @@ interface Props {
 	password: string;
 	slug: string;
 	hint?: string;
+	article?: boolean;
 }
 
-const { password, slug, hint = "" } = Astro.props;
+const { password, slug, hint = "", article = false } = Astro.props;
 
 const rawHtml = await Astro.slots.render("default");
 const encryptedData = encryptContent(rawHtml, password, slug);
@@ -29,6 +30,8 @@ const labels = {
   id="encrypted-container"
   data-encrypted={encryptedData}
   data-slug={slug}
+  data-article={article ? "true" : undefined}
+  data-pagefind-ignore="all"
 >
   <!-- Lock UI -->
   <div id="password-ui" class="flex justify-center py-16 px-4">
@@ -48,25 +51,31 @@ const labels = {
           name="password"
           type="password"
           placeholder={labels.placeholder}
-          autocomplete="off"
-          class="w-full px-3 py-2 rounded-lg text-sm bg-black/5 dark:bg-white/10
+          autocomplete="current-password"
+          aria-label={labels.placeholder}
+          aria-describedby="password-error"
+          required
+          class="w-full min-h-11 px-3 py-2 rounded-lg text-sm bg-black/5 dark:bg-white/10
                  border border-black/8 dark:border-white/8
                  text-black/80 dark:text-white/80 placeholder-black/25 dark:placeholder-white/25
                  outline-none focus:border-(--primary) transition"
         />
         <button
           type="submit"
-          class="w-full py-2 rounded-lg text-sm font-medium bg-(--primary) text-white dark:text-black/70
+          class="w-full min-h-11 py-2 rounded-lg text-sm font-medium bg-(--primary) text-white dark:text-black/70
                  hover:opacity-85 active:scale-[0.98] transition-all"
         >
           {labels.submit}
         </button>
       </form>
 
-      <p id="password-error" class="text-xs text-red-500 dark:text-red-400 m-0 hidden">{labels.error}</p>
+      {article && <label class="flex gap-2 items-center text-sm"><input id="password-remember" type="checkbox" />在此标签页记住解锁</label>}
+      <noscript>请启用 JavaScript 后输入密码阅读。</noscript>
+      <p role="alert" id="password-error" class="text-xs text-red-500 dark:text-red-400 m-0 hidden">{labels.error}</p>
     </div>
   </div>
 
+  {article && <button type="button" id="password-relock" class="btn-regular rounded-lg px-4 py-2 mb-4 hidden">重新锁定文章</button>}
   <!-- Decrypted content injected here -->
   <div id="decrypted-content" class="hidden"></div>
 </div>
@@ -85,11 +94,21 @@ const labels = {
   var TAG_LEN = 16;
 
   var container = document.getElementById('encrypted-container');
-  if (!container) return;
+  if (!container || container.dataset.decryptBound) return;
+  container.dataset.decryptBound = "true";
 
   var encryptedData = container.getAttribute('data-encrypted');
   var slug = container.getAttribute('data-slug');
-  var cacheKey = 'pw:' + slug;
+  var article = container.dataset.article === 'true';
+  var cacheKey = 'pw:' + (article ? 'post:' : '') + slug;
+  var attempt = 0;
+  function cachedPassword(value) {
+    try {
+      if (value === undefined) return sessionStorage.getItem(cacheKey);
+      if (value === null) sessionStorage.removeItem(cacheKey);
+      else sessionStorage.setItem(cacheKey, value);
+    } catch {}
+  }
 
   var ui = document.getElementById('password-ui');
   var form = document.getElementById('password-form');
@@ -104,6 +123,8 @@ const labels = {
     });
     contentEl.classList.remove('hidden');
     ui.classList.add('hidden');
+    input.value = '';
+    if (article) document.getElementById('password-relock').classList.remove('hidden');
     // Scripts injected via innerHTML are inert — re-create them so they execute
     // Reset mermaid singleton so its render script re-initializes after decryption
     if (typeof window.mermaidInitialized !== 'undefined') {
@@ -206,27 +227,53 @@ const labels = {
     return new TextDecoder().decode(decrypted);
   }
 
-  // Handle form submit
-  form.addEventListener('submit', function(e) {
+  var submit = form.querySelector('button[type="submit"]');
+  function busy(value) {
+    submit.disabled = value;
+    form.setAttribute('aria-busy', String(value));
+  }
+  form.addEventListener('submit', async function(e) {
     e.preventDefault();
-    var pwd = input.value.trim();
-    if (!pwd) return;
+    var pwd = input.value;
+    if (!pwd || submit.disabled) return;
+    var current = ++attempt;
     hideError();
-    decrypt(pwd).then(function(html) {
-      sessionStorage.setItem(cacheKey, pwd);
+    busy(true);
+    try {
+      var html = await decrypt(pwd);
+      if (!container.isConnected || current !== attempt) return;
+      if (!article || document.getElementById('password-remember').checked) cachedPassword(pwd);
+      else cachedPassword(null);
       showContent(html);
-    }).catch(function() {
-      showError();
-    });
+    } catch {
+      if (container.isConnected && current === attempt) {
+        input.setAttribute('aria-invalid', 'true');
+        showError();
+        input.focus();
+      }
+    } finally { if (current === attempt) busy(false); }
   });
-
-  // Try cached password
-  var cached = sessionStorage.getItem(cacheKey);
+  input.addEventListener('input', function() { input.removeAttribute('aria-invalid'); hideError(); });
+  if (article) document.getElementById('password-relock').addEventListener('click', function() {
+    attempt++;
+    cachedPassword(null);
+    contentEl.replaceChildren();
+    contentEl.classList.add('hidden');
+    this.classList.add('hidden');
+    ui.classList.remove('hidden');
+    busy(false);
+    input.focus();
+    document.dispatchEvent(new CustomEvent('password:decrypted'));
+    window.dispatchEvent(new Event('article-toc-refresh'));
+  });
+  var cached = cachedPassword();
   if (cached) {
+    var current = ++attempt;
+    busy(true);
     decrypt(cached).then(function(html) {
-      showContent(html);
-    }).catch(function() {
-      sessionStorage.removeItem(cacheKey);
+      if (container.isConnected && current === attempt) showContent(html);
+    }).catch(function() { cachedPassword(null); }).finally(function() {
+      if (current === attempt) busy(false);
     });
   }
 })();

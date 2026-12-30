@@ -1,4 +1,5 @@
 ---
+import { isProtectedPost } from "@/utils/post-access";
 import type { CollectionEntry } from "astro:content";
 import { getPostUrlBySlug } from "@utils/url-utils";
 import PostCard from "@/components/layout/PostCard.astro";
@@ -48,7 +49,7 @@ const initialLayoutClass =
         description={entry.data.description}
         draft={entry.data.draft}
         pinned={entry.data.pinned}
-        password={!!entry.data.password}
+        password={isProtectedPost(entry.data)}
         loading={index < 2 ? "eager" : "lazy"}
         class:list="onload-animation post-card-item"
         style={`animation-delay: calc(var(--content-delay) + ${delay++ * interval}ms);`}

@@ -1,4 +1,5 @@
 ---
+import { isProtectedPost } from "@/utils/post-access";
 import { render } from "astro:content";
 import * as path from "node:path";
 import PostSectionControls from "@/components/article/PostSectionControls.astro";
@@ -257,9 +258,9 @@ if (entry.id.startsWith("monthly-")) {
   postAiPolished={entry.data.aiPolished}
   postImageColor={entry.data.imageColor}
   postCategory={entry.data.category || undefined}
-  headings={headings}
+  headings={isProtectedPost(entry.data) ? [] : headings}
   bannerPostMeta={bannerPostMeta}
-  bannerPostAiSummary={entry.data.aiSummary}
+  bannerPostAiSummary={isProtectedPost(entry.data) ? "" : entry.data.aiSummary}
 >
   <!-- KaTeX 按需加载 - 仅在文章页面 -->
   <KatexManager slot="head" />
@@ -316,7 +317,7 @@ if (entry.id.startsWith("monthly-")) {
             }
           </div>
         </div>
-        {entry.data.password && (
+        {isProtectedPost(entry.data) && (
           <div class="flex flex-row items-center">
             <div
               class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2"
@@ -398,8 +399,8 @@ if (entry.id.startsWith("monthly-")) {
       }
 
       {entry.data.foldSections && <PostSectionControls />}
-      {entry.data.password ? (
-        <EncryptedPost password={entry.data.password} slug={entry.id} hint={entry.data.passwordHint}>
+      {isProtectedPost(entry.data) ? (
+        <EncryptedPost passwordEnv={entry.data.passwordEnv} password={entry.data.password} slug={entry.id} hint={entry.data.passwordHint}>
           <Markdown class={markdownClass} style={centennialArtworkStyle}>
             <Content />
           </Markdown>
@@ -695,7 +696,7 @@ if (entry.id.startsWith("monthly-")) {
   <RecommendedPost relatedPosts={relatedPosts} currentPostId={entry.id} />
 
   <!-- 评论 -->
-  {entry.data.comment && !entry.data.password && <Comment post={entry} />}
+  {entry.data.comment && !isProtectedPost(entry.data) && <Comment post={entry} />}
 </MainGridLayout>
 
 <style is:global>

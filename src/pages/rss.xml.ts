@@ -1,3 +1,4 @@
+import { isProtectedPost } from "@/utils/post-access";
 import { loadRenderers } from "astro:container";
 import { render } from "astro:content";
 import { getContainerRenderer as getMDXRenderer } from "@astrojs/mdx/container-renderer";
@@ -26,7 +27,7 @@ export async function GET(context: APIContext): Promise<Response> {
 	const container = await AstroContainer.create({ renderers });
 	const feedItems: RSSFeedItem[] = [];
 	for (const post of blog) {
-		if (post.data.password) {
+		if (isProtectedPost(post.data)) {
 			feedItems.push({
 				title: post.data.title,
 				pubDate: post.data.published,

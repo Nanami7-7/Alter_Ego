@@ -40,7 +40,7 @@ export function rehypeFoldSections() {
 					hidden: true,
 					dataPagefindIgnore: true,
 					dataDeferSections: file.data.astro.frontmatter.deferSections === true &&
-						!file.data.astro.frontmatter.password ? "" : undefined,
+						!file.data.astro.frontmatter.password && !file.data.astro.frontmatter.passwordEnv ? "" : undefined,
 				}, [
 					h("button", { type: "button", dataFoldAction: "expand" }, "全部展开"),
 					h("button", { type: "button", dataFoldAction: "collapse" }, "全部收起"),

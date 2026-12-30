@@ -1,3 +1,4 @@
+import { isProtectedPost } from "@/utils/post-access";
 import * as path from "node:path";
 import { getSortedPosts } from "@/utils/content-utils";
 import { processCoverImageSync } from "@/utils/image-utils";
@@ -53,7 +54,7 @@ export async function GET(): Promise<Response> {
 			]
 				.filter(Boolean)
 				.join(" "),
-			password: !!post.data.password,
+			password: isProtectedPost(post.data),
 		})),
 	);
 	// 日历按纯日期排序，忽略置顶
